@@ -1316,3 +1316,310 @@ body {
   transform: none;
   box-shadow: none;
 }
+
+/* ==========================================================================
+   ESTILOS DE HORARIOS DE CLASES DE 1 HORA Y REINICIO AUTOMÁTICO (XX:50)
+   ========================================================================== */
+.class-schedule-banner {
+  background: linear-gradient(135deg, rgba(0, 170, 173, 0.08), rgba(16, 21, 31, 0.95));
+  border: 1px solid rgba(0, 170, 173, 0.25);
+  border-radius: 0.85rem;
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.class-schedule-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.class-active-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(0, 170, 173, 0.18);
+  border: 1px solid rgba(0, 170, 173, 0.45);
+  color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.5rem;
+  letter-spacing: 0.03em;
+  box-shadow: 0 0 12px rgba(0, 170, 173, 0.2);
+}
+
+.class-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--turq-main);
+  box-shadow: 0 0 8px var(--turq-main);
+  animation: pulseDot 1.8s infinite;
+}
+
+.class-schedule-info {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.class-schedule-info strong {
+  color: #fff;
+}
+
+.class-reset-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--turq-light);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.5rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Grilla de Clases del Día (1 Hora por Bloque) */
+.daily-class-slots-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.daily-slots-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.daily-slots-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.daily-slots-subtext {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.class-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.class-slot-card {
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.class-slot-card:hover {
+  border-color: rgba(0, 170, 173, 0.4);
+  transform: translateY(-2px);
+}
+
+.class-slot-card.slot-active {
+  background: linear-gradient(135deg, rgba(0, 170, 173, 0.12), rgba(16, 21, 31, 0.9));
+  border-color: var(--turq-main);
+  box-shadow: 0 0 16px rgba(0, 170, 173, 0.18);
+}
+
+.class-slot-card.slot-active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--turq-main);
+}
+
+.class-slot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.class-slot-tag {
+  font-size: 0.65rem;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.35rem;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-dim);
+}
+
+.class-slot-card.slot-active .class-slot-tag {
+  background: rgba(0, 170, 173, 0.2);
+  color: var(--turq-light);
+  border: 1px solid rgba(0, 170, 173, 0.35);
+}
+
+.class-slot-body {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.class-slot-count {
+  font-size: 1.25rem;
+  font-weight: 900;
+  font-family: 'JetBrains Mono', monospace;
+  color: #fff;
+}
+
+.class-slot-card.slot-active .class-slot-count {
+  color: var(--turq-light);
+}
+
+.class-slot-capacity {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.class-slot-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.class-slot-bar-fill {
+  height: 100%;
+  background: var(--turq-main);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+/* ==========================================================================
+   MODAL: REPORTE DIARIO DE ASISTENCIA Y AFORO
+   ========================================================================== */
+.report-modal-card {
+  max-width: 860px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.report-summary-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.report-summary-box {
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+}
+
+.report-summary-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.35rem;
+}
+
+.report-summary-val {
+  font-size: 1.35rem;
+  font-weight: 900;
+  font-family: 'JetBrains Mono', monospace;
+  color: #fff;
+}
+
+.report-summary-val.highlight {
+  color: var(--turq-light);
+}
+
+.report-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.report-date-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.report-date-input {
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  color: #fff;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.report-date-input:focus {
+  border-color: var(--turq-main);
+  box-shadow: 0 0 8px rgba(0, 170, 173, 0.25);
+}
+
+.report-tabs-nav {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 1rem;
+}
+
+.report-tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.5rem 0.85rem;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.report-tab-btn.active {
+  color: var(--turq-light);
+  border-bottom-color: var(--turq-main);
+}
+

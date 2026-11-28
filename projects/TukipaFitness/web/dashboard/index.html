@@ -176,19 +176,38 @@
            ==================================================================== -->
       <section id="panel-asistencia" class="dash-panel active">
         
+        <!-- Banner Informativo de Horarios y Auto-Reinicio de Aforo (XX:50) -->
+        <div class="class-schedule-banner" id="classScheduleBanner">
+          <div class="class-schedule-left">
+            <span class="class-active-badge">
+              <span class="class-pulse-dot"></span>
+              <span id="currentActiveClassName">CLASE: 07:00 AM - 08:00 AM</span>
+            </span>
+            <span class="class-schedule-info">
+              <strong>Clases de 1 hora</strong> · Matutino: 6 a 10 AM · Vespertino: 4 a 10 PM
+            </span>
+          </div>
+          <div class="class-reset-countdown" id="classResetCountdown">
+            <span>⏱️ Auto-reinicio de aforo a las <strong id="nextResetTime">07:50 AM</strong></span>
+          </div>
+        </div>
+
         <!-- Tarjeta Medidor de Aforo y Asistencia -->
         <div class="capacity-card">
           <div class="capacity-header">
             <div>
               <h3 class="panel-title font-display">Control de Asistencia en Nave</h3>
-              <p class="panel-description">Registro y aforo por turno para libre uso de racks, drop mats y barras.</p>
+              <p class="panel-description">Aforo en tiempo real de la clase en curso. Se reinicia automáticamente 10 minutos antes de la siguiente clase.</p>
             </div>
             <div class="panel-actions">
               <button type="button" class="btn-primary" id="btnQuickCheckin">
                 <span>+ Check-in Atleta</span>
               </button>
+              <button type="button" class="btn-secondary" id="btnAttendanceReport" title="Generar reporte diario y métricas">
+                <span>📊 Reporte Asistencia</span>
+              </button>
               <button type="button" class="btn-secondary" id="btnResetAttendance" title="Reiniciar lista al cambiar de turno">
-                <span>Cierre de Turno</span>
+                <span>Cierre Forzado</span>
               </button>
             </div>
           </div>
@@ -200,6 +219,26 @@
           <div class="capacity-stats">
             <span id="capacityCountText">0 Atletas en Nave (0% Ocupación)</span>
             <span>Capacidad Máxima: 25 atletas simultáneos</span>
+          </div>
+        </div>
+
+        <!-- Resumen de Asistencia por Horarios de Clase del Día -->
+        <div class="daily-class-slots-card">
+          <div class="daily-slots-header">
+            <div>
+              <div class="daily-slots-title">
+                <span>⚡ Asistencia por Horarios de Clase (1 Hora)</span>
+              </div>
+              <div class="daily-slots-subtext">
+                Asistencias acumuladas hoy por clase. El aforo activo se renueva 10 min antes del siguiente horario.
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" id="btnQuickExportCSV" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
+              <span>📥 Exportar CSV Hoy</span>
+            </button>
+          </div>
+          <div class="class-slots-grid" id="dailyClassSlotsGrid">
+            <!-- Inyectado dinámicamente por JS con los 10 bloques de clases -->
           </div>
         </div>
 
@@ -382,6 +421,16 @@
         <button type="button" class="btn-close-modal" data-close-modal>&times;</button>
       </div>
 
+      <!-- Selector de Horario / Clase a la que ingresa -->
+      <div style="margin-bottom: 0.85rem; background: var(--bg-deep); border: 1px solid var(--border-subtle); padding: 0.65rem 0.85rem; border-radius: 0.65rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+        <label for="checkinClassSelect" style="font-size: 0.75rem; font-weight: 700; color: var(--turq-light); display: flex; align-items: center; gap: 0.35rem;">
+          <span>🎯 Horario de Clase:</span>
+        </label>
+        <select id="checkinClassSelect" class="form-select" style="max-width: 280px; font-size: 0.78rem; padding: 0.35rem 0.65rem; background: var(--bg-card); color: #fff; border-color: var(--border-subtle);">
+          <!-- Inyectado y seleccionado dinámicamente según la hora -->
+        </select>
+      </div>
+
       <div style="margin-bottom: 1.15rem;">
         <input 
           type="text" 
@@ -535,6 +584,99 @@
           <button type="submit" class="btn-primary">Guardar Reporte</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: REPORTE DIARIO DE ASISTENCIA Y ACCESOS POR HORARIO
+       ======================================================================== -->
+  <div id="modalAttendanceReport" class="dash-modal hidden">
+    <div class="dash-modal-card report-modal-card">
+      <div class="modal-header">
+        <div>
+          <h4 class="modal-title font-display">Reporte Diario de Asistencia y Aforo</h4>
+          <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.2rem;">
+            Registro histórico día a día de accesos por usuario, volumen y clase de 1 hora.
+          </p>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal>&times;</button>
+      </div>
+
+      <!-- Barra de Filtros y Acciones del Reporte -->
+      <div class="report-filter-bar">
+        <div class="report-date-control">
+          <label for="reportDateInput"><strong>Fecha del Reporte:</strong></label>
+          <input type="date" id="reportDateInput" class="report-date-input">
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="button" class="btn-primary" id="btnExportReportCSV" style="font-size: 0.75rem; padding: 0.4rem 0.85rem;">
+            <span>📥 Exportar CSV</span>
+          </button>
+          <button type="button" class="btn-secondary" id="btnPrintReport" style="font-size: 0.75rem; padding: 0.4rem 0.85rem;">
+            <span>🖨️ Imprimir</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs del Día Seleccionado -->
+      <div class="report-summary-bar">
+        <div class="report-summary-box">
+          <div class="report-summary-label">Total Atletas Hoy</div>
+          <div class="report-summary-val highlight" id="reportKpiTotal">0</div>
+        </div>
+        <div class="report-summary-box">
+          <div class="report-summary-label">Horario Pico (Mayor Aforo)</div>
+          <div class="report-summary-val" id="reportKpiPeak" style="font-size: 1rem; color: var(--turq-light);">--</div>
+        </div>
+        <div class="report-summary-box">
+          <div class="report-summary-label">Promedio por Clase</div>
+          <div class="report-summary-val" id="reportKpiAvg">0</div>
+        </div>
+      </div>
+
+      <!-- Desglose por Horario de Clase -->
+      <div style="margin-bottom: 1.25rem;">
+        <div style="font-size: 0.78rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em;">
+          Distribución de Atletas por Horario (1 Hora)
+        </div>
+        <div class="responsive-table-wrap" style="max-height: 180px; overflow-y: auto;">
+          <table class="dash-table" style="font-size: 0.78rem;">
+            <thead>
+              <tr>
+                <th>Horario de Clase</th>
+                <th>Bloque</th>
+                <th>Asistencias</th>
+                <th>Ocupación (Base 25)</th>
+              </tr>
+            </thead>
+            <tbody id="reportClassesTableBody">
+              <!-- Inyectado por JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bitácora Detallada de Socios que Ingresaron -->
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em;">
+          Detalle Nominal de Accesos (Hora & Socio)
+        </div>
+        <div class="responsive-table-wrap" style="max-height: 220px; overflow-y: auto;">
+          <table class="dash-table" style="font-size: 0.78rem;">
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Código & Atleta</th>
+                <th>Plan Contratado</th>
+                <th>Clase Cursada</th>
+              </tr>
+            </thead>
+            <tbody id="reportLogsTableBody">
+              <!-- Inyectado por JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 

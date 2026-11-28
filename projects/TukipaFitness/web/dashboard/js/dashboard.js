@@ -9,10 +9,123 @@ const STORAGE_KEYS = {
   PROSPECTS: 'tukipa_dash_prospects',
   ATHLETES: 'tukipa_dash_athletes',
   ATTENDANCE: 'tukipa_dash_attendance',
+  ATTENDANCE_LOGS: 'tukipa_dash_attendance_logs',
+  LAST_CLASS_ID: 'tukipa_dash_last_class_id',
   GEAR: 'tukipa_dash_gear'
 };
 
 const MASTER_PIN = '1515'; // Corresponde a Calz. Juan Pablo II 1515
+
+// Catálogo Oficial de Horarios de Clases de 1 Hora (Tukipa Box)
+const CLASS_SCHEDULES = [
+  // Bloque Matutino (4 clases de 1 hora: 6:00 a 10:00 AM)
+  { id: 'c06', label: '06:00 AM - 07:00 AM', short: '6:00 AM', startHour: 6, startMin: 0, endHour: 7, endMin: 0, block: 'Matutino' },
+  { id: 'c07', label: '07:00 AM - 08:00 AM', short: '7:00 AM', startHour: 7, startMin: 0, endHour: 8, endMin: 0, block: 'Matutino' },
+  { id: 'c08', label: '08:00 AM - 09:00 AM', short: '8:00 AM', startHour: 8, startMin: 0, endHour: 9, endMin: 0, block: 'Matutino' },
+  { id: 'c09', label: '09:00 AM - 10:00 AM', short: '9:00 AM', startHour: 9, startMin: 0, endHour: 10, endMin: 0, block: 'Matutino' },
+
+  // Bloque Vespertino (6 clases de 1 hora: 4:00 a 10:00 PM)
+  { id: 'c16', label: '04:00 PM - 05:00 PM', short: '4:00 PM', startHour: 16, startMin: 0, endHour: 17, endMin: 0, block: 'Vespertino' },
+  { id: 'c17', label: '05:00 PM - 06:00 PM', short: '5:00 PM', startHour: 17, startMin: 0, endHour: 18, endMin: 0, block: 'Vespertino' },
+  { id: 'c18', label: '06:00 PM - 07:00 PM', short: '6:00 PM', startHour: 18, startMin: 0, endHour: 19, endMin: 0, block: 'Vespertino' },
+  { id: 'c19', label: '07:00 PM - 08:00 PM', short: '7:00 PM', startHour: 19, startMin: 0, endHour: 20, endMin: 0, block: 'Vespertino' },
+  { id: 'c20', label: '08:00 PM - 09:00 PM', short: '8:00 PM', startHour: 20, startMin: 0, endHour: 21, endMin: 0, block: 'Vespertino' },
+  { id: 'c21', label: '09:00 PM - 10:00 PM', short: '9:00 PM', startHour: 21, startMin: 0, endHour: 22, endMin: 0, block: 'Vespertino' }
+];
+
+function getCurrentClassInfo(targetDate = null) {
+  const now = targetDate || new Date();
+  const options = { timeZone: 'America/Mexico_City', hour12: false, weekday: 'short', hour: 'numeric', minute: 'numeric' };
+  const formatter = new Intl.DateTimeFormat('es-MX', options);
+  const parts = formatter.formatToParts(now);
+
+  let weekday = now.getDay();
+  let hour = now.getHours();
+  let minute = now.getMinutes();
+
+  for (const part of parts) {
+    if (part.type === 'hour') hour = parseInt(part.value, 10);
+    if (part.type === 'minute') minute = parseInt(part.value, 10);
+  }
+
+  const totalMins = hour * 60 + minute;
+
+  let activeClass = null;
+  let nextClass = null;
+  let resetMins = null;
+  let resetTimeLabel = '';
+
+  // Ventana de check-in: Abre 10 minutos antes de la hora (XX:50) y se reinicia 10 min antes de la siguiente clase
+  if (totalMins >= 350 && totalMins < 410) { // 5:50 AM a 6:50 AM
+    activeClass = CLASS_SCHEDULES[0]; // c06 (6:00 - 7:00 AM)
+    nextClass = CLASS_SCHEDULES[1];
+    resetMins = 410 - totalMins;
+    resetTimeLabel = '06:50 AM';
+  } else if (totalMins >= 410 && totalMins < 470) { // 6:50 AM a 7:50 AM
+    activeClass = CLASS_SCHEDULES[1]; // c07 (7:00 - 8:00 AM)
+    nextClass = CLASS_SCHEDULES[2];
+    resetMins = 470 - totalMins;
+    resetTimeLabel = '07:50 AM';
+  } else if (totalMins >= 470 && totalMins < 530) { // 7:50 AM a 8:50 AM
+    activeClass = CLASS_SCHEDULES[2]; // c08 (8:00 - 9:00 AM)
+    nextClass = CLASS_SCHEDULES[3];
+    resetMins = 530 - totalMins;
+    resetTimeLabel = '08:50 AM';
+  } else if (totalMins >= 530 && totalMins < 600) { // 8:50 AM a 10:00 AM
+    activeClass = CLASS_SCHEDULES[3]; // c09 (9:00 - 10:00 AM)
+    nextClass = CLASS_SCHEDULES[4]; // c16
+    resetMins = 600 - totalMins;
+    resetTimeLabel = '10:00 AM (Cierre Matutino)';
+  } else if (totalMins >= 950 && totalMins < 1010) { // 3:50 PM a 4:50 PM
+    activeClass = CLASS_SCHEDULES[4]; // c16 (4:00 - 5:00 PM)
+    nextClass = CLASS_SCHEDULES[5];
+    resetMins = 1010 - totalMins;
+    resetTimeLabel = '04:50 PM';
+  } else if (totalMins >= 1010 && totalMins < 1070) { // 4:50 PM a 5:50 PM
+    activeClass = CLASS_SCHEDULES[5]; // c17 (5:00 - 6:00 PM)
+    nextClass = CLASS_SCHEDULES[6];
+    resetMins = 1070 - totalMins;
+    resetTimeLabel = '05:50 PM';
+  } else if (totalMins >= 1070 && totalMins < 1130) { // 5:50 PM a 6:50 PM
+    activeClass = CLASS_SCHEDULES[6]; // c18 (6:00 - 7:00 PM)
+    nextClass = CLASS_SCHEDULES[7];
+    resetMins = 1130 - totalMins;
+    resetTimeLabel = '06:50 PM';
+  } else if (totalMins >= 1130 && totalMins < 1190) { // 6:50 PM a 7:50 PM
+    activeClass = CLASS_SCHEDULES[7]; // c19 (7:00 - 8:00 PM)
+    nextClass = CLASS_SCHEDULES[8];
+    resetMins = 1190 - totalMins;
+    resetTimeLabel = '07:50 PM';
+  } else if (totalMins >= 1190 && totalMins < 1250) { // 7:50 PM a 8:50 PM
+    activeClass = CLASS_SCHEDULES[8]; // c20 (8:00 - 9:00 PM)
+    nextClass = CLASS_SCHEDULES[9];
+    resetMins = 1250 - totalMins;
+    resetTimeLabel = '08:50 PM';
+  } else if (totalMins >= 1250 && totalMins < 1320) { // 8:50 PM a 10:00 PM
+    activeClass = CLASS_SCHEDULES[9]; // c21 (9:00 - 10:00 PM)
+    nextClass = null;
+    resetMins = 1320 - totalMins;
+    resetTimeLabel = '10:00 PM (Cierre Box)';
+  } else if (totalMins < 350) {
+    nextClass = CLASS_SCHEDULES[0];
+    resetTimeLabel = '05:50 AM (Abre 6:00 AM)';
+  } else if (totalMins >= 600 && totalMins < 950) {
+    nextClass = CLASS_SCHEDULES[4]; // 4:00 PM
+    resetTimeLabel = '03:50 PM (Abre 4:00 PM)';
+  } else {
+    nextClass = CLASS_SCHEDULES[0];
+    resetTimeLabel = 'Mañana 05:50 AM';
+  }
+
+  return {
+    activeClass,
+    nextClass,
+    totalMins,
+    resetMins: resetMins !== null ? Math.max(0, resetMins) : null,
+    resetTimeLabel,
+    isOperating: activeClass !== null
+  };
+}
 
 // Inicialización en DOMContentLoaded
 document.addEventListener('DOMContentLoaded', () => {
@@ -23,6 +136,11 @@ document.addEventListener('DOMContentLoaded', () => {
   initModals();
   initEventListeners();
   renderAll();
+
+  // Monitor continuo de horario y auto-reinicio cada 30 segundos
+  setInterval(() => {
+    checkAutoResetSchedule();
+  }, 30000);
 });
 
 /* ==========================================================================
@@ -169,6 +287,20 @@ function initSeedData() {
     localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(seedAttendance));
   }
 
+  if (!localStorage.getItem(STORAGE_KEYS.ATTENDANCE_LOGS)) {
+    const today = new Date().toISOString().split('T')[0];
+    const seedLogs = [
+      { id: 'LOG-01', date: today, classId: 'c06', classLabel: '06:00 AM - 07:00 AM', code: 'AT-01', name: 'Sofía Navarro Vega', plan: 'Plan Mensual ($790)', time: '06:12 AM', shift: 'Matutino', timestamp: Date.now() - 18000000 },
+      { id: 'LOG-02', date: today, classId: 'c06', classLabel: '06:00 AM - 07:00 AM', code: 'AT-03', name: 'Diego Martínez Ruiz', plan: 'Plan Anualidad ($7,900)', time: '06:25 AM', shift: 'Matutino', timestamp: Date.now() - 17500000 },
+      { id: 'LOG-03', date: today, classId: 'c07', classLabel: '07:00 AM - 08:00 AM', code: 'AT-05', name: 'Fernanda Ortiz', plan: 'Plan Mensual ($790)', time: '07:05 AM', shift: 'Matutino', timestamp: Date.now() - 14400000 },
+      { id: 'LOG-04', date: today, classId: 'c08', classLabel: '08:00 AM - 09:00 AM', code: 'AT-07', name: 'Guillermo Tapia (60+)', plan: 'Impulso Adultos Mayores (50%)', time: '08:02 AM', shift: 'Matutino', timestamp: Date.now() - 10800000 },
+      { id: 'LOG-05', date: today, classId: 'c16', classLabel: '04:00 PM - 05:00 PM', code: 'AT-02', name: 'Alejandro Zúñiga', plan: 'Plan Semestre ($3,950)', time: '04:08 PM', shift: 'Vespertino', timestamp: Date.now() - 7200000 },
+      { id: 'LOG-06', date: today, classId: 'c16', classLabel: '04:00 PM - 05:00 PM', code: 'AT-04', name: 'Mateo González Luna', plan: 'Impulso Juvenil ($600)', time: '04:22 PM', shift: 'Vespertino', timestamp: Date.now() - 6500000 },
+      { id: 'LOG-07', date: today, classId: 'c17', classLabel: '05:00 PM - 06:00 PM', code: 'AT-06', name: 'Roberto Alatorre', plan: 'Plan Mensual ($790)', time: '05:04 PM', shift: 'Vespertino', timestamp: Date.now() - 3600000 }
+    ];
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE_LOGS, JSON.stringify(seedLogs));
+  }
+
   if (!localStorage.getItem(STORAGE_KEYS.GEAR)) {
     const seedGear = [
       { id: 'INC-01', type: 'Mantenimiento', task: 'Revisión y alineación de Drop Mats en plataformas olímpicas', shift: 'Matutino', checked: true, date: '2026-11-26' },
@@ -287,11 +419,121 @@ function initTabs() {
    5. RENDERIZACIÓN DE COMPONENTES Y KPIs
    ========================================================================== */
 function renderAll() {
+  checkAutoResetSchedule();
   renderKPIs();
   renderAttendance();
+  renderDailyClassSlots();
   renderCRM();
   renderAthletes();
   renderGearChecklist();
+}
+
+/* ==========================================================================
+   MOTOR DE HORARIOS DE CLASE (1 HORA) Y REINICIO AUTOMÁTICO (XX:50)
+   ========================================================================== */
+function checkAutoResetSchedule() {
+  const info = getCurrentClassInfo();
+  const storedClassId = localStorage.getItem(STORAGE_KEYS.LAST_CLASS_ID);
+
+  if (info.activeClass) {
+    if (storedClassId && storedClassId !== info.activeClass.id) {
+      // Cambio de clase detectado (10 minutos antes del inicio de la nueva clase)
+      // Se reinicia el conteo en automático de aforo en nave para recibir el nuevo grupo
+      localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify([]));
+      renderAttendance();
+      renderKPIs();
+      renderDailyClassSlots();
+      showToastNotification(`🔄 Cambio de clase: Iniciando recepción para ${info.activeClass.label}. Conteo de aforo en nave reiniciado.`, '⏱️');
+    }
+    localStorage.setItem(STORAGE_KEYS.LAST_CLASS_ID, info.activeClass.id);
+  }
+
+  updateClassScheduleBanner(info);
+}
+
+function updateClassScheduleBanner(info) {
+  const nameEl = document.getElementById('currentActiveClassName');
+  const countEl = document.getElementById('classResetCountdown');
+  const nextEl = document.getElementById('nextResetTime');
+
+  if (nameEl) {
+    if (info.activeClass) {
+      nameEl.textContent = `CLASE ACTIVA: ${info.activeClass.label}`;
+    } else {
+      nameEl.textContent = `BOX EN PAUSA · Próxima: ${info.nextClass ? info.nextClass.label : '06:00 AM'}`;
+    }
+  }
+
+  if (nextEl) {
+    nextEl.textContent = info.resetTimeLabel;
+  }
+
+  if (countEl) {
+    if (info.resetMins !== null) {
+      countEl.innerHTML = `<span>⏱️ Auto-reinicio de aforo a las <strong>${info.resetTimeLabel}</strong> (en ${info.resetMins} min)</span>`;
+    } else {
+      countEl.innerHTML = `<span>⏱️ Próxima apertura de recepción: <strong>${info.resetTimeLabel}</strong></span>`;
+    }
+  }
+}
+
+function renderDailyClassSlots() {
+  const container = document.getElementById('dailyClassSlotsGrid');
+  if (!container) return;
+
+  const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE_LOGS) || '[]');
+  const today = new Date().toISOString().split('T')[0];
+  const todayLogs = logs.filter(l => l.date === today);
+
+  const info = getCurrentClassInfo();
+  container.innerHTML = '';
+
+  CLASS_SCHEDULES.forEach(cls => {
+    const classAttendees = todayLogs.filter(l => l.classId === cls.id);
+    const count = classAttendees.length;
+    const maxCapacity = 25;
+    const pct = Math.min(100, Math.round((count / maxCapacity) * 100));
+    const isActive = info.activeClass && info.activeClass.id === cls.id;
+
+    const card = document.createElement('div');
+    card.className = `class-slot-card ${isActive ? 'slot-active' : ''}`;
+    card.innerHTML = `
+      <div class="class-slot-header">
+        <span>${cls.label}</span>
+        <span class="class-slot-tag">${cls.block}</span>
+      </div>
+      <div class="class-slot-body">
+        <span class="class-slot-count">${count} <span style="font-size: 0.72rem; font-weight: 500; color: var(--text-dim);">atletas</span></span>
+        <span class="class-slot-capacity">${pct}% aforo</span>
+      </div>
+      <div class="class-slot-bar">
+        <div class="class-slot-bar-fill" style="width: ${pct}%;"></div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function populateCheckinClassSelect() {
+  const select = document.getElementById('checkinClassSelect');
+  if (!select) return;
+
+  const info = getCurrentClassInfo();
+  select.innerHTML = '';
+
+  CLASS_SCHEDULES.forEach(cls => {
+    const opt = document.createElement('option');
+    opt.value = cls.id;
+    opt.textContent = `${cls.label} (${cls.block})`;
+    if (info.activeClass && info.activeClass.id === cls.id) {
+      opt.selected = true;
+    }
+    select.appendChild(opt);
+  });
+
+  if (!info.activeClass && info.nextClass) {
+    select.value = info.nextClass.id;
+  }
 }
 
 function renderKPIs() {
@@ -362,12 +604,14 @@ function renderAttendance() {
     const tr = document.createElement('tr');
     const code = att.code || 'AT';
     const plan = att.plan || 'Plan Activo';
+    const classBadge = att.classLabel ? `<span style="font-size: 0.65rem; color: var(--turq-light); background: rgba(0,170,173,0.1); border: 1px solid rgba(0,170,173,0.25); padding: 0.1rem 0.4rem; border-radius: 0.3rem; margin-left: 0.4rem;">${att.classLabel}</span>` : '';
     tr.innerHTML = `
       <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--turq-light);">#${idx + 1}</td>
       <td>
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
           <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--turq-light); background: rgba(0, 170, 173, 0.12); padding: 0.15rem 0.45rem; border-radius: 0.35rem; font-weight: 700;">${code}</span>
           <span style="font-weight: 700; color: #fff;">${att.name}</span>
+          ${classBadge}
         </div>
       </td>
       <td><span class="status-badge confirmed" style="font-size: 0.72rem;">${plan}</span></td>
@@ -469,34 +713,171 @@ function renderCheckinModalList(searchTerm = '') {
   });
 }
 
-window.executeCheckin = function(athleteId) {
+window.executeCheckin = function(athleteId, customClassId = null) {
   let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
   athletes = normalizeAthletesData(athletes);
   const athlete = athletes.find(a => a.id === athleteId);
   if (!athlete) return;
 
+  // Determinar la clase a la que ingresa
+  const classSelect = document.getElementById('checkinClassSelect');
+  let selectedClassId = customClassId || (classSelect ? classSelect.value : null);
+
+  const info = getCurrentClassInfo();
+  let assignedClass = CLASS_SCHEDULES.find(c => c.id === selectedClassId) || info.activeClass || CLASS_SCHEDULES[0];
+
   let attendance = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE) || '[]');
   const now = new Date();
   const timeStr = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: true });
+  const todayStr = now.toISOString().split('T')[0];
 
-  attendance.unshift({
+  const record = {
     id: `ATT-${Date.now().toString().slice(-4)}`,
     code: athlete.id,
     name: athlete.name,
     plan: athlete.plan,
-    shift: 'Turno Activo',
+    classId: assignedClass.id,
+    classLabel: assignedClass.label,
+    shift: assignedClass.block,
     time: timeStr
-  });
+  };
 
+  // 1. Registro activo en nave
+  attendance.unshift(record);
   localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(attendance));
+
+  // 2. Registro histórico persistente diario
+  let logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE_LOGS) || '[]');
+  logs.unshift({
+    ...record,
+    date: todayStr,
+    timestamp: Date.now()
+  });
+  localStorage.setItem(STORAGE_KEYS.ATTENDANCE_LOGS, JSON.stringify(logs));
 
   const modalCheckin = document.getElementById('modalCheckinAthlete');
   if (modalCheckin) modalCheckin.classList.add('hidden');
 
   renderAttendance();
   renderKPIs();
-  showToastNotification(`¡Check-in registrado! ${athlete.name} (${athlete.id}) entró a entrenar.`, '🏋️‍♂️');
+  renderDailyClassSlots();
+  showToastNotification(`¡Check-in registrado! ${athlete.name} (${athlete.id}) ingresó a clase ${assignedClass.short}.`, '🏋️‍♂️');
 };
+
+/* ==========================================================================
+   MODAL DE REPORTE DIARIO DE ASISTENCIA Y EXPORTACIÓN CSV
+   ========================================================================== */
+function openAttendanceReportModal(targetDate = null) {
+  const modal = document.getElementById('modalAttendanceReport');
+  const dateInput = document.getElementById('reportDateInput');
+  if (!modal) return;
+
+  const todayStr = new Date().toISOString().split('T')[0];
+  const dateStr = targetDate || (dateInput && dateInput.value ? dateInput.value : todayStr);
+  if (dateInput) dateInput.value = dateStr;
+
+  renderAttendanceReportData(dateStr);
+  modal.classList.remove('hidden');
+}
+
+function renderAttendanceReportData(dateStr) {
+  const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE_LOGS) || '[]');
+  const filtered = logs.filter(l => l.date === dateStr);
+
+  // KPIs
+  const totalEl = document.getElementById('reportKpiTotal');
+  const peakEl = document.getElementById('reportKpiPeak');
+  const avgEl = document.getElementById('reportKpiAvg');
+
+  const total = filtered.length;
+  if (totalEl) totalEl.textContent = total;
+
+  let maxCount = 0;
+  let peakClassLabel = 'Sin registros';
+  let activeClassSlotsCount = 0;
+
+  CLASS_SCHEDULES.forEach(cls => {
+    const cCount = filtered.filter(l => l.classId === cls.id).length;
+    if (cCount > 0) activeClassSlotsCount++;
+    if (cCount > maxCount) {
+      maxCount = cCount;
+      peakClassLabel = `${cls.short} (${cCount} atletas)`;
+    }
+  });
+
+  if (peakEl) peakEl.textContent = peakClassLabel;
+  if (avgEl) {
+    const avg = activeClassSlotsCount > 0 ? (total / activeClassSlotsCount).toFixed(1) : '0';
+    avgEl.textContent = avg;
+  }
+
+  // Tabla de distribución por horarios
+  const classesTbody = document.getElementById('reportClassesTableBody');
+  if (classesTbody) {
+    classesTbody.innerHTML = '';
+    CLASS_SCHEDULES.forEach(cls => {
+      const cCount = filtered.filter(l => l.classId === cls.id).length;
+      const pct = Math.min(100, Math.round((cCount / 25) * 100));
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight: 700; color: #fff;">${cls.label}</td>
+        <td><span class="status-badge ${cls.block === 'Matutino' ? 'confirmed' : 'pending'}" style="font-size: 0.65rem;">${cls.block}</span></td>
+        <td style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: ${cCount > 0 ? 'var(--turq-light)' : 'var(--text-dim)'};">${cCount} atletas</td>
+        <td>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="flex: 1; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden;">
+              <div style="width: ${pct}%; height: 100%; background: var(--turq-main);"></div>
+            </div>
+            <span style="font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; color: var(--text-dim);">${pct}%</span>
+          </div>
+        </td>
+      `;
+      classesTbody.appendChild(tr);
+    });
+  }
+
+  // Tabla cronológica de registros
+  const logsTbody = document.getElementById('reportLogsTableBody');
+  if (logsTbody) {
+    logsTbody.innerHTML = '';
+    if (filtered.length === 0) {
+      logsTbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-dim); padding: 1.5rem;">No se encontraron asistencias registradas en la fecha ${dateStr}.</td></tr>`;
+    } else {
+      filtered.forEach(log => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-family: 'JetBrains Mono', monospace; color: var(--turq-light); font-size: 0.75rem;">${log.time}</td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 0.45rem;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; background: rgba(0, 170, 173, 0.12); color: var(--turq-light); padding: 0.1rem 0.35rem; border-radius: 0.3rem;">${log.code || 'AT'}</span>
+              <span style="font-weight: 700; color: #fff;">${log.name}</span>
+            </div>
+          </td>
+          <td><span class="status-badge confirmed" style="font-size: 0.68rem;">${log.plan || 'Plan Activo'}</span></td>
+          <td style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">${log.classLabel || log.classId}</td>
+        `;
+        logsTbody.appendChild(tr);
+      });
+    }
+  }
+}
+
+function exportAttendanceReportCSV(targetDate = null) {
+  const dateInput = document.getElementById('reportDateInput');
+  const todayStr = new Date().toISOString().split('T')[0];
+  const dateStr = targetDate || (dateInput && dateInput.value ? dateInput.value : todayStr);
+
+  const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE_LOGS) || '[]');
+  const filtered = logs.filter(l => l.date === dateStr);
+
+  let csv = 'Fecha,Hora_Checkin,Codigo_Socio,Nombre_Socio,Plan,Horario_Clase,Bloque\n';
+  filtered.forEach(l => {
+    csv += `"${l.date}","${l.time}","${l.code || ''}","${l.name}","${l.plan || ''}","${l.classLabel || ''}","${l.shift || ''}"\n`;
+  });
+
+  downloadFile(csv, `reporte_asistencia_tukipa_${dateStr}.csv`, 'text/csv');
+  showToastNotification(`Reporte exportado exitosamente (${filtered.length} asistencias).`, '📊');
+}
 
 /* --- Agenda de Clases prueba --- */
 function renderCRM() {
@@ -976,6 +1357,7 @@ function initModals() {
   if (btnQuickCheckin && modalCheckin) {
     btnQuickCheckin.addEventListener('click', () => {
       if (checkinSearchInput) checkinSearchInput.value = '';
+      populateCheckinClassSelect();
       renderCheckinModalList('');
       modalCheckin.classList.remove('hidden');
       setTimeout(() => {
@@ -987,6 +1369,43 @@ function initModals() {
   if (checkinSearchInput) {
     checkinSearchInput.addEventListener('input', (e) => {
       renderCheckinModalList(e.target.value);
+    });
+  }
+
+  // Modal Reporte Diario de Asistencia
+  const btnAttendanceReport = document.getElementById('btnAttendanceReport');
+  if (btnAttendanceReport) {
+    btnAttendanceReport.addEventListener('click', () => {
+      openAttendanceReportModal();
+    });
+  }
+
+  const btnQuickExportCSV = document.getElementById('btnQuickExportCSV');
+  if (btnQuickExportCSV) {
+    btnQuickExportCSV.addEventListener('click', () => {
+      exportAttendanceReportCSV();
+    });
+  }
+
+  const btnExportReportCSV = document.getElementById('btnExportReportCSV');
+  if (btnExportReportCSV) {
+    btnExportReportCSV.addEventListener('click', () => {
+      const dateInp = document.getElementById('reportDateInput');
+      exportAttendanceReportCSV(dateInp ? dateInp.value : null);
+    });
+  }
+
+  const btnPrintReport = document.getElementById('btnPrintReport');
+  if (btnPrintReport) {
+    btnPrintReport.addEventListener('click', () => {
+      window.print();
+    });
+  }
+
+  const reportDateInput = document.getElementById('reportDateInput');
+  if (reportDateInput) {
+    reportDateInput.addEventListener('change', (e) => {
+      renderAttendanceReportData(e.target.value);
     });
   }
 
