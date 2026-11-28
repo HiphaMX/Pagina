@@ -1608,7 +1608,7 @@ function normalizeAthletesData(athletes) {
 }
 
 function getEnrollmentBadge(athlete) {
-  const isPaid = athlete.enrollmentPaid === true;
+  const isPaid = (athlete.enrollmentPaid === true) && Boolean(athlete.lastPaidDate);
   const fee = athlete.enrollmentFee !== undefined ? athlete.enrollmentFee : 400;
 
   if (isPaid) {
@@ -1678,6 +1678,8 @@ function ensureAthleteForEnrolledProspect(prospect, enrollmentStatus = null) {
     athletes[existingIdx].enrollmentFee = fee;
     if (isCourtesy) {
       athletes[existingIdx].enrollmentPaid = true;
+    } else if (!athletes[existingIdx].lastPaidDate) {
+      athletes[existingIdx].enrollmentPaid = false;
     }
     if (!athletes[existingIdx].lastPaidDate) {
       athletes[existingIdx].status = 'periodo_activo';
@@ -1694,13 +1696,33 @@ function syncEnrolledProspectsToAthletes() {
     if (p.status === 'cortesia' || p.status === 'inscrito') {
       let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
       const pName = (p.name || '').toLowerCase().trim();
-      const exists = athletes.some(a => 
+      let existingAthlete = athletes.find(a => 
         (a.prospectId && a.prospectId === p.id) || 
         (pName && a.name && a.name.toLowerCase().trim() === pName)
       );
-      if (!exists) {
+      if (!existingAthlete) {
         ensureAthleteForEnrolledProspect(p);
         changed = true;
+      } else {
+        // Corrección de prospectos inscritos existentes (ej. Damian):
+        // Si el prospecto está en 'inscrito' ($400) y no ha liquidado aún su primera mensualidad:
+        if (p.status === 'inscrito' && !existingAthlete.lastPaidDate) {
+          if (existingAthlete.enrollmentFee !== 400 || existingAthlete.enrollmentPaid !== false) {
+            existingAthlete.enrollmentFee = 400;
+            existingAthlete.enrollmentPaid = false;
+            existingAthlete.prospectId = p.id;
+            localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
+            changed = true;
+          }
+        } else if (p.status === 'cortesia' && !existingAthlete.lastPaidDate) {
+          if (existingAthlete.enrollmentFee !== 0) {
+            existingAthlete.enrollmentFee = 0;
+            existingAthlete.enrollmentPaid = true;
+            existingAthlete.prospectId = p.id;
+            localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
+            changed = true;
+          }
+        }
       }
     }
   });
@@ -2000,12 +2022,30 @@ window.openPaymentModal = function(athleteId) {
 
   // Pre-cargar cuota de inscripción según estatus del atleta
   if (enrollSelect) {
-    if (athlete.enrollmentPaid) {
-      enrollSelect.value = 'none'; // Ya liquidada previamente
+    const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
+    const pName = (athlete.name || '').toLowerCase().trim();
+    const linkedProspect = prospects.find(p => 
+      (athlete.prospectId && p.id === athlete.prospectId) || 
+      (pName && p.name && p.name.toLowerCase().trim() === pName)
+    );
+
+    const isPendingFirstPayment = !athlete.lastPaidDate;
+    const isProspectInscrito400 = (linkedProspect && linkedProspect.status === 'inscrito') || athlete.enrollmentFee === 400;
+    const isProspectCortesia = (linkedProspect && linkedProspect.status === 'cortesia') || athlete.enrollmentFee === 0;
+
+    if (isPendingFirstPayment && isProspectInscrito400) {
+      // Nuevo socio por inscripción regular ($400, ej. Damian): precargar automáticamente $400
+      enrollSelect.value = '400';
+    } else if (isPendingFirstPayment && isProspectCortesia) {
+      // Nuevo socio con cortesía de bienvenida ($0, ej. Mariana)
+      enrollSelect.value = '0';
+    } else if (athlete.lastPaidDate || athlete.enrollmentPaid) {
+      // Socio recurrente con inscripción ya liquidada en meses previos
+      enrollSelect.value = 'none';
     } else if (athlete.enrollmentFee === 0) {
-      enrollSelect.value = '0'; // Cortesía $0
+      enrollSelect.value = '0';
     } else {
-      enrollSelect.value = '400'; // Regular $400
+      enrollSelect.value = '400';
     }
   }
 
