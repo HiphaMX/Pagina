@@ -650,46 +650,26 @@ function getSeedAttendanceLogs() {
 }
 
 function initSeedData() {
-  // Aplicar reinicio solicitado por el usuario para comenzar en blanco
-  if (localStorage.getItem('tukipa_dash_reset_version') !== RESET_VERSION) {
-    localStorage.setItem('tukipa_dash_reset_version', RESET_VERSION);
-    localStorage.setItem(STORAGE_KEYS.PROSPECTS, '[]');
-    localStorage.setItem(STORAGE_KEYS.ATHLETES, '[]');
-    localStorage.setItem(STORAGE_KEYS.ATTENDANCE, '[]');
-    localStorage.setItem(STORAGE_KEYS.ATTENDANCE_LOGS, '[]');
-    localStorage.setItem('tukipa_dash_clean_mode', 'true');
-  }
-
-  const isCleanMode = localStorage.getItem('tukipa_dash_clean_mode') === 'true';
-
   if (!localStorage.getItem(STORAGE_KEYS.PROSPECTS)) {
-    if (isCleanMode) {
-      localStorage.setItem(STORAGE_KEYS.PROSPECTS, '[]');
-    } else {
-      localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(SEED_PROSPECTS));
-    }
+    localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(SEED_PROSPECTS));
   } else {
     let currentProspects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
     normalizeProspectsData(currentProspects);
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.ATHLETES)) {
-    if (isCleanMode) {
-      localStorage.setItem(STORAGE_KEYS.ATHLETES, '[]');
-    } else {
-      localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(getSeedAthletes()));
-    }
+    localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(getSeedAthletes()));
   } else {
     let currentAthletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
     normalizeAthletesData(currentAthletes);
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.ATTENDANCE)) {
-    localStorage.setItem(STORAGE_KEYS.ATTENDANCE, isCleanMode ? '[]' : JSON.stringify(SEED_ATTENDANCE));
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(SEED_ATTENDANCE));
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.ATTENDANCE_LOGS)) {
-    localStorage.setItem(STORAGE_KEYS.ATTENDANCE_LOGS, isCleanMode ? '[]' : JSON.stringify(getSeedAttendanceLogs()));
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE_LOGS, JSON.stringify(getSeedAttendanceLogs()));
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.GEAR)) {
