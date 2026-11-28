@@ -868,6 +868,7 @@ function initTabs() {
    ========================================================================== */
 function renderAll() {
   checkAutoResetSchedule();
+  syncEnrolledProspectsToAthletes();
   renderKPIs();
   renderAttendance();
   renderDailyClassSlots();
@@ -1437,10 +1438,39 @@ function renderCRM() {
     return;
   }
 
+  const allAthletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
   filtered.forEach(p => {
     const tr = document.createElement('tr');
 
     const statusVal = p.status || 'confirmado';
+    const isEnrolled = statusVal === 'cortesia' || statusVal === 'inscrito';
+    const pName = (p.name || '').toLowerCase().trim();
+    const linkedAthlete = allAthletes.find(a => 
+      (a.prospectId && a.prospectId === p.id) || 
+      (pName && a.name && a.name.toLowerCase().trim() === pName)
+    );
+    const hasPaid = linkedAthlete && Boolean(linkedAthlete.lastPaidDate);
+
+    let quickActionHtml = '';
+    if (hasPaid) {
+      quickActionHtml = `
+        <button type="button" class="action-btn-sm paid-crm" onclick="quickRegisterPaymentFromCRM('${p.id}')" title="Socio al corriente (${linkedAthlete.id}). Click para consultar recibo">
+          <span>✓ Pagado (${linkedAthlete.id})</span>
+        </button>
+      `;
+    } else if (isEnrolled) {
+      quickActionHtml = `
+        <button type="button" class="action-btn-sm pay-crm" onclick="quickRegisterPaymentFromCRM('${p.id}')" title="Registrar pago de membresía para ${p.name}">
+          <span>💳 Registrar Pago</span>
+        </button>
+      `;
+    } else {
+      quickActionHtml = `
+        <button type="button" class="action-btn-sm enroll-crm" onclick="quickEnrollFromCRM('${p.id}')" title="Dar de alta e inscribir como socio">
+          <span>⚡ Inscribir</span>
+        </button>
+      `;
+    }
 
     tr.innerHTML = `
       <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--text-dim);">${p.id}</td>
@@ -1460,7 +1490,8 @@ function renderCRM() {
         </select>
       </td>
       <td>
-        <div style="display: flex; align-items: center; gap: 0.4rem;">
+        <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+          ${quickActionHtml}
           <button class="action-btn-sm whatsapp" onclick="openWhatsAppContact('${p.name}', '${p.phone}', '${p.shift}')" title="Enviar confirmación a WhatsApp">
             <span>💬 WhatsApp</span>
           </button>
@@ -1593,78 +1624,129 @@ function getEnrollmentBadge(athlete) {
   }
 }
 
+function ensureAthleteForEnrolledProspect(prospect, enrollmentStatus = null) {
+  const statusToUse = enrollmentStatus || prospect.status;
+  if (statusToUse !== 'cortesia' && statusToUse !== 'inscrito') return null;
+
+  let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+  athletes = normalizeAthletesData(athletes);
+
+  const pName = (prospect.name || '').toLowerCase().trim();
+  let existingIdx = athletes.findIndex(a => {
+    if (a.prospectId && a.prospectId === prospect.id) return true;
+    if (pName && a.name && a.name.toLowerCase().trim() === pName) return true;
+    return false;
+  });
+
+  const isCourtesy = statusToUse === 'cortesia';
+  const planName = 'Plan Mensual ($790)';
+  const fee = isCourtesy ? 0 : 400;
+  const today = new Date().toISOString().split('T')[0];
+
+  if (existingIdx === -1) {
+    let maxIdNum = 0;
+    athletes.forEach(a => {
+      const m = a.id && a.id.match(/^AT-(\d+)$/);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxIdNum) maxIdNum = n;
+      }
+    });
+    const newId = `AT-${String(maxIdNum + 1).padStart(2, '0')}`;
+
+    const newAthlete = {
+      id: newId,
+      prospectId: prospect.id,
+      name: prospect.name,
+      phone: prospect.phone || '',
+      plan: planName,
+      origin: prospect.origin || 'Instagram',
+      joinDate: today,
+      enrollmentFee: fee,
+      enrollmentPaid: isCourtesy,
+      paymentMethod: 'Transferencia',
+      status: 'periodo_activo', // Aparece como membresía pendiente de pago
+      lastPaidMonth: null,
+      lastPaidDate: null
+    };
+
+    athletes.unshift(newAthlete);
+    localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
+    return newAthlete;
+  } else {
+    athletes[existingIdx].prospectId = prospect.id;
+    athletes[existingIdx].enrollmentFee = fee;
+    if (isCourtesy) {
+      athletes[existingIdx].enrollmentPaid = true;
+    }
+    if (!athletes[existingIdx].lastPaidDate) {
+      athletes[existingIdx].status = 'periodo_activo';
+    }
+    localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
+    return athletes[existingIdx];
+  }
+}
+
+function syncEnrolledProspectsToAthletes() {
+  const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
+  let changed = false;
+  prospects.forEach(p => {
+    if (p.status === 'cortesia' || p.status === 'inscrito') {
+      let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+      const pName = (p.name || '').toLowerCase().trim();
+      const exists = athletes.some(a => 
+        (a.prospectId && a.prospectId === p.id) || 
+        (pName && a.name && a.name.toLowerCase().trim() === pName)
+      );
+      if (!exists) {
+        ensureAthleteForEnrolledProspect(p);
+        changed = true;
+      }
+    }
+  });
+  return changed;
+}
+
+window.quickEnrollFromCRM = function(prospectId) {
+  const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
+  const p = prospects.find(item => item.id === prospectId);
+  if (!p) return;
+  const isCourtesy = confirm(`¿Deseas aplicar CORTESÍA de bienvenida para ${p.name}?\n\n• Aceptar: Inscripción de Cortesía ($0)\n• Cancelar: Inscripción Regular ($400)`);
+  const newStatus = isCourtesy ? 'cortesia' : 'inscrito';
+  updateProspectStatus(prospectId, newStatus);
+  const athlete = ensureAthleteForEnrolledProspect(p, newStatus);
+  if (athlete) {
+    const tabBtn = document.querySelector('[data-tab="atletas"]');
+    if (tabBtn) tabBtn.click();
+    openPaymentModal(athlete.id);
+  }
+};
+
+window.quickRegisterPaymentFromCRM = function(prospectId) {
+  const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
+  const p = prospects.find(item => item.id === prospectId);
+  if (!p) return;
+  const athlete = ensureAthleteForEnrolledProspect(p);
+  if (athlete) {
+    const tabBtn = document.querySelector('[data-tab="atletas"]');
+    if (tabBtn) tabBtn.click();
+    openPaymentModal(athlete.id);
+  }
+};
+
 window.updateProspectStatus = function(id, newStatus) {
   const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
   const idx = prospects.findIndex(p => p.id === id);
   if (idx === -1) return;
 
   const prospect = prospects[idx];
-  const oldStatus = prospect.status;
   prospect.status = newStatus;
   localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
 
-  // Alta automática en Membresías Activas si se pasa a "cortesia" o "inscrito"
-  // El nuevo socio aparece con su membresía pendiente de pago y cuota de inscripción (400 o 0)
-  if ((newStatus === 'cortesia' || newStatus === 'inscrito') && oldStatus !== newStatus) {
-    let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
-    athletes = normalizeAthletesData(athletes);
-    const pPhone = (prospect.phone || '').replace(/[^0-9]/g, '');
-    const pName = (prospect.name || '').toLowerCase().trim();
-
-    const existingIdx = athletes.findIndex(a => {
-      const aPhone = (a.phone || '').replace(/[^0-9]/g, '');
-      const aName = (a.name || '').toLowerCase().trim();
-      return (pPhone && aPhone && pPhone === aPhone) || (aName === pName);
-    });
-
-    const isCourtesyEnrollment = newStatus === 'cortesia';
-    // El plan de membresía siempre es el regular Plan Mensual ($790)
-    const planName = 'Plan Mensual ($790)';
-    const enrollmentFee = isCourtesyEnrollment ? 0 : 400;
-    const today = new Date().toISOString().split('T')[0];
-
-    if (existingIdx === -1) {
-      let maxIdNum = 0;
-      athletes.forEach(a => {
-        const m = a.id && a.id.match(/^AT-(\d+)$/);
-        if (m) {
-          const n = parseInt(m[1], 10);
-          if (n > maxIdNum) maxIdNum = n;
-        }
-      });
-      const newId = `AT-${String(maxIdNum + 1).padStart(2, '0')}`;
-
-      athletes.unshift({
-        id: newId,
-        name: prospect.name,
-        phone: prospect.phone,
-        plan: planName,
-        origin: prospect.origin || 'Instagram',
-        joinDate: today,
-        enrollmentFee: enrollmentFee,
-        enrollmentPaid: isCourtesyEnrollment ? true : false,
-        paymentMethod: 'Transferencia',
-        status: 'periodo_activo', // Aparece como membresía pendiente de pago
-        lastPaidMonth: null,
-        lastPaidDate: null
-      });
-
-      localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
-      showToastNotification(`¡${prospect.name} dado de alta! ${planName} · Inscripción ${isCourtesyEnrollment ? 'Cortesía $0' : '$400'}. Membresía pendiente de pago.`, '🎉');
-    } else {
-      // Si ya existe (como Mariana Flores Solís), corregir su esquema y dejar su mensualidad pendiente
-      athletes[existingIdx].plan = planName;
-      athletes[existingIdx].enrollmentFee = enrollmentFee;
-      athletes[existingIdx].enrollmentPaid = true;
-      if (athletes[existingIdx].lastAmountPaid === 0 || !athletes[existingIdx].lastPaidDate) {
-        athletes[existingIdx].status = 'periodo_activo';
-        athletes[existingIdx].lastPaidMonth = null;
-        athletes[existingIdx].lastPaidDate = null;
-        delete athletes[existingIdx].lastAmountPaid;
-      }
-      localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
-      showToastNotification(`${prospect.name} actualizado: ${planName} con Inscripción ${isCourtesyEnrollment ? 'Cortesía $0' : '$400'}. Membresía pendiente de pago.`, 'ℹ️');
-    }
+  if (newStatus === 'cortesia' || newStatus === 'inscrito') {
+    const athlete = ensureAthleteForEnrolledProspect(prospect, newStatus);
+    const feeText = newStatus === 'cortesia' ? 'Inscripción Cortesía $0' : 'Inscripción $400';
+    showToastNotification(`¡${prospect.name} dado de alta como socio (${athlete ? athlete.id : 'OK'})! ${feeText}. Membresía lista para cobro.`, '🎉');
   } else if (newStatus === 'no_inscribira') {
     showToastNotification(`${prospect.name} marcado como "No se inscribirá".`, 'ℹ️');
   } else if (newStatus === 'por_definir') {
@@ -2091,17 +2173,30 @@ function initModals() {
       const origin = document.getElementById('prospectOrigin') ? document.getElementById('prospectOrigin').value : 'Instagram';
       const shift = document.getElementById('prospectShift').value;
       const exp = document.getElementById('prospectExp').value;
+      const statusEl = document.getElementById('prospectInitialStatus');
+      const initialStatus = statusEl ? statusEl.value : 'confirmado';
 
       const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
       const newId = `PR-${Math.floor(100 + Math.random() * 900)}`;
       const today = new Date().toISOString().split('T')[0];
 
-      prospects.unshift({ id: newId, name, phone, origin, shift, exp, status: 'confirmado', date: today });
+      const newProspect = { id: newId, name, phone, origin, shift, exp, status: initialStatus, date: today };
+      prospects.unshift(newProspect);
       localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
+
+      if (initialStatus === 'cortesia' || initialStatus === 'inscrito') {
+        ensureAthleteForEnrolledProspect(newProspect, initialStatus);
+      }
 
       formProspect.reset();
       modalProspect.classList.add('hidden');
-      showToastNotification(`Solicitud registrada para ${name} (Origen: ${origin})`, '📋');
+      const isEnrolled = initialStatus === 'cortesia' || initialStatus === 'inscrito';
+      showToastNotification(
+        isEnrolled 
+          ? `¡${name} registrado e inscrito como socio! Membresía lista para cobro.`
+          : `Solicitud registrada para ${name} (Origen: ${origin})`,
+        isEnrolled ? '🎉' : '📋'
+      );
       renderAll();
     });
   }

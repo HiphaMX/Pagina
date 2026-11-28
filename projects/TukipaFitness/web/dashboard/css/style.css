@@ -1067,6 +1067,46 @@ body {
   color: #fff;
 }
 
+.action-btn-sm.pay-crm {
+  background: linear-gradient(135deg, rgba(0, 170, 173, 0.2), rgba(0, 170, 173, 0.08));
+  border-color: var(--turq-main);
+  color: #5eead4;
+  font-weight: 700;
+  box-shadow: 0 0 8px rgba(0, 170, 173, 0.15);
+}
+
+.action-btn-sm.pay-crm:hover {
+  background: linear-gradient(135deg, #00aaad, #00d2d6);
+  color: #04090c;
+  box-shadow: 0 0 14px rgba(0, 170, 173, 0.4);
+}
+
+.action-btn-sm.enroll-crm {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.action-btn-sm.enroll-crm:hover {
+  background: rgba(245, 158, 11, 0.25);
+  color: #fff;
+  border-color: #f59e0b;
+}
+
+.action-btn-sm.paid-crm {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #34d399;
+  font-weight: 700;
+}
+
+.action-btn-sm.paid-crm:hover {
+  background: rgba(16, 185, 129, 0.22);
+  color: #fff;
+  border-color: #10b981;
+}
+
 /* ==========================================================================
    MÓDULO: CONTROL DE AFORO EN VIVO
    ========================================================================== */
