@@ -604,12 +604,12 @@ function normalizeProspectsData(prospects) {
 const RESET_VERSION = 'v2_clean_for_manual_tests';
 
 const SEED_PROSPECTS = [
-  { id: 'PR-101', name: 'Rodrigo Castellanos', phone: '523312457890', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Intermedio', origin: 'Google Maps', status: 'confirmado', date: '2026-11-26' },
+  { id: 'PR-101', name: 'Rodrigo Castellanos', phone: '523312457890', shift: 'Turno Matutino (6:00 a 10:00 AM)', exp: 'Intermedio', origin: 'Google Maps', status: 'confirmado', date: '2026-11-26' },
   { id: 'PR-102', name: 'Mariana Flores Solís', phone: '523321568943', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Principiante', origin: 'Instagram', status: 'por_definir', date: '2026-11-26' },
-  { id: 'PR-103', name: 'Carlos Eduardo Peña', phone: '523318904512', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Avanzado', origin: 'Recomendación', status: 'cortesia', date: '2026-11-25' },
-  { id: 'PR-104', name: 'Valeria Gómez Rivas', phone: '523314567823', shift: 'Sábado Comunitario (9:30 a 11:00 AM)', exp: 'Principiante', origin: 'Publicidad', status: 'inscrito', date: '2026-11-24' },
+  { id: 'PR-103', name: 'Carlos Eduardo Peña', phone: '523318904512', shift: 'Turno Matutino (6:00 a 10:00 AM)', exp: 'Avanzado', origin: 'Recomendación', status: 'cortesia', date: '2026-11-25' },
+  { id: 'PR-104', name: 'Valeria Gómez Rivas', phone: '523314567823', shift: 'Turno Matutino (6:00 a 10:00 AM)', exp: 'Principiante', origin: 'Publicidad', status: 'inscrito', date: '2026-11-24' },
   { id: 'PR-105', name: 'Héctor Macías', phone: '523334561278', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Intermedio', origin: 'Instagram', status: 'confirmado', date: '2026-11-26' },
-  { id: 'PR-106', name: 'Daniela Montes', phone: '523329014567', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Principiante', origin: 'Google Maps', status: 'no_inscribira', date: '2026-11-23' }
+  { id: 'PR-106', name: 'Daniela Montes', phone: '523329014567', shift: 'Turno Matutino (6:00 a 10:00 AM)', exp: 'Principiante', origin: 'Google Maps', status: 'no_inscribira', date: '2026-11-23' }
 ];
 
 function getSeedAthletes() {
