@@ -1245,7 +1245,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: 1.5rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .dash-modal.hidden {
@@ -1258,9 +1260,35 @@ body {
   border-radius: 1.25rem;
   max-width: 520px;
   width: 100%;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
   padding: 1.75rem;
   box-shadow: 0 0 40px -10px var(--turq-glow);
   position: relative;
+  margin: auto;
+}
+
+/* Scrollbars estilizados para modales */
+.dash-modal::-webkit-scrollbar,
+.dash-modal-card::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dash-modal::-webkit-scrollbar-track,
+.dash-modal-card::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+}
+
+.dash-modal::-webkit-scrollbar-thumb,
+.dash-modal-card::-webkit-scrollbar-thumb {
+  background: rgba(0, 170, 173, 0.4);
+  border-radius: 4px;
+}
+
+.dash-modal::-webkit-scrollbar-thumb:hover,
+.dash-modal-card::-webkit-scrollbar-thumb:hover {
+  background: var(--turq);
 }
 
 .modal-header {
@@ -1823,9 +1851,40 @@ body {
   transform: translateY(-1px);
 }
 
+.btn-register-payment.active-sub {
+  background: rgba(0, 170, 173, 0.12);
+  border-color: rgba(0, 170, 173, 0.4);
+  color: var(--turq-light);
+}
+
+.btn-register-payment.active-sub:hover {
+  background: rgba(0, 170, 173, 0.22);
+  border-color: var(--turq);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
 /* Modal de Registro de Pago */
 .payment-modal-card {
   max-width: 560px;
+}
+
+.active-subscription-notice {
+  background: rgba(0, 170, 173, 0.1);
+  border: 1px solid rgba(0, 170, 173, 0.35);
+  border-radius: 0.65rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.1rem;
+  font-size: 0.78rem;
+  color: var(--turq-light);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  line-height: 1.4;
+}
+
+.active-subscription-notice strong {
+  color: #fff;
 }
 
 .pay-athlete-summary {

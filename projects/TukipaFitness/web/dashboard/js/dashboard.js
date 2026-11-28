@@ -337,28 +337,98 @@ function extractPlanPrice(planStr) {
 }
 
 /**
- * Regla Lógica Automatizada de Pago:
- * - Si es cortesía -> Al Corriente ($0)
- * - Si el atleta ya liquidó el mes en curso (lastPaidMonth === currentYM) -> Al Corriente
- * - Si no ha liquidado:
+ * Extrae la periodicidad del plan en meses:
+ * - Anualidad -> 12 meses
+ * - Semestre -> 6 meses
+ * - Mensual / Otros -> 1 mes
+ */
+function getPlanDurationMonths(plan = '') {
+  const p = (plan || '').toLowerCase();
+  if (p.includes('anual') || p.includes('año') || p.includes('year') || p.includes('7,900') || p.includes('7900')) return 12;
+  if (p.includes('semest') || p.includes('6 mes') || p.includes('3,950') || p.includes('3950')) return 6;
+  return 1;
+}
+
+/**
+ * Calcula la vigencia y memoria de la suscripción (especialmente para planes Anuales y Semestrales)
+ */
+function getSubscriptionValidity(athlete, targetDate = new Date()) {
+  const durationMonths = getPlanDurationMonths(athlete.plan);
+  const isMultiMonth = durationMonths > 1;
+
+  // Fecha base: último pago registrado o fecha de ingreso
+  const baseDateStr = athlete.lastPaidDate || athlete.joinDate || '2026-10-01';
+  let baseDate = new Date(baseDateStr + 'T00:00:00');
+  if (isNaN(baseDate.getTime())) baseDate = new Date(targetDate);
+
+  // Fecha en que se cumple el año o semestre
+  const renewalDate = new Date(baseDate);
+  renewalDate.setMonth(renewalDate.getMonth() + durationMonths);
+
+  const isExpired = targetDate >= renewalDate;
+
+  const monthNames = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const formattedRenewal = `${renewalDate.getDate().toString().padStart(2, '0')}/${monthNames[renewalDate.getMonth()]}/${renewalDate.getFullYear()}`;
+
+  return {
+    durationMonths,
+    isMultiMonth,
+    baseDate,
+    renewalDate,
+    isExpired,
+    formattedRenewal
+  };
+}
+
+/**
+ * Regla Lógica Automatizada de Pago con Memoria de Suscripción:
+ * - Membresías Anuales (12 meses) y Semestrales (6 meses):
+ *   Permanecen estrictamente "Al Corriente" durante toda su vigencia. Solo se habilitará el cobro
+ *   hasta que se cumpla el año o semestre de su registro/pago.
+ * - Membresías Mensuales:
  *   - Día 1 al 5to día hábil (lunes a viernes) -> "periodo_activo" (Periodo de pago Activo)
  *   - Pasados los primeros 5 días hábiles -> "recargo" (Recargo + $200)
+ *   - Si el atleta ya liquidó el mes en curso (lastPaidMonth === currentYM) -> Al Corriente
  */
 function computeAthleteStatus(athlete, targetDate = new Date()) {
-  if (athlete.plan && (athlete.plan.includes('Cortesía') || athlete.plan.includes('Cortesia'))) {
+  const planLower = (athlete.plan || '').toLowerCase();
+
+  // Caso especial: beca completa 100% de mensualidad
+  if (planLower.includes('beca 100') || athlete.plan === 'Membresía Cortesía ($0)') {
     if (athlete.enrollmentPaid) return 'al_corriente';
   }
 
+  // Socio nuevo pendiente de cobro inicial
+  if (!athlete.lastPaidDate && !athlete.lastPaidMonth && athlete.status === 'periodo_activo') {
+    return 'periodo_activo';
+  }
+
+  const validity = getSubscriptionValidity(athlete, targetDate);
+
+  // LÓGICA DE MEMORIA PARA PLANES ANUALES Y SEMESTRALES
+  if (validity.isMultiMonth) {
+    // Si aún no se cumple el año o semestre (vigencia activa), está al corriente
+    if (!validity.isExpired) {
+      return 'al_corriente';
+    }
+
+    // Si ya se cumplió el año o semestre:
+    const renewalYM = `${validity.renewalDate.getFullYear()}-${String(validity.renewalDate.getMonth() + 1).padStart(2, '0')}`;
+    const targetYM = getCurrentYearMonth(targetDate);
+
+    if (targetYM === renewalYM) {
+      return isWithinFirst5BusinessDays(targetDate) ? 'periodo_activo' : 'recargo';
+    } else {
+      return 'recargo';
+    }
+  }
+
+  // LÓGICA DE PLAN MENSUAL (RENOVACIÓN MES A MES)
   const currentYM = getCurrentYearMonth(targetDate);
 
   // Si ya tiene registrado el pago del mes actual
   if (athlete.lastPaidMonth === currentYM) {
     return 'al_corriente';
-  }
-
-  // Si fue registrado como nuevo socio pendiente de pago inicial
-  if (athlete.status === 'periodo_activo' && !athlete.lastPaidMonth) {
-    return 'periodo_activo';
   }
 
   // Si fue registrado este mes y tiene status al_corriente
@@ -551,14 +621,14 @@ function initSeedData() {
     const currentYM = getCurrentYearMonth();
     const prevYM = '2026-10';
     const seedAthletes = [
-      { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-08-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 790 },
-      { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', origin: 'Google Maps', joinDate: '2026-05-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 3950 },
-      { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', origin: 'Recomendación', joinDate: '2026-01-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 7900 },
-      { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', origin: 'Publicidad', joinDate: '2026-09-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM },
-      { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-07-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 790 },
-      { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', origin: 'Google Maps', joinDate: '2026-06-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM },
-      { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', origin: 'Recomendación', joinDate: '2026-04-01', enrollmentFee: 0, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 395 },
-      { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', origin: 'Publicidad', joinDate: '2026-03-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 3950 }
+      { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-08-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-11-02', lastAmountPaid: 790 },
+      { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', origin: 'Google Maps', joinDate: '2026-05-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-11-01', paidUntil: '2027-05-01', lastAmountPaid: 3950 },
+      { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', origin: 'Recomendación', joinDate: '2026-01-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-01-01', paidUntil: '2027-01-01', lastAmountPaid: 7900 },
+      { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', origin: 'Publicidad', joinDate: '2026-09-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM, lastPaidDate: '2026-10-02' },
+      { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-07-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-11-01', lastAmountPaid: 790 },
+      { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', origin: 'Google Maps', joinDate: '2026-06-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM, lastPaidDate: '2026-10-01' },
+      { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', origin: 'Recomendación', joinDate: '2026-04-01', enrollmentFee: 0, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-11-01', lastAmountPaid: 395 },
+      { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', origin: 'Publicidad', joinDate: '2026-08-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-08-01', paidUntil: '2027-02-01', lastAmountPaid: 3950 }
     ];
     localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(seedAthletes));
   } else {
@@ -1320,9 +1390,37 @@ function normalizeAthletesData(athletes) {
       a.origin = origins[idx % origins.length] || 'Instagram';
       changed = true;
     }
+
+    // CORRECCIÓN Y SEPARACIÓN DE CORTESÍA DE INSCRIPCIÓN VS MENSUALIDAD:
+    // Mariana Flores Solís u otros prospectos convertidos con cortesía de bienvenida
+    // reciben su exención de inscripción ($0), pero deben pagar su Plan Mensual regular ($790).
+    const isMariana = a.name && a.name.toLowerCase().includes('mariana flores');
+    const isOldPlanCortesia = a.plan && (a.plan.includes('Cortesía') || a.plan.includes('Cortesia'));
+
+    if (isMariana || (isOldPlanCortesia && (a.lastAmountPaid === 0 || a.lastAmountPaid === '0' || !a.lastPaidDate))) {
+      a.plan = 'Plan Mensual ($790)';
+      a.enrollmentFee = 0;
+      a.enrollmentPaid = true; // Cortesía de bienvenida otorgada ($0)
+      if (a.lastAmountPaid === 0 || a.lastAmountPaid === '0' || !a.lastPaidDate) {
+        delete a.lastAmountPaid;
+        a.lastPaidMonth = null;
+        a.lastPaidDate = null;
+        a.status = 'periodo_activo'; // Pendiente de pago de mensualidad inicial ($790)
+      }
+      changed = true;
+    }
+
+    // MEMORIA DE SUSCRIPCIONES (ANUAL Y SEMESTRAL):
+    const durationMonths = getPlanDurationMonths(a.plan);
+    if (durationMonths > 1) {
+      if (!a.lastPaidDate && a.joinDate && a.status === 'al_corriente') {
+        a.lastPaidDate = a.joinDate;
+        changed = true;
+      }
+    }
+
     if (!a.paymentMethod) {
-      if (a.plan && a.plan.includes('Cortesía')) a.paymentMethod = 'Cortesía';
-      else if (a.id === 'AT-02' || a.id === 'AT-05' || a.id === 'AT-08') a.paymentMethod = 'Terminal';
+      if (a.id === 'AT-02' || a.id === 'AT-05' || a.id === 'AT-08') a.paymentMethod = 'Terminal';
       else if (a.id === 'AT-04' || a.id === 'AT-06') a.paymentMethod = 'Efectivo';
       else a.paymentMethod = 'Transferencia';
       changed = true;
@@ -1341,10 +1439,7 @@ function normalizeAthletesData(athletes) {
       changed = true;
     }
     if (a.enrollmentFee === undefined) {
-      if (a.plan && (a.plan.includes('Cortesía') || a.plan.includes('Cortesia'))) {
-        a.enrollmentFee = 0;
-        a.enrollmentPaid = true;
-      } else if (a.status === 'al_corriente') {
+      if (a.status === 'al_corriente') {
         a.enrollmentFee = 400;
         a.enrollmentPaid = true;
       } else {
@@ -1403,18 +1498,20 @@ window.updateProspectStatus = function(id, newStatus) {
     const pPhone = (prospect.phone || '').replace(/[^0-9]/g, '');
     const pName = (prospect.name || '').toLowerCase().trim();
 
-    const alreadyExists = athletes.some(a => {
+    const existingIdx = athletes.findIndex(a => {
       const aPhone = (a.phone || '').replace(/[^0-9]/g, '');
       const aName = (a.name || '').toLowerCase().trim();
       return (pPhone && aPhone && pPhone === aPhone) || (aName === pName);
     });
 
-    if (!alreadyExists) {
+    const isCourtesyEnrollment = newStatus === 'cortesia';
+    // El plan de membresía siempre es el regular Plan Mensual ($790)
+    const planName = 'Plan Mensual ($790)';
+    const enrollmentFee = isCourtesyEnrollment ? 0 : 400;
+    const today = new Date().toISOString().split('T')[0];
+
+    if (existingIdx === -1) {
       const newId = `AT-${String(athletes.length + 1).padStart(2, '0')}`;
-      const today = new Date().toISOString().split('T')[0];
-      const isFree = newStatus === 'cortesia';
-      const planName = isFree ? 'Membresía Cortesía ($0)' : 'Plan Mensual ($790)';
-      const enrollmentFee = isFree ? 0 : 400;
 
       athletes.unshift({
         id: newId,
@@ -1424,16 +1521,28 @@ window.updateProspectStatus = function(id, newStatus) {
         origin: prospect.origin || 'Instagram',
         joinDate: today,
         enrollmentFee: enrollmentFee,
-        enrollmentPaid: false, // Inicia pendiente para generar pago
+        enrollmentPaid: isCourtesyEnrollment ? true : false,
         paymentMethod: 'Transferencia',
         status: 'periodo_activo', // Aparece como membresía pendiente de pago
-        lastPaidMonth: null
+        lastPaidMonth: null,
+        lastPaidDate: null
       });
 
       localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
-      showToastNotification(`¡${prospect.name} dado de alta en Membresías Activas con membresía pendiente de pago (${planName} · Inscripción $${enrollmentFee})!`, '🎉');
+      showToastNotification(`¡${prospect.name} dado de alta! ${planName} · Inscripción ${isCourtesyEnrollment ? 'Cortesía $0' : '$400'}. Membresía pendiente de pago.`, '🎉');
     } else {
-      showToastNotification(`${prospect.name} ya cuenta con registro en Membresías Activas.`, 'ℹ️');
+      // Si ya existe (como Mariana Flores Solís), corregir su esquema y dejar su mensualidad pendiente
+      athletes[existingIdx].plan = planName;
+      athletes[existingIdx].enrollmentFee = enrollmentFee;
+      athletes[existingIdx].enrollmentPaid = true;
+      if (athletes[existingIdx].lastAmountPaid === 0 || !athletes[existingIdx].lastPaidDate) {
+        athletes[existingIdx].status = 'periodo_activo';
+        athletes[existingIdx].lastPaidMonth = null;
+        athletes[existingIdx].lastPaidDate = null;
+        delete athletes[existingIdx].lastAmountPaid;
+      }
+      localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
+      showToastNotification(`${prospect.name} actualizado: ${planName} con Inscripción ${isCourtesyEnrollment ? 'Cortesía $0' : '$400'}. Membresía pendiente de pago.`, 'ℹ️');
     }
   } else if (newStatus === 'no_inscribira') {
     showToastNotification(`${prospect.name} marcado como "No se inscribirá".`, 'ℹ️');
@@ -1509,21 +1618,44 @@ function renderAthletes() {
 
     const joinDate = a.joinDate || a.renewDate || '2026-10-01';
 
-    // Botón Generar Pago en lugar de select manual
+    // Botón Generar Pago con memoria de suscripciones
+    const validity = getSubscriptionValidity(a);
     let paymentButtonHtml = '';
+
     if (a.status === 'al_corriente') {
       const amount = a.lastAmountPaid || extractPlanPrice(a.plan);
-      paymentButtonHtml = `
-        <button type="button" class="btn-register-payment paid" onclick="openPaymentModal('${a.id}')" title="Pago liquidado. Click para consultar recibo o actualizar.">
-          <span>✓ Pagado ($${amount.toLocaleString('es-MX')})</span>
-        </button>
-      `;
+
+      if (validity.isMultiMonth) {
+        const typeLabel = validity.durationMonths === 12 ? 'Anual' : 'Semestre';
+        paymentButtonHtml = `
+          <button type="button" class="btn-register-payment active-sub" onclick="openPaymentModal('${a.id}')" title="Suscripción ${typeLabel} vigente hasta ${validity.formattedRenewal}. Click para consultar recibo.">
+            <span>✓ ${typeLabel} Vigente (${validity.formattedRenewal})</span>
+          </button>
+        `;
+      } else {
+        paymentButtonHtml = `
+          <button type="button" class="btn-register-payment paid" onclick="openPaymentModal('${a.id}')" title="Pago del mes liquidado. Click para consultar recibo o actualizar.">
+            <span>✓ Pagado ($${amount.toLocaleString('es-MX')})</span>
+          </button>
+        `;
+      }
     } else {
-      paymentButtonHtml = `
-        <button type="button" class="btn-register-payment" onclick="openPaymentModal('${a.id}')" title="Abrir validador de cobro y generar pago">
-          <span>💳 Generar Pago</span>
-        </button>
-      `;
+      // Requiere cobro: Pendiente de pago inicial o vencimiento cumplido
+      if (validity.isMultiMonth) {
+        const typeLabel = validity.durationMonths === 12 ? 'Anualidad' : 'Semestre';
+        const actionLabel = a.lastPaidDate ? `💳 Renovar ${typeLabel}` : `💳 Generar Pago ${typeLabel}`;
+        paymentButtonHtml = `
+          <button type="button" class="btn-register-payment" onclick="openPaymentModal('${a.id}')" title="Abrir validador de cobro para suscripción ${typeLabel}">
+            <span>${actionLabel}</span>
+          </button>
+        `;
+      } else {
+        paymentButtonHtml = `
+          <button type="button" class="btn-register-payment" onclick="openPaymentModal('${a.id}')" title="Abrir validador de cobro y generar pago">
+            <span>💳 Generar Pago</span>
+          </button>
+        `;
+      }
     }
 
     tr.innerHTML = `
@@ -1560,6 +1692,9 @@ window.openPaymentModal = function(athleteId) {
   if (!modal) return;
 
   const effectiveStatus = computeAthleteStatus(athlete);
+  const validity = getSubscriptionValidity(athlete);
+  const subNotice = document.getElementById('paySubscriptionNotice');
+  const btnSubmit = document.getElementById('btnSubmitPayment');
 
   // Ficha informativa del atleta
   document.getElementById('payAthleteId').value = athlete.id;
@@ -1579,13 +1714,52 @@ window.openPaymentModal = function(athleteId) {
     }
   }
 
+  // Aviso de suscripción activa y bloqueo preventivo de cobro doble
+  if (subNotice) {
+    if (validity.isMultiMonth && !validity.isExpired && athlete.status === 'al_corriente') {
+      const typeLabel = validity.durationMonths === 12 ? 'Anual' : 'Semestral';
+      subNotice.innerHTML = `
+        <span style="font-size: 1.15rem;">🛡️</span>
+        <div>
+          <div><strong>Suscripción ${typeLabel} Activa (Al Corriente)</strong></div>
+          <div style="font-size: 0.72rem; color: var(--turq-light); opacity: 0.95;">
+            El atleta cuenta con suscripción vigente hasta el <strong>${validity.formattedRenewal}</strong> (plazo cumplido de registro). No requiere cobro hasta su vencimiento.
+          </div>
+        </div>
+      `;
+      subNotice.classList.remove('hidden');
+
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.style.opacity = '0.55';
+        btnSubmit.style.cursor = 'not-allowed';
+        btnSubmit.innerHTML = `<span>🔒 Suscripción ${typeLabel} Vigente</span>`;
+      }
+    } else {
+      subNotice.innerHTML = '';
+      subNotice.classList.add('hidden');
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.style.opacity = '1';
+        btnSubmit.style.cursor = 'pointer';
+        const isRenewal = validity.isMultiMonth && validity.isExpired;
+        const submitText = isRenewal ? `✓ Validar y Renovar ${validity.durationMonths === 12 ? 'Anualidad' : 'Semestre'}` : '✓ Validar y Generar Pago';
+        btnSubmit.innerHTML = `<span>${submitText}</span>`;
+      }
+    }
+  }
+
   // Periodo / Mes a Liquidar
   const dateObj = new Date();
   const monthName = dateObj.toLocaleDateString('es-MX', { month: 'long' });
   const capitalizedMonth = monthName.charAt(0).toUpperCase() + monthName.slice(1);
   const cycleLabel = document.getElementById('paySummaryCycle');
   if (cycleLabel) {
-    cycleLabel.textContent = `Periodo: ${capitalizedMonth} ${dateObj.getFullYear()}`;
+    if (validity.isMultiMonth) {
+      cycleLabel.textContent = `Vigencia: Hasta ${validity.formattedRenewal}`;
+    } else {
+      cycleLabel.textContent = `Periodo: ${capitalizedMonth} ${dateObj.getFullYear()}`;
+    }
   }
 
   // Precios y Cálculo
@@ -1832,7 +2006,8 @@ function initModals() {
         enrollmentPaid: isPaid,
         paymentMethod: 'Transferencia',
         status: status,
-        lastPaidMonth: isPaid ? getCurrentYearMonth() : null
+        lastPaidMonth: isPaid ? getCurrentYearMonth() : null,
+        lastPaidDate: isPaid ? joinDate : null
       });
 
       localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
@@ -1871,8 +2046,9 @@ function initModals() {
       const idx = athletes.findIndex(a => a.id === athleteId);
       if (idx !== -1) {
         const currentYM = getCurrentYearMonth();
+        const todayStr = new Date().toISOString().split('T')[0];
         athletes[idx].lastPaidMonth = currentYM;
-        athletes[idx].lastPaidDate = new Date().toISOString().split('T')[0];
+        athletes[idx].lastPaidDate = todayStr;
         athletes[idx].lastAmountPaid = total;
         if (enrollVal === '400') {
           athletes[idx].enrollmentFee = 400;
@@ -1887,6 +2063,12 @@ function initModals() {
         athletes[idx].lastPaymentRef = ref;
         athletes[idx].lastPaymentNotes = notes;
         athletes[idx].status = 'al_corriente';
+
+        // Guardar vigencia calculada para memoria de suscripción
+        const duration = getPlanDurationMonths(athletes[idx].plan);
+        const expDate = new Date();
+        expDate.setMonth(expDate.getMonth() + duration);
+        athletes[idx].paidUntil = expDate.toISOString().split('T')[0];
 
         localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
 
