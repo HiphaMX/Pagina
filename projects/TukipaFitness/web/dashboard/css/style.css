@@ -776,6 +776,13 @@ body {
   box-shadow: 0 0 10px rgba(0, 170, 173, 0.2);
 }
 
+.status-badge.cortesia {
+  background: rgba(0, 196, 159, 0.2);
+  color: #00c49f;
+  border: 1px solid rgba(0, 196, 159, 0.45);
+  box-shadow: 0 0 10px rgba(0, 196, 159, 0.2);
+}
+
 .status-badge.expired {
   background: rgba(244, 63, 94, 0.15);
   color: #f87171;
@@ -1086,4 +1093,40 @@ body {
   .table-search-input {
     width: 100%;
   }
+}
+
+/* ==========================================================================
+   TOAST NOTIFICATION MODAL
+   ========================================================================== */
+.dash-toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 10000;
+  background: #10151f;
+  border: 1px solid var(--turq);
+  color: #fff;
+  padding: 0.85rem 1.25rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 20px var(--turq-glow);
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.dash-toast.show {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dash-toast-icon {
+  font-size: 1.15rem;
+  line-height: 1;
 }

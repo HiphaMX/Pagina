@@ -323,8 +323,8 @@ function renderKPIs() {
   const kpiCapacity = document.getElementById('kpiCapacityVal');
   if (kpiCapacity) kpiCapacity.textContent = `${currentCapacity} / 25`;
 
-  // Tasa de conversión de muestra a inscrito
-  const enrolledProspects = prospects.filter(p => p.status === 'inscrito').length;
+  // Tasa de conversión de clase prueba a membresía activa
+  const enrolledProspects = prospects.filter(p => p.status === 'inscrito' || p.status === 'cortesia').length;
   const conversionRate = prospects.length > 0 ? Math.round((enrolledProspects / prospects.length) * 100) : 0;
   const kpiConversion = document.getElementById('kpiConversionVal');
   if (kpiConversion) kpiConversion.textContent = `${conversionRate}%`;
@@ -374,7 +374,7 @@ function renderAttendance() {
   });
 }
 
-/* --- CRM de Sesiones Muestra --- */
+/* --- Agenda de Clases prueba --- */
 function renderCRM() {
   const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
   const tbody = document.getElementById('prospectsTableBody');
@@ -395,7 +395,7 @@ function renderCRM() {
   tbody.innerHTML = '';
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron solicitudes de sesión muestra.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron solicitudes de clase prueba.</td></tr>`;
     return;
   }
 
@@ -406,6 +406,7 @@ function renderCRM() {
     let badgeText = 'Pendiente';
     if (p.status === 'confirmado') { badgeClass = 'confirmed'; badgeText = 'Confirmado'; }
     if (p.status === 'asistio') { badgeClass = 'attended'; badgeText = 'Asistió'; }
+    if (p.status === 'cortesia') { badgeClass = 'cortesia'; badgeText = 'Cortesía $0'; }
     if (p.status === 'inscrito') { badgeClass = 'enrolled'; badgeText = '★ Inscrito'; }
 
     tr.innerHTML = `
@@ -420,6 +421,7 @@ function renderCRM() {
           <option value="pendiente" ${p.status === 'pendiente' ? 'selected' : ''}>Pendiente</option>
           <option value="confirmado" ${p.status === 'confirmado' ? 'selected' : ''}>Confirmado</option>
           <option value="asistio" ${p.status === 'asistio' ? 'selected' : ''}>Asistió</option>
+          <option value="cortesia" ${p.status === 'cortesia' ? 'selected' : ''}>Inscrito cortesía $0</option>
           <option value="inscrito" ${p.status === 'inscrito' ? 'selected' : ''}>★ Inscrito ($400)</option>
         </select>
       </td>
@@ -433,14 +435,77 @@ function renderCRM() {
   });
 }
 
+function showToastNotification(text, icon = '✨') {
+  const toast = document.getElementById('dashToast');
+  const toastText = document.getElementById('dashToastText');
+  const toastIcon = document.getElementById('dashToastIcon');
+  if (!toast || !toastText) return;
+
+  toastText.textContent = text;
+  if (toastIcon) toastIcon.textContent = icon;
+  toast.classList.add('show');
+
+  if (window._toastTimeout) clearTimeout(window._toastTimeout);
+  window._toastTimeout = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 4200);
+}
+
 window.updateProspectStatus = function(id, newStatus) {
   const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
   const idx = prospects.findIndex(p => p.id === id);
-  if (idx !== -1) {
-    prospects[idx].status = newStatus;
-    localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
-    renderAll();
+  if (idx === -1) return;
+
+  const prospect = prospects[idx];
+  const oldStatus = prospect.status;
+  prospect.status = newStatus;
+  localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
+
+  // Alta automática en Membresías Activas si se pasa a "Inscrito cortesía $0" o "★ Inscrito ($400)"
+  if ((newStatus === 'cortesia' || newStatus === 'inscrito') && oldStatus !== newStatus) {
+    const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+    const pPhone = (prospect.phone || '').replace(/[^0-9]/g, '');
+    const pName = (prospect.name || '').toLowerCase().trim();
+
+    const alreadyExists = athletes.some(a => {
+      const aPhone = (a.phone || '').replace(/[^0-9]/g, '');
+      const aName = (a.name || '').toLowerCase().trim();
+      return (pPhone && aPhone && pPhone === aPhone) || (aName === pName);
+    });
+
+    if (!alreadyExists) {
+      const newId = `AT-${String(athletes.length + 1).padStart(2, '0')}`;
+      const nextMonth = new Date();
+      nextMonth.setDate(nextMonth.getDate() + 30);
+      const renewDate = nextMonth.toISOString().split('T')[0];
+
+      const planName = newStatus === 'cortesia' ? 'Membresía Cortesía ($0)' : 'Plan Mensual ($790)';
+
+      let shiftVal = 'Matutino';
+      if (prospect.shift && prospect.shift.toLowerCase().includes('vespertino')) {
+        shiftVal = 'Vespertino';
+      } else if (prospect.shift && prospect.shift.toLowerCase().includes('sábado')) {
+        shiftVal = 'Sábado';
+      }
+
+      athletes.unshift({
+        id: newId,
+        name: prospect.name,
+        phone: prospect.phone,
+        plan: planName,
+        shift: shiftVal,
+        status: 'al_corriente',
+        renewDate: renewDate
+      });
+
+      localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
+      showToastNotification(`¡${prospect.name} dado de alta automáticamente en Membresías Activas (${planName})!`, '🎉');
+    } else {
+      showToastNotification(`${prospect.name} ya cuenta con registro en Membresías Activas.`, 'ℹ️');
+    }
   }
+
+  renderAll();
 };
 
 window.openWhatsAppContact = function(name, phone, shift) {
@@ -450,7 +515,7 @@ window.openWhatsAppContact = function(name, phone, shift) {
   window.open(url, '_blank', 'noopener,noreferrer');
 };
 
-/* --- Padrón de Atletas y Membresías --- */
+/* --- Membresías Activas --- */
 function renderAthletes() {
   const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
   const tbody = document.getElementById('athletesTableBody');
