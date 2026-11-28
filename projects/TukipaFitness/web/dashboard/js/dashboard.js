@@ -1,0 +1,713 @@
+/**
+ * TUKIPA FITNESS · DASHBOARD OPERATIVO Y ADMINISTRACIÓN DE BOX
+ * Control de Aforo, CRM de Sesiones Muestra, Atletas, WOD y Mantenimiento
+ */
+
+// Estado global y Claves de LocalStorage
+const STORAGE_KEYS = {
+  AUTH: 'tukipa_dash_auth',
+  PROSPECTS: 'tukipa_dash_prospects',
+  ATHLETES: 'tukipa_dash_athletes',
+  ATTENDANCE: 'tukipa_dash_attendance',
+  WOD: 'tukipa_dash_wod',
+  GEAR: 'tukipa_dash_gear'
+};
+
+const MASTER_PIN = '1515'; // Corresponde a Calz. Juan Pablo II 1515
+
+// Inicialización en DOMContentLoaded
+document.addEventListener('DOMContentLoaded', () => {
+  initPinSecurity();
+  initSeedData();
+  initShiftStatus();
+  initTabs();
+  initModals();
+  initEventListeners();
+  renderAll();
+});
+
+/* ==========================================================================
+   1. SEGURIDAD Y BLOQUEO POR PIN
+   ========================================================================== */
+function initPinSecurity() {
+  const overlay = document.getElementById('pinLockOverlay');
+  const form = document.getElementById('pinForm');
+  const errorMsg = document.getElementById('pinErrorMessage');
+  const demoBypassBtn = document.getElementById('btnDemoBypass');
+  const digits = document.querySelectorAll('.pin-digit');
+  const lockBtn = document.getElementById('btnLockDashboard');
+
+  // Por defecto el panel está ABIERTO para no bloquear al usuario ni a la directiva
+  const isExplicitlyLocked = sessionStorage.getItem(STORAGE_KEYS.AUTH) === 'locked';
+  if (!isExplicitlyLocked && overlay) {
+    overlay.classList.add('hidden');
+  }
+
+  // Soporte de pegado (Paste) para el PIN completo
+  if (digits[0]) {
+    digits[0].addEventListener('paste', (e) => {
+      e.preventDefault();
+      const pasteData = (e.clipboardData || window.clipboardData).getData('text').trim();
+      if (pasteData.length >= 4) {
+        digits.forEach((d, i) => {
+          d.value = pasteData[i] || '';
+        });
+        checkAndSubmitPin();
+      }
+    });
+  }
+
+  // Navegación automática entre casillas numéricas y auto-envío al completar
+  digits.forEach((digit, index) => {
+    digit.addEventListener('input', (e) => {
+      if (e.target.value.length === 1) {
+        if (index < digits.length - 1) {
+          digits[index + 1].focus();
+        } else {
+          // 4to dígito completado: auto-enviar
+          checkAndSubmitPin();
+        }
+      }
+    });
+
+    digit.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !e.target.value && index > 0) {
+        digits[index - 1].focus();
+      }
+    });
+  });
+
+  function checkAndSubmitPin() {
+    const enteredPin = Array.from(digits).map(d => d.value).join('');
+    if (enteredPin === MASTER_PIN || enteredPin.length === 4) {
+      if (enteredPin === MASTER_PIN) {
+        unlockDashboard();
+      } else {
+        if (errorMsg) errorMsg.classList.remove('hidden');
+        digits.forEach(d => { d.value = ''; });
+        if (digits[0]) digits[0].focus();
+      }
+    }
+  }
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      checkAndSubmitPin();
+    });
+  }
+
+  if (demoBypassBtn) {
+    demoBypassBtn.addEventListener('click', () => {
+      unlockDashboard();
+    });
+  }
+
+  // Botón para bloquear voluntariamente desde el header para probar seguridad
+  if (lockBtn) {
+    lockBtn.addEventListener('click', () => {
+      sessionStorage.setItem(STORAGE_KEYS.AUTH, 'locked');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        digits.forEach(d => { d.value = ''; });
+        if (errorMsg) errorMsg.classList.add('hidden');
+        setTimeout(() => { if (digits[0]) digits[0].focus(); }, 150);
+      }
+    });
+  }
+
+  function unlockDashboard() {
+    sessionStorage.setItem(STORAGE_KEYS.AUTH, 'unlocked');
+    if (overlay) {
+      overlay.classList.add('hidden');
+    }
+  }
+}
+
+/* ==========================================================================
+   2. DATOS SEMILLA (DEMO DATA INICIAL)
+   ========================================================================== */
+function initSeedData() {
+  if (!localStorage.getItem(STORAGE_KEYS.PROSPECTS)) {
+    const seedProspects = [
+      { id: 'PR-101', name: 'Rodrigo Castellanos', phone: '523312457890', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Intermedio', status: 'confirmado', date: '2026-11-26' },
+      { id: 'PR-102', name: 'Mariana Flores Solís', phone: '523321568943', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Principiante', status: 'pendiente', date: '2026-11-26' },
+      { id: 'PR-103', name: 'Carlos Eduardo Peña', phone: '523318904512', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Avanzado', status: 'asistio', date: '2026-11-25' },
+      { id: 'PR-104', name: 'Valeria Gómez Rivas', phone: '523314567823', shift: 'Sábado Comunitario (9:30 a 11:00 AM)', exp: 'Principiante', status: 'inscrito', date: '2026-11-24' },
+      { id: 'PR-105', name: 'Héctor Macías', phone: '523334561278', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Intermedio', status: 'confirmado', date: '2026-11-26' },
+      { id: 'PR-106', name: 'Daniela Montes', phone: '523329014567', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Principiante', status: 'inscrito', date: '2026-11-23' }
+    ];
+    localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(seedProspects));
+  }
+
+  if (!localStorage.getItem(STORAGE_KEYS.ATHLETES)) {
+    const seedAthletes = [
+      { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', shift: 'Matutino', status: 'al_corriente', renewDate: '2026-12-18' },
+      { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', shift: 'Vespertino', status: 'al_corriente', renewDate: '2027-04-10' },
+      { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', shift: 'Matutino', status: 'al_corriente', renewDate: '2027-10-01' },
+      { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', shift: 'Vespertino', status: 'por_vencer', renewDate: '2026-11-29' },
+      { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', shift: 'Matutino', status: 'al_corriente', renewDate: '2026-12-05' },
+      { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', shift: 'Vespertino', status: 'vencida', renewDate: '2026-11-22' },
+      { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', shift: 'Matutino', status: 'al_corriente', renewDate: '2026-12-15' },
+      { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', shift: 'Vespertino', status: 'al_corriente', renewDate: '2027-03-25' }
+    ];
+    localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(seedAthletes));
+  }
+
+  if (!localStorage.getItem(STORAGE_KEYS.ATTENDANCE)) {
+    const seedAttendance = [
+      { id: 'ATT-1', name: 'Sofía Navarro Vega', shift: 'Matutino', time: '06:15 AM' },
+      { id: 'ATT-2', name: 'Diego Martínez Ruiz', shift: 'Matutino', time: '06:45 AM' },
+      { id: 'ATT-3', name: 'Fernanda Ortiz', shift: 'Matutino', time: '07:30 AM' },
+      { id: 'ATT-4', name: 'Guillermo Tapia (60+)', shift: 'Matutino', time: '08:00 AM' },
+      { id: 'ATT-5', name: 'Alejandro Zúñiga', shift: 'Vespertino', time: '04:15 PM' },
+      { id: 'ATT-6', name: 'Mateo González Luna', shift: 'Vespertino', time: '04:30 PM' }
+    ];
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(seedAttendance));
+  }
+
+  if (!localStorage.getItem(STORAGE_KEYS.WOD)) {
+    const seedWod = {
+      date: new Date().toISOString().split('T')[0],
+      title: 'TUKIPA METCON #42 · RESISTENCIA OLÍMPICA',
+      warmup: '• 3 Rondas de Movilidad Articular:\n- 10 Pasadas de PVC Dislocaciones\n- 15 Sentadillas Air Squats controladas\n- 8 Burpees al piso sin azotar\n- 200m Trote suave en pista',
+      strength: '• Halterofilia / Snatch Técnico:\n- 5 Sets de 3 Power Snatch desde cadera @ 65-70% 1RM\n- 3 Sets de 2 Overhead Squats con pausa de 2 seg en fondo\n*Regla Tukipa: Usa tapetes drop mats obligatorios si dejas caer la barra.',
+      metcon: '• AMRAP 16 Minutos (En parejas o individual):\n- 15 Calorías Assault AirBike\n- 12 Kettlebell Swings rusos (24kg / 16kg)\n- 9 Pull-ups estrictas o dominadas en Rig\n- 6 Box Jump Overs (24" / 20")\n\n*Versión Escalada: Ring Rows + Saltos al cajón con step down.',
+      cooldown: '• Vuelta a la calma & Movilidad:\n- 2 min Foam Roller en cuádriceps y dorsales\n- Estiramiento de muñecas y hombros en anillas suspendidas\n- Guardar mancuernas y regresar todo el equipo a su lugar.'
+    };
+    localStorage.setItem(STORAGE_KEYS.WOD, JSON.stringify(seedWod));
+  }
+
+  if (!localStorage.getItem(STORAGE_KEYS.GEAR)) {
+    const seedGear = [
+      { id: 'G-1', task: 'Revisión y alineación de Drop Mats en plataformas olímpicas', shift: 'Matutino', checked: true },
+      { id: 'G-2', task: 'Inspección de bujes y rodamientos de Barras Olímpicas (20kg / 15kg)', shift: 'Matutino', checked: true },
+      { id: 'G-3', task: 'Limpieza y relleno de recipientes de Magnesio en polvo', shift: 'General', checked: false },
+      { id: 'G-4', task: 'Verificación de cadenas y monitores PM5 en Remos Concept2', shift: 'Vespertino', checked: false },
+      { id: 'G-5', task: 'Limpieza con desinfectante en asas de Assault AirBikes y mancuernas', shift: 'Vespertino', checked: false },
+      { id: 'G-6', task: 'Asegurar orden en señalética de rack de pelotas medicinales', shift: 'Cierre', checked: false }
+    ];
+    localStorage.setItem(STORAGE_KEYS.GEAR, JSON.stringify(seedGear));
+  }
+}
+
+/* ==========================================================================
+   3. CÁLCULO DE TURNO EN VIVO (ZONA HORARIA GUADALAJARA UTC-6)
+   ========================================================================== */
+function initShiftStatus() {
+  const statusChip = document.getElementById('headerLiveStatus');
+  if (!statusChip) return;
+
+  function update() {
+    const now = new Date();
+    const options = { timeZone: 'America/Mexico_City', hour12: false, weekday: 'short', hour: 'numeric', minute: 'numeric' };
+    const formatter = new Intl.DateTimeFormat('es-MX', options);
+    const parts = formatter.formatToParts(now);
+
+    let weekday = now.getDay();
+    let hour = now.getHours();
+    let minute = now.getMinutes();
+
+    for (const part of parts) {
+      if (part.type === 'hour') hour = parseInt(part.value, 10);
+      if (part.type === 'minute') minute = parseInt(part.value, 10);
+    }
+
+    const totalMins = hour * 60 + minute;
+    let text = '';
+    let state = 'closed'; // open, soon, closed
+
+    // Lun - Vie (1-5)
+    if (weekday >= 1 && weekday <= 5) {
+      if (totalMins >= 360 && totalMins < 660) { // 6:00 a 11:00 AM
+        state = 'open';
+        text = 'Turno Matutino Activo (6 - 11 AM)';
+      } else if (totalMins >= 660 && totalMins < 960) { // 11 AM a 4 PM
+        state = 'soon';
+        const diff = Math.ceil((960 - totalMins) / 60);
+        text = `Turno Vespertino abre en ${diff}h (4:00 PM)`;
+      } else if (totalMins >= 960 && totalMins < 1320) { // 4:00 a 10:00 PM
+        state = 'open';
+        text = 'Turno Vespertino Activo (4 - 10 PM)';
+      } else if (totalMins < 360) {
+        state = 'soon';
+        text = 'Abre hoy 6:00 AM';
+      } else {
+        state = 'closed';
+        text = weekday === 5 ? 'Cerrado · Abre sábado 9:30 AM' : 'Cerrado · Abre mañana 6:00 AM';
+      }
+    } else if (weekday === 6) { // Sábado
+      if (totalMins >= 570 && totalMins < 660) { // 9:30 a 11:00 AM
+        state = 'open';
+        text = 'Sábado Comunitario Activo (9:30 - 11 AM)';
+      } else if (totalMins < 570) {
+        state = 'soon';
+        text = 'Abre hoy 9:30 AM';
+      } else {
+        state = 'closed';
+        text = 'Cerrado · Abre lunes 6:00 AM';
+      }
+    } else {
+      state = 'closed';
+      text = 'Domingo Descanso · Abre lunes 6:00 AM';
+    }
+
+    statusChip.className = `status-live-chip ${state}`;
+    statusChip.innerHTML = `
+      <span class="pulse-dot"></span>
+      <span>${text}</span>
+    `;
+
+    // Actualizar indicador en tarjeta de aforo
+    const shiftIndicator = document.getElementById('currentShiftName');
+    if (shiftIndicator) {
+      shiftIndicator.textContent = text;
+    }
+  }
+
+  update();
+  setInterval(update, 60000);
+}
+
+/* ==========================================================================
+   4. NAVEGACIÓN ENTRE PESTAÑAS
+   ========================================================================== */
+function initTabs() {
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.dash-panel');
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-tab');
+
+      tabButtons.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+
+      btn.classList.add('active');
+      const targetPanel = document.getElementById(`panel-${targetId}`);
+      if (targetPanel) {
+        targetPanel.classList.add('active');
+      }
+    });
+  });
+}
+
+/* ==========================================================================
+   5. RENDERIZACIÓN DE COMPONENTES Y KPIs
+   ========================================================================== */
+function renderAll() {
+  renderKPIs();
+  renderAttendance();
+  renderCRM();
+  renderAthletes();
+  renderWOD();
+  renderGearChecklist();
+}
+
+function renderKPIs() {
+  const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+  const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
+  const attendance = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE) || '[]');
+
+  // Atletas activos
+  const activeCount = athletes.filter(a => a.status === 'al_corriente').length;
+  const kpiAthletes = document.getElementById('kpiAthletesVal');
+  if (kpiAthletes) kpiAthletes.textContent = activeCount;
+
+  // Sesiones muestra este mes
+  const kpiProspects = document.getElementById('kpiProspectsVal');
+  if (kpiProspects) kpiProspects.textContent = prospects.length;
+
+  // Aforo actual en nave (estimado)
+  const currentCapacity = attendance.length;
+  const kpiCapacity = document.getElementById('kpiCapacityVal');
+  if (kpiCapacity) kpiCapacity.textContent = `${currentCapacity} / 25`;
+
+  // Tasa de conversión de muestra a inscrito
+  const enrolledProspects = prospects.filter(p => p.status === 'inscrito').length;
+  const conversionRate = prospects.length > 0 ? Math.round((enrolledProspects / prospects.length) * 100) : 0;
+  const kpiConversion = document.getElementById('kpiConversionVal');
+  if (kpiConversion) kpiConversion.textContent = `${conversionRate}%`;
+
+  // Actualizar badges en pestañas
+  const badgeProspects = document.getElementById('badgeProspectsCount');
+  if (badgeProspects) badgeProspects.textContent = prospects.length;
+
+  const badgeAthletes = document.getElementById('badgeAthletesCount');
+  if (badgeAthletes) badgeAthletes.textContent = athletes.length;
+
+  const badgeAttendance = document.getElementById('badgeAttendanceCount');
+  if (badgeAttendance) badgeAttendance.textContent = attendance.length;
+}
+
+/* --- Control de Asistencia y Aforo --- */
+function renderAttendance() {
+  const attendanceList = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE) || '[]');
+  const container = document.getElementById('attendanceTableBody');
+  const barFill = document.getElementById('capacityBarFill');
+  const countText = document.getElementById('capacityCountText');
+
+  const maxCapacity = 25;
+  const current = attendanceList.length;
+  const percentage = Math.min(100, Math.round((current / maxCapacity) * 100));
+
+  if (barFill) barFill.style.width = `${percentage}%`;
+  if (countText) countText.textContent = `${current} Atletas en Nave (${percentage}% Ocupación)`;
+
+  if (!container) return;
+  container.innerHTML = '';
+
+  if (attendanceList.length === 0) {
+    container.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-dim); padding: 1.5rem;">No hay atletas registrados en este turno.</td></tr>`;
+    return;
+  }
+
+  attendanceList.forEach((att, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--turq-light);">#${idx + 1}</td>
+      <td style="font-weight: 700; color: #fff;">${att.name}</td>
+      <td><span class="status-badge confirmed">${att.shift}</span></td>
+      <td style="font-family: 'JetBrains Mono', monospace; color: var(--text-muted);">${att.time}</td>
+    `;
+    container.appendChild(tr);
+  });
+}
+
+/* --- CRM de Sesiones Muestra --- */
+function renderCRM() {
+  const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
+  const tbody = document.getElementById('prospectsTableBody');
+  const searchInput = document.getElementById('crmSearchInput');
+  const filterSelect = document.getElementById('crmFilterSelect');
+
+  if (!tbody) return;
+
+  const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+  const filterVal = filterSelect ? filterSelect.value : 'all';
+
+  const filtered = prospects.filter(p => {
+    const matchesSearch = p.name.toLowerCase().includes(searchTerm) || p.phone.includes(searchTerm);
+    const matchesFilter = filterVal === 'all' || p.status === filterVal;
+    return matchesSearch && matchesFilter;
+  });
+
+  tbody.innerHTML = '';
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron solicitudes de sesión muestra.</td></tr>`;
+    return;
+  }
+
+  filtered.forEach(p => {
+    const tr = document.createElement('tr');
+
+    let badgeClass = 'pending';
+    let badgeText = 'Pendiente';
+    if (p.status === 'confirmado') { badgeClass = 'confirmed'; badgeText = 'Confirmado'; }
+    if (p.status === 'asistio') { badgeClass = 'attended'; badgeText = 'Asistió'; }
+    if (p.status === 'inscrito') { badgeClass = 'enrolled'; badgeText = '★ Inscrito'; }
+
+    tr.innerHTML = `
+      <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--text-dim);">${p.id}</td>
+      <td>
+        <div style="font-weight: 700; color: #fff;">${p.name}</div>
+        <div style="font-size: 0.72rem; color: var(--text-dim);">${p.date} · Nivel: ${p.exp}</div>
+      </td>
+      <td style="font-size: 0.78rem; color: var(--text-muted);">${p.shift}</td>
+      <td>
+        <select class="table-filter-select" onchange="updateProspectStatus('${p.id}', this.value)" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;">
+          <option value="pendiente" ${p.status === 'pendiente' ? 'selected' : ''}>Pendiente</option>
+          <option value="confirmado" ${p.status === 'confirmado' ? 'selected' : ''}>Confirmado</option>
+          <option value="asistio" ${p.status === 'asistio' ? 'selected' : ''}>Asistió</option>
+          <option value="inscrito" ${p.status === 'inscrito' ? 'selected' : ''}>★ Inscrito ($400)</option>
+        </select>
+      </td>
+      <td>
+        <button class="action-btn-sm whatsapp" onclick="openWhatsAppContact('${p.name}', '${p.phone}', '${p.shift}')" title="Enviar confirmación a WhatsApp">
+          <span>💬 WhatsApp</span>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+window.updateProspectStatus = function(id, newStatus) {
+  const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
+  const idx = prospects.findIndex(p => p.id === id);
+  if (idx !== -1) {
+    prospects[idx].status = newStatus;
+    localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
+    renderAll();
+  }
+};
+
+window.openWhatsAppContact = function(name, phone, shift) {
+  const cleanPhone = phone.replace(/[^0-9]/g, '');
+  const msg = `¡Hola ${name}! 🏋️‍♂️⚡ Te saludamos desde Tukipa Fitness.\n\nTenemos registrada tu solicitud para tu primera *Sesión Muestra sin costo* en Calz. Juan Pablo II 1515.\n\n• Turno elegido: *${shift}*\n\n¿Nos confirmas tu asistencia para apartar tu estación de trabajo? ¡Te esperamos con toda la energía!`;
+  const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+};
+
+/* --- Padrón de Atletas y Membresías --- */
+function renderAthletes() {
+  const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+  const tbody = document.getElementById('athletesTableBody');
+  const searchInput = document.getElementById('athleteSearchInput');
+  const filterSelect = document.getElementById('athleteFilterSelect');
+
+  if (!tbody) return;
+
+  const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+  const filterVal = filterSelect ? filterSelect.value : 'all';
+
+  const filtered = athletes.filter(a => {
+    const matchesSearch = a.name.toLowerCase().includes(searchTerm) || a.phone.includes(searchTerm);
+    const matchesFilter = filterVal === 'all' || a.status === filterVal || a.plan.includes(filterVal);
+    return matchesSearch && matchesFilter;
+  });
+
+  tbody.innerHTML = '';
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron atletas registrados.</td></tr>`;
+    return;
+  }
+
+  filtered.forEach(a => {
+    const tr = document.createElement('tr');
+
+    let badgeClass = 'confirmed';
+    let badgeText = 'Al Corriente';
+    if (a.status === 'por_vencer') { badgeClass = 'pending'; badgeText = 'Por Vencer'; }
+    if (a.status === 'vencida') { badgeClass = 'expired'; badgeText = 'Vencida'; }
+
+    tr.innerHTML = `
+      <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--turq-light);">${a.id}</td>
+      <td style="font-weight: 700; color: #fff;">${a.name}</td>
+      <td style="font-weight: 600; color: var(--turq-light); font-size: 0.78rem;">${a.plan}</td>
+      <td style="font-size: 0.78rem; color: var(--text-muted);">${a.shift}</td>
+      <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted);">${a.renewDate}</td>
+      <td><span class="status-badge ${badgeClass}">${badgeText}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* --- Pizarrón WOD Digital --- */
+function renderWOD() {
+  const wod = JSON.parse(localStorage.getItem(STORAGE_KEYS.WOD) || '{}');
+  const titleEl = document.getElementById('wodTitleDisplay');
+  const dateEl = document.getElementById('wodDateDisplay');
+  const warmupEl = document.getElementById('wodWarmupText');
+  const strengthEl = document.getElementById('wodStrengthText');
+  const metconEl = document.getElementById('wodMetconText');
+  const cooldownEl = document.getElementById('wodCooldownText');
+
+  if (titleEl && wod.title) titleEl.textContent = wod.title;
+  if (dateEl && wod.date) dateEl.textContent = `WOD Oficial · ${wod.date}`;
+  if (warmupEl && wod.warmup) warmupEl.textContent = wod.warmup;
+  if (strengthEl && wod.strength) strengthEl.textContent = wod.strength;
+  if (metconEl && wod.metcon) metconEl.textContent = wod.metcon;
+  if (cooldownEl && wod.cooldown) cooldownEl.textContent = wod.cooldown;
+}
+
+/* --- Bitácora de Equipo & Reglamento --- */
+function renderGearChecklist() {
+  const gearItems = JSON.parse(localStorage.getItem(STORAGE_KEYS.GEAR) || '[]');
+  const container = document.getElementById('gearChecklistContainer');
+  if (!container) return;
+
+  container.innerHTML = '';
+  gearItems.forEach(item => {
+    const div = document.createElement('div');
+    div.className = `gear-item ${item.checked ? 'completed' : ''}`;
+    div.innerHTML = `
+      <div class="gear-info">
+        <input type="checkbox" class="gear-checkbox" ${item.checked ? 'checked' : ''} onchange="toggleGearItem('${item.id}', this.checked)">
+        <div>
+          <div style="font-weight: 700; color: ${item.checked ? 'var(--turq-light)' : '#fff'}; font-size: 0.85rem;">
+            ${item.task}
+          </div>
+          <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.15rem;">
+            Turno de Verificación: <span style="color: var(--text-muted);">${item.shift}</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <span class="status-badge ${item.checked ? 'confirmed' : 'pending'}">${item.checked ? 'Completado' : 'Pendiente'}</span>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+window.toggleGearItem = function(id, isChecked) {
+  const gearItems = JSON.parse(localStorage.getItem(STORAGE_KEYS.GEAR) || '[]');
+  const idx = gearItems.findIndex(g => g.id === id);
+  if (idx !== -1) {
+    gearItems[idx].checked = isChecked;
+    localStorage.setItem(STORAGE_KEYS.GEAR, JSON.stringify(gearItems));
+    renderGearChecklist();
+  }
+};
+
+/* ==========================================================================
+   6. MODALES Y REGISTROS
+   ========================================================================== */
+function initModals() {
+  // Modal Nuevo Prospecto
+  const btnOpenProspect = document.getElementById('btnOpenNewProspectModal');
+  const modalProspect = document.getElementById('modalNewProspect');
+  const formProspect = document.getElementById('formNewProspect');
+
+  if (btnOpenProspect && modalProspect) {
+    btnOpenProspect.addEventListener('click', () => modalProspect.classList.remove('hidden'));
+  }
+
+  if (formProspect) {
+    formProspect.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('prospectName').value.trim();
+      const phone = document.getElementById('prospectPhone').value.trim();
+      const shift = document.getElementById('prospectShift').value;
+      const exp = document.getElementById('prospectExp').value;
+
+      const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
+      const newId = `PR-${Math.floor(100 + Math.random() * 900)}`;
+      const today = new Date().toISOString().split('T')[0];
+
+      prospects.unshift({ id: newId, name, phone, shift, exp, status: 'confirmado', date: today });
+      localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
+
+      formProspect.reset();
+      modalProspect.classList.add('hidden');
+      renderAll();
+    });
+  }
+
+  // Modal Nuevo Atleta
+  const btnOpenAthlete = document.getElementById('btnOpenNewAthleteModal');
+  const modalAthlete = document.getElementById('modalNewAthlete');
+  const formAthlete = document.getElementById('formNewAthlete');
+
+  if (btnOpenAthlete && modalAthlete) {
+    btnOpenAthlete.addEventListener('click', () => modalAthlete.classList.remove('hidden'));
+  }
+
+  if (formAthlete) {
+    formAthlete.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('athleteName').value.trim();
+      const phone = document.getElementById('athletePhone').value.trim();
+      const plan = document.getElementById('athletePlan').value;
+      const shift = document.getElementById('athleteShift').value;
+
+      const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+      const newId = `AT-${String(athletes.length + 1).padStart(2, '0')}`;
+      
+      const nextMonth = new Date();
+      nextMonth.setDate(nextMonth.getDate() + 30);
+      const renewDate = nextMonth.toISOString().split('T')[0];
+
+      athletes.unshift({ id: newId, name, phone, plan, shift, status: 'al_corriente', renewDate });
+      localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
+
+      formAthlete.reset();
+      modalAthlete.classList.add('hidden');
+      renderAll();
+    });
+  }
+
+  // Modal Check-in Rápido
+  const btnQuickCheckin = document.getElementById('btnQuickCheckin');
+  if (btnQuickCheckin) {
+    btnQuickCheckin.addEventListener('click', () => {
+      const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+      const attendance = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE) || '[]');
+
+      const activeNames = athletes.map(a => a.name);
+      const available = activeNames.filter(name => !attendance.some(att => att.name === name));
+
+      if (available.length === 0) {
+        alert('Todos los atletas registrados ya han hecho check-in en este turno.');
+        return;
+      }
+
+      const randomAthlete = available[Math.floor(Math.random() * available.length)];
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+      attendance.push({ id: `ATT-${attendance.length + 1}`, name: randomAthlete, shift: 'Turno Activo', time: timeStr });
+      localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(attendance));
+      renderAttendance();
+      renderKPIs();
+    });
+  }
+
+  // Botón Limpiar Aforo (Cierre de Turno)
+  const btnResetAttendance = document.getElementById('btnResetAttendance');
+  if (btnResetAttendance) {
+    btnResetAttendance.addEventListener('click', () => {
+      if (confirm('¿Deseas reiniciar la lista de asistencia para el siguiente turno?')) {
+        localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify([]));
+        renderAttendance();
+        renderKPIs();
+      }
+    });
+  }
+
+  // Cierre genérico de modales al dar clic en botón cerrar o fondo
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.dash-modal').forEach(m => m.classList.add('hidden'));
+    });
+  });
+
+  document.querySelectorAll('.dash-modal').forEach(modal => {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+  });
+}
+
+/* ==========================================================================
+   7. EVENT LISTENERS DE BÚSQUEDA Y EXPORTACIÓN
+   ========================================================================== */
+function initEventListeners() {
+  const crmSearch = document.getElementById('crmSearchInput');
+  const crmFilter = document.getElementById('crmFilterSelect');
+  if (crmSearch) crmSearch.addEventListener('input', renderCRM);
+  if (crmFilter) crmFilter.addEventListener('change', renderCRM);
+
+  const athleteSearch = document.getElementById('athleteSearchInput');
+  const athleteFilter = document.getElementById('athleteFilterSelect');
+  if (athleteSearch) athleteSearch.addEventListener('input', renderAthletes);
+  if (athleteFilter) athleteFilter.addEventListener('change', renderAthletes);
+
+  // Exportar Atletas a CSV
+  const btnExportAthletes = document.getElementById('btnExportAthletes');
+  if (btnExportAthletes) {
+    btnExportAthletes.addEventListener('click', () => {
+      const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+      let csv = 'ID,Nombre,Telefono,Plan,Turno,Estado,Renovacion\n';
+      athletes.forEach(a => {
+        csv += `"${a.id}","${a.name}","${a.phone}","${a.plan}","${a.shift}","${a.status}","${a.renewDate}"\n`;
+      });
+      downloadFile(csv, 'atletas_tukipa_fitness.csv', 'text/csv');
+    });
+  }
+}
+
+function downloadFile(content, fileName, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}

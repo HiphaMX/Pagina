@@ -1,0 +1,467 @@
+/* ==========================================================================
+   Tukipa Fitness · Estilos Dark Brutalism & Athleisure Pulcro
+   Tipografía Atlética Editorial (Montserrat / Inter) & Identidad Oficial
+   ========================================================================== */
+
+:root {
+  --bg-deep: #080b0f;
+  --bg-card: #10141c;
+  --bg-card-hover: #151b26;
+  --turq-primary: #00aaad;
+  --turq-glow: rgba(0, 170, 173, 0.35);
+  --turq-light: #00c49f;
+  --text-primary: #ffffff;
+  --text-muted: #94a3b8;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-turq: rgba(0, 170, 173, 0.35);
+}
+
+/* Base & Smoothing */
+html, body {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+  width: 100% !important;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+::selection {
+  background: var(--turq-primary);
+  color: #000000;
+}
+
+/* Tipografía de Identidad Oficial (Montserrat: limpia, atlética y editorial) */
+.font-tech {
+  font-family: 'Montserrat', 'Inter', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.font-display {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Titular Publicitario Exclusivo (Orbitron / Michroma para estilo de publicidad oficial) */
+.hero-title-ad {
+  font-family: 'Orbitron', 'Michroma', sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.02em;
+}
+
+/* Titular Hero Adaptativo */
+.hero-headline {
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+@media (max-width: 639px) {
+  .hero-headline {
+    font-size: 1.3rem !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.01em !important;
+  }
+}
+
+/* Fondo con patrón sutil geométrico */
+.bg-grid-pattern {
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Cápsula de Identidad Oficial (como en "IMPULSO") */
+.capsule-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 1.4rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  max-width: 100%;
+}
+
+@media (max-width: 639px) {
+  .capsule-pill {
+    padding: 0.25rem 0.9rem;
+    letter-spacing: 0.06em;
+    font-size: 0.65rem;
+  }
+}
+
+/* Badge de Ahorro / Oferta (Pill negra con borde) */
+.offer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 9999px;
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+/* Gradientes Radiales de Luz Cenital */
+.ambient-glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+  filter: blur(130px);
+  z-index: 0;
+  opacity: 0.16;
+}
+
+.ambient-glow-top {
+  width: 90vw;
+  max-width: 600px;
+  height: 380px;
+  top: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, var(--turq-primary) 0%, rgba(0, 196, 159, 0.15) 60%, transparent 100%);
+  contain: paint;
+}
+
+/* Paneles Glassmorphism */
+.glass-panel {
+  background: rgba(16, 20, 28, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+}
+
+.glass-card {
+  background: rgba(16, 20, 28, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  background: rgba(21, 27, 38, 0.9);
+  border-color: var(--border-turq);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -12px rgba(0, 170, 173, 0.18);
+}
+
+/* Bordes y Resplandor */
+.glow-turq {
+  box-shadow: 0 0 30px -5px var(--turq-glow);
+}
+
+.glow-border {
+  border: 1px solid rgba(0, 170, 173, 0.45);
+  box-shadow: 0 0 20px -5px rgba(0, 170, 173, 0.25);
+}
+
+/* Botones de Alto Impacto */
+.btn-primary {
+  background: linear-gradient(135deg, #00aaad 0%, #008285 100%);
+  color: #ffffff;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #00c49f 0%, #00aaad 100%);
+  box-shadow: 0 0 25px rgba(0, 170, 173, 0.45);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Efecto Shimmer de Luz en Botón Principal */
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(60deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+  transform: rotate(25deg);
+  animation: shimmer-btn 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmer-btn {
+  0%, 75% { transform: translateX(-150%) rotate(25deg); }
+  100% { transform: translateX(150%) rotate(25deg); }
+}
+
+/* Tarjetas Flotantes del Hero Visual */
+.float-card-top {
+  animation: float-slow 5s ease-in-out infinite;
+}
+
+.float-card-bottom {
+  animation: float-delayed 6s ease-in-out infinite;
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes float-delayed {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(7px); }
+}
+
+/* Marquesina / Brand Ticker Infinito */
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  color: #ffffff;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Estilo Editorial Inspirado en CCO Padel */
+.card-editorial {
+  background: #10141c;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.card-editorial:hover {
+  border-color: rgba(0, 170, 173, 0.45);
+  transform: translateY(-4px);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.8), 0 0 20px -5px rgba(0, 170, 173, 0.2);
+}
+
+.card-editorial .card-media-wrap {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  background-color: #080b0f;
+}
+
+.card-editorial .card-media-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+  filter: contrast(1.05) brightness(0.88);
+}
+
+.card-editorial:hover .card-media-wrap img {
+  transform: scale(1.05);
+  filter: contrast(1.1) brightness(1);
+}
+
+.card-editorial .card-media-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #10141c 0%, rgba(16, 20, 28, 0.5) 45%, transparent 100%);
+  pointer-events: none;
+}
+
+.tag-minimal {
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+/* Indicador de Estado del Box */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+}
+
+.status-pill.open {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34d399;
+}
+
+.status-pill.soon {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+}
+
+.status-pill.closed {
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #94a3b8;
+}
+
+/* Pulse dot animation */
+@keyframes pulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.6;
+  }
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  animation: pulseDot 2s infinite ease-in-out;
+}
+
+.pulse-dot.open {
+  background-color: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
+.pulse-dot.soon {
+  background-color: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+}
+
+.pulse-dot.closed {
+  background-color: #64748b;
+}
+
+/* Contenedores de Fotos del Box */
+.box-photo-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid var(--border-subtle);
+  background-color: #0d1117;
+}
+
+.box-photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.box-photo-card:hover img {
+  transform: scale(1.04);
+}
+
+/* Filtro Oscuro para el Mapa Leaflet */
+.leaflet-container {
+  background-color: #080b0f !important;
+  font-family: inherit !important;
+  overflow: hidden !important;
+  contain: paint !important;
+  max-width: 100% !important;
+}
+
+#tukipa-map {
+  overflow: hidden !important;
+  contain: paint !important;
+  max-width: 100% !important;
+}
+
+.leaflet-tile {
+  filter: brightness(0.65) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) !important;
+}
+
+/* Modal Backdrop */
+.modal-overlay {
+  background-color: rgba(5, 7, 11, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Scrollbar estilizado */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080b0f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #19202c;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--turq-primary);
+}
+
+/* Ocultar barra de scroll en carretes horizontales (Filmstrip / Lightroom) */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Tukipa Fitness · Panel Operativo y Administración de Box</title>
+  
+  <!-- Dynamic Base Resolver para compatibilidad directa y bajo subcarpeta en Hipha / Vercel -->
+  <script>
+    (function() {
+      if (window.location.protocol === 'file:') return;
+      var p = window.location.pathname;
+      if (p.endsWith('.html')) {
+        p = p.substring(0, p.lastIndexOf('/') + 1);
+      }
+      var baseHref = p.endsWith('/') ? p : (p + '/');
+      var baseEl = document.createElement('base');
+      baseEl.href = baseHref;
+      document.head.appendChild(baseEl);
+    })();
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Montserrat:wght@700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  
+  <!-- CSS del Dashboard -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       OVERLAY: BLOQUEO POR PIN DE SEGURIDAD
+       ======================================================================== -->
+  <div id="pinLockOverlay" class="pin-lock-overlay">
+    <div class="pin-lock-card">
+      <div class="pin-lock-brand">
+        <div class="pin-brand-icon">
+          <span class="font-tech" style="color: var(--turq-light); font-weight: 900; font-size: 1.3rem;">K&lt;</span>
+        </div>
+        <div class="pin-lock-badge">
+          <span class="pulse-dot"></span>
+          <span>Acceso Privado a Coaches y Staff</span>
+        </div>
+      </div>
+      
+      <h2 class="pin-lock-title font-display">Tukipa Fitness Box Manager</h2>
+      <p class="pin-lock-subtitle">Ingresa el código PIN de 4 dígitos para acceder al control de aforo, CRM de sesiones muestra y padrón de atletas.</p>
+      
+      <form id="pinForm" class="pin-form">
+        <div class="pin-inputs-wrap" id="pinInputsWrap">
+          <input type="password" id="pinDigit1" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autofocus required>
+          <input type="password" id="pinDigit2" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required>
+          <input type="password" id="pinDigit3" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required>
+          <input type="password" id="pinDigit4" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required>
+        </div>
+
+        <div id="pinErrorMessage" class="pin-error-message hidden">
+          <span>❌ PIN incorrecto. Código por defecto: 1515.</span>
+        </div>
+
+        <button type="submit" class="btn-pin-submit font-tech" id="btnPinSubmit">
+          <span>Desbloquear con PIN (1515)</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </form>
+      
+      <div class="pin-demo-hint">
+        <span>PIN: <strong>1515</strong> (Calz. Juan Pablo II)</span>
+        <button type="button" class="btn-demo-bypass" id="btnDemoBypass" style="background: var(--turq); color: #000; font-weight: 800; padding: 0.45rem 0.9rem;">⚡ Entrar Directo (Modo Demo)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       ESTRUCTURA DEL DASHBOARD
+       ======================================================================== -->
+  <div class="dash-layout">
+    
+    <!-- Header Superior -->
+    <header class="dash-header">
+      <div class="dash-header-inner">
+        <a href="../index.html" class="dash-brand-wrap" title="Volver al sitio web principal de Tukipa Fitness">
+          <div class="dash-brand-badge font-tech">K&lt;</div>
+          <div>
+            <div class="dash-brand-title font-display">TUKIPA FITNESS</div>
+            <span class="dash-brand-subtitle">Panel Operativo & Box Manager</span>
+          </div>
+        </a>
+
+        <!-- Estado en Vivo y Enlace al Sitio -->
+        <div class="dash-header-actions">
+          <div id="headerLiveStatus" class="status-live-chip">
+            <span class="pulse-dot"></span>
+            <span>Calculando Turno en Vivo...</span>
+          </div>
+          <button type="button" class="btn-header-link" id="btnLockDashboard" title="Simular bloqueo de seguridad por PIN">
+            <span>🔒 Bloquear</span>
+          </button>
+          <a href="../index.html" class="btn-header-link" target="_blank" rel="noopener">
+            <span>Ver Sitio Web</span>
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barra de Pestañas de Navegación -->
+    <nav class="dash-nav-tabs-bar">
+      <div class="dash-nav-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="asistencia">
+          <span>⚡ Aforo & Asistencia</span>
+          <span class="tab-badge" id="badgeAttendanceCount">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="crm">
+          <span>🎯 Sesiones Muestra (CRM)</span>
+          <span class="tab-badge" id="badgeProspectsCount">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="atletas">
+          <span>👥 Padrón de Atletas</span>
+          <span class="tab-badge" id="badgeAthletesCount">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="wod">
+          <span>📋 Pizarrón WOD</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="equipo">
+          <span>🛠️ Bitácora de Equipo</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main class="dash-content">
+      
+      <!-- Grid de KPIs Generales -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Atletas Activos</span>
+            <div class="kpi-icon">🏋️‍♂️</div>
+          </div>
+          <div class="kpi-value" id="kpiAthletesVal">0</div>
+          <div class="kpi-subtext highlight">Membresías con pago al corriente</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Sesiones Muestra</span>
+            <div class="kpi-icon">🎟️</div>
+          </div>
+          <div class="kpi-value" id="kpiProspectsVal">0</div>
+          <div class="kpi-subtext">Solicitudes recibidas desde la web</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Aforo en Nave</span>
+            <div class="kpi-icon">⏱️</div>
+          </div>
+          <div class="kpi-value" id="kpiCapacityVal">0 / 25</div>
+          <div class="kpi-subtext" id="currentShiftName">Turno actual de entrenamiento</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Conversión a Membresía</span>
+            <div class="kpi-icon">📈</div>
+          </div>
+          <div class="kpi-value" id="kpiConversionVal">0%</div>
+          <div class="kpi-subtext highlight">Inscripción formal ($400)</div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PESTAÑA 1: CONTROL DE ASISTENCIA Y AFORO
+           ==================================================================== -->
+      <section id="panel-asistencia" class="dash-panel active">
+        
+        <!-- Tarjeta Medidor de Aforo -->
+        <div class="capacity-card">
+          <div class="capacity-header">
+            <div>
+              <h3 class="panel-title font-display">Monitoreo de Capacidad en Nave</h3>
+              <p class="panel-description">Cupo recomendado por turno para libre uso de racks, drop mats y barras.</p>
+            </div>
+            <div class="panel-actions">
+              <button type="button" class="btn-primary" id="btnQuickCheckin">
+                <span>+ Check-in Atleta</span>
+              </button>
+              <button type="button" class="btn-secondary" id="btnResetAttendance" title="Reiniciar lista al cambiar de turno">
+                <span>Cierre de Turno</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="capacity-bar-wrap">
+            <div id="capacityBarFill" class="capacity-bar-fill" style="width: 0%;"></div>
+          </div>
+
+          <div class="capacity-stats">
+            <span id="capacityCountText">0 Atletas en Nave (0% Ocupación)</span>
+            <span>Capacidad Máxima: 25 atletas simultáneos</span>
+          </div>
+        </div>
+
+        <!-- Tabla de Asistencia en el Turno -->
+        <div class="table-card">
+          <div class="table-controls">
+            <div style="font-weight: 700; color: #fff; font-size: 0.9rem;">
+              Registro de Atletas Entrenando Actualmente
+            </div>
+          </div>
+          <div class="responsive-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th style="width: 60px;">#</th>
+                  <th>Atleta</th>
+                  <th>Turno Asignado</th>
+                  <th>Hora de Entrada</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody">
+                <!-- Inyectado por JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PESTAÑA 2: CRM DE SESIONES MUESTRA
+           ==================================================================== -->
+      <section id="panel-crm" class="dash-panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h3 class="panel-title font-display">Agenda de Sesiones Muestra (Prospectos)</h3>
+            <p class="panel-description">Seguimiento de prospectos generados desde el sitio web y WhatsApp.</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn-primary" id="btnOpenNewProspectModal">
+              <span>+ Nueva Solicitud</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-controls">
+            <input type="text" id="crmSearchInput" class="table-search-input" placeholder="Buscar por nombre o teléfono...">
+            <select id="crmFilterSelect" class="table-filter-select">
+              <option value="all">Todos los estados</option>
+              <option value="pendiente">Solo Pendientes</option>
+              <option value="confirmado">Solo Confirmados</option>
+              <option value="asistio">Solo Asistieron</option>
+              <option value="inscrito">Convertidos a Inscrito</option>
+            </select>
+          </div>
+
+          <div class="responsive-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Prospecto & Fecha</th>
+                  <th>Turno de Interés</th>
+                  <th>Estado</th>
+                  <th>Acción Rápida</th>
+                </tr>
+              </thead>
+              <tbody id="prospectsTableBody">
+                <!-- Inyectado por JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PESTAÑA 3: PADRÓN DE ATLETAS Y MEMBRESÍAS
+           ==================================================================== -->
+      <section id="panel-atletas" class="dash-panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h3 class="panel-title font-display">Padrón de Membresías Vigentes</h3>
+            <p class="panel-description">Control de atletas, planes contratados y fechas de renovación.</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn-secondary" id="btnExportAthletes">
+              <span>📥 Exportar CSV</span>
+            </button>
+            <button type="button" class="btn-primary" id="btnOpenNewAthleteModal">
+              <span>+ Registrar Atleta</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-controls">
+            <input type="text" id="athleteSearchInput" class="table-search-input" placeholder="Buscar atleta por nombre o teléfono...">
+            <select id="athleteFilterSelect" class="table-filter-select">
+              <option value="all">Todos los planes y estados</option>
+              <option value="Mensual">Plan Mensual ($790)</option>
+              <option value="Semestre">Plan Semestre ($3,950)</option>
+              <option value="Anualidad">Plan Anualidad ($7,900)</option>
+              <option value="Juvenil">Impulso Juvenil ($600)</option>
+              <option value="al_corriente">Al Corriente</option>
+              <option value="por_vencer">Por Vencer</option>
+              <option value="vencida">Vencida</option>
+            </select>
+          </div>
+
+          <div class="responsive-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Atleta</th>
+                  <th>Plan Contratado</th>
+                  <th>Turno</th>
+                  <th>Próxima Renovación</th>
+                  <th>Estatus</th>
+                </tr>
+              </thead>
+              <tbody id="athletesTableBody">
+                <!-- Inyectado por JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PESTAÑA 4: PIZARRÓN WOD (WHITEBOARD DIGITAL)
+           ==================================================================== -->
+      <section id="panel-wod" class="dash-panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h3 class="panel-title font-display">Whiteboard Digital · Entrenamiento del Día</h3>
+            <p class="panel-description">Programación oficial de entrenamiento para la nave de Tukipa Fitness.</p>
+          </div>
+        </div>
+
+        <div class="wod-board">
+          <div class="wod-board-header">
+            <div>
+              <h2 id="wodTitleDisplay" class="font-tech" style="font-size: 1.4rem; color: #fff; text-transform: uppercase;">
+                TUKIPA METCON #42
+              </h2>
+              <span id="wodDateDisplay" class="wod-date-pill">WOD Oficial</span>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-dim); text-align: right;">
+              <div>Calz. Juan Pablo II 1515</div>
+              <div style="color: var(--turq-light); font-weight: 700;">Cross-Training & Halterofilia</div>
+            </div>
+          </div>
+
+          <div class="wod-grid">
+            <!-- Calentamiento -->
+            <div class="wod-block">
+              <div class="wod-block-title warmup">
+                <span>🔥 1. Calentamiento Articular & Drills</span>
+              </div>
+              <div id="wodWarmupText" class="wod-block-content font-mono">
+                <!-- Inyectado por JS -->
+              </div>
+            </div>
+
+            <!-- Fuerza / Técnica -->
+            <div class="wod-block">
+              <div class="wod-block-title strength">
+                <span>🏋️‍♂️ 2. Fuerza & Técnica Olímpica</span>
+              </div>
+              <div id="wodStrengthText" class="wod-block-content font-mono">
+                <!-- Inyectado por JS -->
+              </div>
+            </div>
+
+            <!-- WOD Metcon -->
+            <div class="wod-block">
+              <div class="wod-block-title metcon">
+                <span>⚡ 3. WOD Principal (Metcon)</span>
+              </div>
+              <div id="wodMetconText" class="wod-block-content font-mono">
+                <!-- Inyectado por JS -->
+              </div>
+            </div>
+
+            <!-- Vuelta a la Calma -->
+            <div class="wod-block">
+              <div class="wod-block-title cooldown">
+                <span>🧘 4. Movilidad & Vuelta a la Calma</span>
+              </div>
+              <div id="wodCooldownText" class="wod-block-content font-mono">
+                <!-- Inyectado por JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PESTAÑA 5: BITÁCORA DE EQUIPO & REGLAMENTO
+           ==================================================================== -->
+      <section id="panel-equipo" class="dash-panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h3 class="panel-title font-display">Bitácora de Cuidado de Equipo e Instalaciones</h3>
+            <p class="panel-description">Checklist diario basado en el Manifiesto y Reglamento oficial de Tukipa.</p>
+          </div>
+        </div>
+
+        <div class="gear-checklist" id="gearChecklistContainer">
+          <!-- Inyectado por JS -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: NUEVA SOLICITUD DE SESIÓN MUESTRA
+       ======================================================================== -->
+  <div id="modalNewProspect" class="dash-modal hidden">
+    <div class="dash-modal-card">
+      <div class="modal-header">
+        <h4 class="modal-title font-display">Registrar Sesión Muestra</h4>
+        <button type="button" class="btn-close-modal" data-close-modal>&times;</button>
+      </div>
+      <form id="formNewProspect">
+        <div class="form-group">
+          <label class="form-label" for="prospectName">Nombre Completo del Atleta</label>
+          <input type="text" id="prospectName" class="form-input" required placeholder="Ej. Ana Lucía Morales">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="prospectPhone">Teléfono / WhatsApp (10 Dígitos)</label>
+          <input type="tel" id="prospectPhone" class="form-input" required placeholder="3312345678">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="prospectShift">Turno de Interés</label>
+          <select id="prospectShift" class="form-select">
+            <option value="Turno Matutino (6:00 a 11:00 AM)">Turno Matutino (6:00 a 11:00 AM)</option>
+            <option value="Turno Vespertino (4:00 a 10:00 PM)">Turno Vespertino (4:00 a 10:00 PM)</option>
+            <option value="Sábado Comunitario (9:30 a 11:00 AM)">Sábado Comunitario (9:30 a 11:00 AM)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="prospectExp">Nivel de Condición Física</label>
+          <select id="prospectExp" class="form-select">
+            <option value="Principiante">Principiante (Primera vez)</option>
+            <option value="Intermedio">Intermedio (Entrenó antes)</option>
+            <option value="Avanzado">Avanzado (Atleta activo)</option>
+          </select>
+        </div>
+        <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Solicitud</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: REGISTRAR NUEVO ATLETA
+       ======================================================================== -->
+  <div id="modalNewAthlete" class="dash-modal hidden">
+    <div class="dash-modal-card">
+      <div class="modal-header">
+        <h4 class="modal-title font-display">Registrar Nuevo Atleta</h4>
+        <button type="button" class="btn-close-modal" data-close-modal>&times;</button>
+      </div>
+      <form id="formNewAthlete">
+        <div class="form-group">
+          <label class="form-label" for="athleteName">Nombre Completo</label>
+          <input type="text" id="athleteName" class="form-input" required placeholder="Ej. Javier Mendoza">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="athletePhone">Teléfono / WhatsApp</label>
+          <input type="tel" id="athletePhone" class="form-input" required placeholder="3398765432">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="athletePlan">Plan de Membresía</label>
+          <select id="athletePlan" class="form-select">
+            <option value="Plan Mensual ($790)">Plan Mensual ($790)</option>
+            <option value="Plan Semestre ($3,950)">Plan Semestre ($3,950)</option>
+            <option value="Plan Anualidad ($7,900)">Plan Anualidad ($7,900)</option>
+            <option value="Impulso Juvenil ($600)">Impulso Juvenil ($600)</option>
+            <option value="Impulso Familiar (+$500)">Impulso Familiar (+$500)</option>
+            <option value="Impulso Adultos Mayores (50%)">Impulso Adultos Mayores (50%)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="athleteShift">Turno Habitual</label>
+          <select id="athleteShift" class="form-select">
+            <option value="Matutino">Turno Matutino</option>
+            <option value="Vespertino">Turno Vespertino</option>
+            <option value="Ambos Turnos">Ambos Turnos</option>
+          </select>
+        </div>
+        <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn-primary">Registrar Membresía</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript del Dashboard -->
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

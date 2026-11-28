@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Reglamento Oficial | Tukipa Fitness Guadalajara</title>
+  <meta name="description" content="Reglamento oficial y normas de convivencia de Tukipa Fitness en Guadalajara. Cuidado de equipo, disciplina, limpieza y dinámica de la tribu.">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/logo_tukipa_clean.png">
+
+  <!-- Fuentes Oficiales: Orbitron, Michroma, Montserrat & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Michroma&family=Montserrat:wght@500;600;700;800;900&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            tukipa: {
+              deep: '#080b0f',
+              card: '#10141c',
+              cardHover: '#151b26',
+              turq: '#00aaad',
+              turqLight: '#00c49f',
+              turqDark: '#008285',
+              grayMuted: '#94a3b8'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            tech: ['Montserrat', 'Inter', 'sans-serif'],
+            display: ['Montserrat', 'Inter', 'sans-serif'],
+            ad: ['Orbitron', 'Michroma', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-tukipa-deep text-white antialiased min-h-screen flex flex-col selection:bg-tukipa-turq selection:text-black">
+
+
+  <!-- ========================================================================
+       NAVBAR
+       ======================================================================== -->
+  <header class="sticky top-0 z-50 bg-tukipa-deep/95 backdrop-blur-md border-b border-white/[0.08]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Logo Oficial Tukipa -->
+      <a href="index.html" class="flex items-center gap-3 transition-opacity hover:opacity-90">
+        <img src="assets/logo_tukipa_clean.png" alt="Tukipa Fitness Logo" class="h-10 sm:h-12 w-auto object-contain">
+      </a>
+
+      <!-- Navegación & CTA -->
+      <div class="flex items-center gap-3 sm:gap-6">
+        <a href="index.html" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-300 hover:text-tukipa-turqLight transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <span class="hidden sm:inline">Volver al Inicio</span>
+          <span class="sm:hidden">Inicio</span>
+        </a>
+        <a href="https://wa.me/523336762545?text=Hola%20Tukipa%20Fitness,%20tengo%20una%20duda%20sobre%20el%20reglamento" target="_blank" rel="noopener" class="btn-primary px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2">
+          <span>WhatsApp</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN REGLAMENTO CONTENT
+       ======================================================================== -->
+  <main class="flex-grow py-16 sm:py-24">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Header de la Página -->
+      <div class="text-center space-y-4 mb-16">
+        <div class="capsule-pill">NORMATIVA INTERNA & CONVIVENCIA</div>
+        <h1 class="font-display text-3xl sm:text-5xl font-black uppercase text-white tracking-tight">
+          Reglamento Tukipa
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
+          Normas y compromisos compartidos para garantizar un entrenamiento seguro, técnico y en hermandad para toda la tribu.
+        </p>
+      </div>
+
+      <!-- Tarjeta 1: Manifiesto Oficial con Venado Wixárika -->
+      <div class="card-editorial p-8 sm:p-12 mb-12 border-tukipa-turq/40 glow-border relative overflow-hidden text-center space-y-6">
+        <!-- Glow Turquesa -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-tukipa-turq/10 rounded-full blur-[80px] pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center space-y-5">
+          <img src="assets/Venado.svg" alt="Venado Sagrado Wixárika" class="w-16 h-16 sm:w-20 sm:h-20 object-contain filter drop-shadow-[0_0_20px_rgba(0,170,173,0.4)]">
+          <span class="tag-minimal !text-tukipa-turqLight font-bold">MANIFIESTO TUKIPA</span>
+          <blockquote class="font-display text-xl sm:text-3xl font-extrabold text-white leading-snug tracking-tight max-w-2xl">
+            “Al cruzar la puerta de entrada entras a un <span class="text-tukipa-turqLight">espacio de respeto, transformación y resistencia</span>, entrena duro, cuida las instalaciones y el equipo.”
+          </blockquote>
+        </div>
+      </div>
+
+      <!-- Secciones de Normativas en Bloques Editoriales -->
+      <div class="space-y-8">
+        
+        <!-- Bloque 1: Cuidado y Manejo del Equipo -->
+        <div class="card-editorial p-7 sm:p-9 space-y-5 border-white/[0.08]">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-tukipa-turq/10 border border-tukipa-turq/30 text-tukipa-turqLight flex items-center justify-center font-tech font-bold text-sm">01</span>
+            <h2 class="font-display text-xl sm:text-2xl font-black uppercase text-white tracking-wide">
+              Cuidado y Manejo del Equipo
+            </h2>
+          </div>
+
+          <div class="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed pt-2 border-t border-white/[0.08]">
+            <div class="flex items-start gap-3">
+              <span class="text-tukipa-turqLight font-bold mt-0.5">•</span>
+              <p><strong class="text-white">Devuelve todo a su lugar:</strong> mancuernas, barra y accesorios tienen un espacio asignado (sigue la señalética).</p>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="text-tukipa-turqLight font-bold mt-0.5">•</span>
+              <div class="space-y-2">
+                <p><strong class="text-white">La técnica adecuada evita lesiones y daños en el equipo:</strong></p>
+                <ul class="space-y-2 pl-4 border-l border-white/10 text-slate-300 text-xs sm:text-[13px]">
+                  <li><strong class="text-slate-100">- Barras:</strong> no se pueden azotar vacías ni con poco peso (discos de 10 o 15 lbs.) Cuando utilices discos de más de 25 lbs., deberás usar doble tapete si la vas a dejar caer desde la cadera y utiliza drop mats para caídas desde los hombros o arriba de la cabeza.</li>
+                  <li><strong class="text-slate-100">- Mancuernas y Kettlebells:</strong> controla su descenso, nunca las avientes al piso.</li>
+                  <li><strong class="text-slate-100">- Pelotas medicinales:</strong> acompaña siempre su caída.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="text-tukipa-turqLight font-bold mt-0.5">•</span>
+              <p><strong class="text-white">Entrena consciente:</strong> este espacio ha sido acondicionado y equipado es para que puedas desempeñar tu entrenamiento, cuidarlo es tarea de todos. Si tienes alguna duda sobre como realizar algún ejercicio o como utilizar correctamente los equipos o accesorios pide ayuda a tu coach, evita daños o lesiones; cualquier daño en las instalaciones, equipos o accesorios por mal uso deberá ser cubierto de forma individual.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloque 2: Disciplina y Convivencia -->
+        <div class="card-editorial p-7 sm:p-9 space-y-5 border-white/[0.08]">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-tukipa-turq/10 border border-tukipa-turq/30 text-tukipa-turqLight flex items-center justify-center font-tech font-bold text-sm">02</span>
+            <h2 class="font-display text-xl sm:text-2xl font-black uppercase text-white tracking-wide">
+              Disciplina y Convivencia
+            </h2>
+          </div>
+
+          <div class="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed pt-2 border-t border-white/[0.08]">
+            <div class="flex items-start gap-3">
+              <span class="text-tukipa-turqLight font-bold mt-0.5">•</span>
+              <p><strong class="text-white">Entrena tu humildad:</strong> elige tus pesos de acuerdo a tu progreso, si tienes alguna duda déjate guiar por los coaches.</p>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="text-tukipa-turqLight font-bold mt-0.5">•</span>
+              <p><strong class="text-white">Respeta la tribu:</strong> trata al staff y a tus compañeros con respeto y buena actitud, en esta TUKIPA el bien de nuestra comunidad es la prioridad y los coaches son la autoridad.</p>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="text-tukipa-turqLight font-bold mt-0.5">•</span>
+              <p><strong class="text-white">No es un espacio para niños:</strong> por seguridad de los pequeños, no se permite su ingreso en el área de entrenamiento.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloque 3: Mantén Limpia la Tukipa -->
+        <div class="card-editorial p-7 sm:p-9 space-y-5 border-white/[0.08]">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-tukipa-turq/10 border border-tukipa-turq/30 text-tukipa-turqLight flex items-center justify-center font-tech font-bold text-sm">03</span>
+            <h2 class="font-display text-xl sm:text-2xl font-black uppercase text-white tracking-wide">
+              Mantén Limpia la Tukipa
+            </h2>
+          </div>
+
+          <div class="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed pt-2 border-t border-white/[0.08]">
+            <div class="flex items-start gap-3">
+              <span class="text-tukipa-turqLight font-bold mt-0.5">•</span>
+              <p><strong class="text-white">Limpia tu zona:</strong> sudor, magnesia, cuerdas o cojines se limpian al terminar (con un trapazo basta).</p>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="text-tukipa-turqLight font-bold mt-0.5">•</span>
+              <p><strong class="text-white">Baños:</strong> cuida los baños y las regaderas como si fueran tuyos, la basura va al bote.</p>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="text-tukipa-turqLight font-bold mt-0.5">•</span>
+              <p><strong class="text-white">Estacionamiento:</strong> respeta las cocheras de los vecinos, llegar unos minutos antes de tu clase evita contratiempos.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloque 4: Dinámica y Pagos -->
+        <div class="card-editorial p-7 sm:p-9 space-y-5 border-white/[0.08]">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-lg bg-tukipa-turq/10 border border-tukipa-turq/30 text-tukipa-turqLight flex items-center justify-center font-tech font-bold text-sm">04</span>
+            <h2 class="font-display text-xl sm:text-2xl font-black uppercase text-white tracking-wide">
+              Dinámica y Pagos
+            </h2>
+          </div>
+
+          <div class="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed pt-2 border-t border-white/[0.08]">
+            <div class="flex items-start gap-3">
+              <span class="text-tukipa-turqLight font-bold mt-0.5">•</span>
+              <p><strong class="text-white">Puntualidad:</strong> las clases comienzan puntualmente, podrás integrarte máximo 5 minutos después de su inicio.</p>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="text-tukipa-turqLight font-bold mt-0.5">•</span>
+              <p><strong class="text-white">Programación oficial:</strong> este no es un espacio para improvisar, solo rutinas de Tukipa Extras, tu coach o skills. La clase siempre tiene prioridad sobre cualquier extra.</p>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="text-tukipa-turqLight font-bold mt-0.5">•</span>
+              <p><strong class="text-white">Pagos a tiempo:</strong> mantén tu mensualidad al día, pagar fuera del plazo genera una penalización económica.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Banner de Contacto / Dudas -->
+      <div class="mt-14 p-8 rounded-2xl bg-tukipa-card border border-white/10 text-center space-y-4">
+        <h3 class="font-display text-lg font-bold text-white uppercase">¿Tienes alguna duda sobre la programación o el reglamento?</h3>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto">
+          Nuestro equipo de coaches está disponible para orientarte en técnica, horarios y cualquier aspecto de la comunidad.
+        </p>
+        <div class="pt-2">
+          <a href="https://wa.me/523336762545?text=Hola%20Tukipa%20Fitness,%20tengo%20una%20pregunta%20sobre%20el%20reglamento" target="_blank" rel="noopener" class="btn-primary inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider">
+            <span>Escríbenos a WhatsApp</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="py-10 bg-black border-t border-white/[0.08] text-xs text-slate-400 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo_tukipa_clean.png" alt="Tukipa Fitness" class="h-7 w-auto object-contain">
+        <span class="text-slate-400">· Calz. Juan Pablo II 1515, Guadalajara</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="index.html" class="text-slate-300 hover:text-tukipa-turqLight font-medium transition-colors">Inicio</a>
+        <a href="index.html#planes" class="text-slate-300 hover:text-tukipa-turqLight font-medium transition-colors">Planes</a>
+        <a href="dashboard/index.html" class="text-slate-300 hover:text-tukipa-turqLight font-medium transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-tukipa-turq"></span>
+          <span>Panel Operativo</span>
+        </a>
+        <div>
+          Propuesta desarrollada por <a href="https://hipha.mx" class="text-tukipa-turq font-semibold hover:underline">Hipha</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="es-MX" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tukipa Fitness | Centro de Fuerza Funcional y Rendimiento Híbrido en Guadalajara</title>
+  <meta name="description" content="Tukipa Fitness: Centro de entrenamiento de fuerza funcional y acondicionamiento híbrido en Guadalajara. Calz. Juan Pablo II 1515. Resiliencia, salud y comunidad sin egos.">
+  <meta name="keywords" content="Tukipa Fitness, entrenamiento funcional Guadalajara, gimnasio hibrido Guadalajara, Calzada Juan Pablo II">
+  
+  <!-- OpenGraph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.hipha.mx/tukipa/">
+  <meta property="og:title" content="Tukipa Fitness | Fuerza Funcional y Rendimiento Híbrido">
+  <meta property="og:description" content="Al cruzar esta puerta, entras a un espacio de respeto, transformación y resistencia. Calz. Juan Pablo II 1515, Guadalajara. 5.0 ⭐ en Google.">
+  <meta property="og:image" content="/tukipa/assets/master_set_tukipa.jpg">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/logo_tukipa_clean.png">
+
+  <!-- Fuentes Oficiales: Orbitron, Michroma, Montserrat & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Michroma&family=Montserrat:wght@500;600;700;800;900&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            tukipa: {
+              deep: '#080b0f',
+              card: '#10141c',
+              cardHover: '#151b26',
+              turq: '#00aaad',
+              turqLight: '#00c49f',
+              turqDark: '#008285',
+              grayMuted: '#94a3b8'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            tech: ['Montserrat', 'Inter', 'sans-serif'],
+            display: ['Montserrat', 'Inter', 'sans-serif'],
+            ad: ['Orbitron', 'Michroma', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet CSS para Mapa Interactivo -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- Estilos Custom -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Schema JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ExerciseGym",
+    "name": "Tukipa Fitness",
+    "image": "https://www.hipha.mx/tukipa/assets/master_set_tukipa.jpg",
+    "description": "Centro de entrenamiento de fuerza funcional y rendimiento híbrido totalmente equipado en Guadalajara. Calificación 5.0 estrellas.",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Calz Juan Pablo II 1515, Federalismo",
+      "addressLocality": "Guadalajara",
+      "addressRegion": "JAL",
+      "postalCode": "44350",
+      "addressCountry": "MX"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 20.6975,
+      "longitude": -103.3210
+    },
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "5.0",
+      "reviewCount": "3"
+    },
+    "telephone": "+523336762545"
+  }
+  </script>
+</head>
+<body class="bg-tukipa-deep text-white min-h-screen relative antialiased selection:bg-tukipa-turq selection:text-black overflow-x-hidden">
+
+  <!-- Luz Ambiental Cenital Encapsulada (Sin Desborde Horizontal) -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="ambient-glow ambient-glow-top"></div>
+  </div>
+
+
+  <!-- ========================================================================
+       NAVBAR MINIMALISTA Y LIMPIO (SIN SATURACIÓN DE LINKS)
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 w-full glass-panel border-b border-white/[0.08]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Logo Oficial Tukipa Fitness -->
+      <a href="#hero" class="flex items-center group focus:outline-none">
+        <img src="assets/logo_tukipa_clean.png" alt="Tukipa Fitness Logo" class="h-6 sm:h-9 w-auto object-contain transition-transform group-hover:scale-105">
+      </a>
+
+      <!-- Navegación Esencial y Limpia (Solo 2 destinos clave + CTA) -->
+      <div class="flex items-center gap-3 sm:gap-8">
+        <nav class="hidden md:flex items-center gap-7 text-xs uppercase tracking-widest font-tech font-bold text-slate-300">
+          <a href="#planes" class="hover:text-tukipa-turqLight transition-colors">Planes</a>
+          <a href="#ubicacion" class="hover:text-tukipa-turqLight transition-colors">Horarios y Ubicación</a>
+          <a href="dashboard/index.html" data-panel-box class="text-tukipa-turqLight hover:text-white transition-colors flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-tukipa-turq animate-pulse"></span>Panel Box</a>
+        </nav>
+
+        <!-- Botón Principal (visible desde pantallas pequeñas en adelante) -->
+        <button data-open-booking class="btn-primary hidden sm:flex px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs items-center gap-2">
+          <span>Sesión Muestra</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+
+        <!-- En móvil: acceso directo a Panel Box y WhatsApp -->
+        <a href="dashboard/index.html" data-panel-box class="sm:hidden px-2 py-1 rounded-lg bg-tukipa-turq/20 border border-tukipa-turq/40 text-tukipa-turqLight text-[11px] font-tech font-bold uppercase tracking-wider flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-tukipa-turq animate-pulse"></span>Panel
+        </a>
+        <a href="https://wa.me/523336762545?text=Hola%20Tukipa%20Fitness,%20quiero%20conocer%20sus%20instalaciones" target="_blank" rel="noopener" class="sm:hidden px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300 text-[11px] font-tech font-bold uppercase tracking-wider">
+          WhatsApp
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HERO 1 INTEGRADO: CONOCE LA TUKIPA (FONDO FOTOGRÁFICO & CERO ADORNITOS)
+       ======================================================================== -->
+  <section id="hero" class="relative min-h-[88vh] sm:min-h-[92vh] flex items-center justify-center text-center overflow-hidden">
+    
+    <!-- Fotografía Atlética del Box en Fondo -->
+    <img src="assets/hero_male_deadlift.jpg" alt="Tukipa Fitness" class="absolute inset-0 w-full h-full object-cover object-[center_35%] filter contrast-110 brightness-[0.55] select-none pointer-events-none">
+    
+    <!-- Gradientes Cinematográficos de Integración y Máximo Contraste -->
+    <div class="absolute inset-0 bg-gradient-to-t from-[#080b0f] via-black/40 to-[#080b0f]/70 pointer-events-none"></div>
+    <div class="absolute inset-0 bg-black/25 pointer-events-none"></div>
+
+    <!-- Contenido Central: Título Icónico & CTA Directo al Manifiesto -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-24 flex flex-col items-center">
+      
+      <h1 class="hero-title-ad text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase text-white tracking-tight leading-[1.05] drop-shadow-2xl">
+        Conoce la Tukipa
+      </h1>
+
+      <div class="mt-8 sm:mt-12">
+        <a href="#manifiesto" class="btn-primary btn-shimmer px-8 sm:px-11 py-4 sm:py-5 rounded-2xl text-xs sm:text-sm font-bold uppercase tracking-wider inline-flex items-center gap-3 shadow-2xl shadow-tukipa-turq/30 hover:scale-105 transition-all">
+          <span>Descubre nuestra esencia</span>
+          <svg class="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+        </a>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ========================================================================
+       MANIFIESTO OFICIAL (ESPACIO DE RESPETO, TRANSFORMACIÓN Y RESISTENCIA)
+       ======================================================================== -->
+  <section id="manifiesto" class="py-24 sm:py-36 bg-[#080b0f] border-y border-white/[0.06] relative scroll-mt-20 overflow-hidden">
+    <!-- Luz ambiental turquesa de fondo -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-tukipa-turq/20 rounded-full blur-[140px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 flex flex-col items-center">
+      
+      <!-- Vector Sagrado Wixárika: Venado Tukipa (Gran Formato Icónico) -->
+      <div class="mb-8 sm:mb-12 group">
+        <img src="assets/Venado.svg" alt="Venado Sagrado Wixárika · Tukipa Fitness" class="w-56 h-56 sm:w-72 sm:h-72 md:w-84 md:h-84 lg:w-96 lg:h-96 xl:w-[410px] xl:h-[410px] object-contain filter drop-shadow-[0_0_55px_rgba(0,170,173,0.7)] transition-transform duration-500 group-hover:scale-105">
+      </div>
+
+      <!-- Manifiesto Oficial en Estricta Estructura de 2 Renglones -->
+      <blockquote class="font-display text-sm sm:text-xl md:text-2xl lg:text-3xl xl:text-[2.45rem] font-medium text-slate-100 leading-relaxed sm:leading-snug tracking-tight max-w-6xl mx-auto">
+        <span class="block whitespace-nowrap">"Al cruzar esta puerta, entras a un <span class="text-white font-extrabold">espacio de respeto</span>,</span>
+        <span class="block mt-1 sm:mt-2.5 whitespace-nowrap"><span class="text-tukipa-turqLight font-extrabold">transformación</span> y <span class="text-transparent bg-clip-text bg-gradient-to-r from-tukipa-turq via-tukipa-turqLight to-white font-black">resistencia</span>."</span>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECCIÓN: PLANES & MEMBRESÍAS EDITORIALES (INSPIRADAS EN CCO PADEL)
+       ======================================================================== -->
+  <section id="planes" class="py-24 bg-tukipa-card/40 border-b border-white/[0.06] relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Encabezado de Sección -->
+      <div class="max-w-3xl mx-auto text-center space-y-4 mb-16">
+        <div class="capsule-pill">MEMBRESÍAS Y ACCESOS</div>
+        <h2 class="font-display text-3xl sm:text-5xl font-black uppercase text-white tracking-tight">
+          Elige la mejor alternativa
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto font-normal">
+          Inscripción en solo $400. Acceso total a sesiones diarias de acondicionamiento, zonas de fuerza y acompañamiento técnico continuo.
+        </p>
+      </div>
+
+      <!-- Grid de Planes Principales: Fotografía Integrada en DOM (Orden: Mensual, Semestral, Anual) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
+        
+        <!-- Plan 1: Mensual -->
+        <div class="card-editorial flex flex-col justify-between relative group">
+          <div>
+            <!-- Header con Fotografía Pura de Atleta -->
+            <div class="card-media-wrap">
+              <img src="assets/athlete_monthly_chalk.jpg" alt="Atleta de Tukipa Fitness aplicando tiza en manos antes de entrenar" loading="lazy">
+              <div class="card-media-overlay"></div>
+              <div class="absolute top-4 left-4 z-10 flex items-center gap-2">
+                <span class="offer-pill !bg-black/85">Sin Plazo Forzoso</span>
+              </div>
+              <div class="absolute top-4 right-4 z-10">
+                <span class="text-[10px] font-tech font-bold text-slate-400 uppercase tracking-widest px-2 py-0.5 rounded bg-white/5 border border-white/10">Mensual</span>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-7 space-y-4">
+              <div class="tag-minimal">FLEXIBILIDAD TOTAL</div>
+              <h3 class="font-display text-2xl font-black uppercase text-white tracking-wide">Mensual</h3>
+              
+              <div class="py-1">
+                <div class="font-display text-4xl sm:text-5xl font-black text-white">$790</div>
+                <div class="text-xs text-slate-400 font-tech font-bold mt-1">Por mes · Acceso completo</div>
+              </div>
+
+              <p class="text-xs text-slate-300 leading-relaxed">
+                La libertad de entrenar mes a mes con acceso total a todas las sesiones de acondicionamiento diario, zonas de fuerza y técnica.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-7 pt-0">
+            <button data-open-booking data-shift-preset="Plan Mensual ($790 al mes)" class="btn-secondary w-full py-4 rounded-xl text-xs font-bold uppercase tracking-wider text-center">
+              Adquirir Mensualidad
+            </button>
+          </div>
+        </div>
+
+        <!-- Plan 2: Semestre -->
+        <div class="card-editorial flex flex-col justify-between relative group">
+          <div>
+            <!-- Header con Fotografía Pura de Equipamiento -->
+            <div class="card-media-wrap">
+              <img src="assets/gear_barbell_concept2.jpg" alt="Barras olímpicas y remos de resistencia en Tukipa Fitness" loading="lazy">
+              <div class="card-media-overlay"></div>
+              <div class="absolute top-4 left-4 z-10 flex items-center gap-2">
+                <span class="offer-pill !bg-black/85">Ahórrate 1 Mes</span>
+              </div>
+              <div class="absolute top-4 right-4 z-10">
+                <span class="text-[10px] font-tech font-bold text-slate-400 uppercase tracking-widest px-2 py-0.5 rounded bg-white/5 border border-white/10">Semestral</span>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-7 space-y-4">
+              <div class="tag-minimal">CONSOLIDACIÓN DE HÁBITOS</div>
+              <h3 class="font-display text-2xl font-black uppercase text-white tracking-wide">Semestre</h3>
+              
+              <div class="py-1">
+                <div class="font-display text-4xl sm:text-5xl font-black text-white">$3,950</div>
+                <div class="text-xs text-slate-400 font-tech font-bold mt-1">Equivale a $658 al mes · 6 meses</div>
+              </div>
+
+              <p class="text-xs text-slate-300 leading-relaxed">
+                El compromiso ideal para consolidar tu rutina física, ganar masa muscular funcional y notar una transformación real en resistencia.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-7 pt-0">
+            <button data-open-booking data-shift-preset="Plan Semestre ($3,950)" class="btn-secondary w-full py-4 rounded-xl text-xs font-bold uppercase tracking-wider text-center">
+              Adquirir Semestre
+            </button>
+          </div>
+        </div>
+
+        <!-- Plan 3: Anualidad (Destacado - Más Elegido) -->
+        <div class="card-editorial border-tukipa-turq/50 glow-border flex flex-col justify-between relative group">
+          <div>
+            <!-- Header con Fotografía Pura de Atleta -->
+            <div class="card-media-wrap">
+              <img src="assets/athlete_kettlebell_female.jpg" alt="Atleta de Tukipa Fitness en entrenamiento de fuerza con pesas rusas" loading="lazy">
+              <div class="card-media-overlay"></div>
+              <div class="absolute top-4 left-4 z-10 flex items-center gap-2">
+                <span class="offer-pill !bg-black/85 !border-tukipa-turq/40 !text-tukipa-turqLight">Ahórrate 2 Meses</span>
+              </div>
+              <div class="absolute top-4 right-4 z-10">
+                <span class="text-[10px] font-tech font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-tukipa-turq text-black">Más Elegido</span>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-7 space-y-4">
+              <div class="tag-minimal">ACCESO COMPLETO 365 DÍAS</div>
+              <h3 class="font-display text-2xl font-black uppercase text-white tracking-wide">Anualidad</h3>
+              
+              <div class="py-1">
+                <div class="font-display text-4xl sm:text-5xl font-black text-white">$7,900</div>
+                <div class="text-xs text-tukipa-turqLight font-tech font-bold mt-1">Equivale a $658 al mes · 12 meses</div>
+              </div>
+
+              <p class="text-xs text-slate-300 leading-relaxed">
+                El plan definitivo para una transformación total. Acceso ilimitado a todas las sesiones de entrenamiento diario, zonas de acondicionamiento y práctica libre.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-7 pt-0">
+            <button data-open-booking data-shift-preset="Plan Anualidad ($7,900)" class="btn-primary w-full py-4 rounded-xl text-xs font-bold uppercase tracking-wider text-center shadow-lg shadow-tukipa-turq/20">
+              Adquirir Anualidad
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ======================================================================
+           SUBSECCIÓN: IMPULSOS TUKIPA (PROMOCIONES Y TARIFAS ESPECIALES)
+           ====================================================================== -->
+      <div class="mt-20 pt-16 border-t border-white/[0.08]">
+        
+        <!-- Encabezado de Impulsos -->
+        <div class="max-w-3xl mx-auto text-center space-y-4 mb-16">
+          <div class="capsule-pill">IMPULSOS TUKIPA</div>
+          <h3 class="font-display text-3xl sm:text-5xl font-black uppercase text-white tracking-tight">
+            Descuentos Especiales
+          </h3>
+          <p class="text-slate-300 text-xs sm:text-base max-w-xl mx-auto font-normal">
+            Opciones diseñadas para impulsar a estudiantes, jóvenes atletas, familias y adultos mayores a entrenar con la tribu.
+          </p>
+        </div>
+
+        <!-- Grid de 3 Impulsos en Tarjetas Editoriales -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
+          
+          <!-- Impulso 1: Juvenil Especial -->
+          <div class="card-editorial flex flex-col justify-between relative group">
+            <div>
+              <div class="card-media-wrap">
+                <img src="assets/athlete_youth_boxjump.jpg" alt="Atleta juvenil de Tukipa Fitness en salto pliométrico" loading="lazy">
+                <div class="card-media-overlay"></div>
+                <div class="absolute top-4 left-4 z-10 flex items-center gap-2">
+                  <span class="offer-pill !bg-black/85">Horario Especial</span>
+                </div>
+                <div class="absolute top-4 right-4 z-10">
+                  <span class="text-[10px] font-tech font-bold text-tukipa-turqLight uppercase tracking-widest px-2 py-0.5 rounded bg-tukipa-turq/10 border border-tukipa-turq/30">15 a 19 Años</span>
+                </div>
+              </div>
+
+              <div class="p-6 sm:p-7 space-y-4">
+                <div class="tag-minimal">NUEVA GENERACIÓN</div>
+                <h4 class="font-display text-2xl font-black uppercase text-white tracking-wide">Juvenil</h4>
+                
+                <div class="py-1">
+                  <div class="font-display text-4xl sm:text-5xl font-black text-white">$600</div>
+                  <div class="text-xs text-tukipa-turqLight font-tech font-bold mt-1">Por mes en horario especial</div>
+                </div>
+
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Diseñado para estudiantes y jóvenes atletas. Si eres estudiante activo con credencial vigente, tu inscripción es 100% gratuita.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-7 pt-0">
+              <button data-open-booking data-shift-preset="Impulso Juvenil ($600 al mes)" class="btn-secondary w-full py-4 rounded-xl text-xs font-bold uppercase tracking-wider text-center">
+                Consultar Plan Juvenil
+              </button>
+            </div>
+          </div>
+
+          <!-- Impulso 2: Plan Familiar (+Hijo) -->
+          <div class="card-editorial flex flex-col justify-between relative group">
+            <div>
+              <div class="card-media-wrap">
+                <img src="assets/tribe_highfive_community.jpg" alt="Comunidad familiar de Tukipa Fitness chocando palmas" loading="lazy">
+                <div class="card-media-overlay"></div>
+                <div class="absolute top-4 left-4 z-10 flex items-center gap-2">
+                  <span class="offer-pill !bg-black/85">Plan Familiar</span>
+                </div>
+                <div class="absolute top-4 right-4 z-10">
+                  <span class="text-[10px] font-tech font-bold text-tukipa-turqLight uppercase tracking-widest px-2 py-0.5 rounded bg-tukipa-turq/10 border border-tukipa-turq/30">Hijos 15 a 19 Años</span>
+                </div>
+              </div>
+
+              <div class="p-6 sm:p-7 space-y-4">
+                <div class="tag-minimal">ENTRENAMIENTO EN FAMILIA</div>
+                <h4 class="font-display text-2xl font-black uppercase text-white tracking-wide">Membresía Hijo</h4>
+                
+                <div class="py-1">
+                  <div class="font-display text-4xl sm:text-5xl font-black text-white">+$500</div>
+                  <div class="text-xs text-tukipa-turqLight font-tech font-bold mt-1">Adicionales a tu plan activo</div>
+                </div>
+
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Válido para hijos de 15 a 19 años que entrenen junto a su papá o mamá en acceso completo. Compartan la misma pasión y forjen disciplina en familia.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-7 pt-0">
+              <button data-open-booking data-shift-preset="Impulso Familiar (Hijo +$500)" class="btn-secondary w-full py-4 rounded-xl text-xs font-bold uppercase tracking-wider text-center">
+                Consultar Plan Familiar
+              </button>
+            </div>
+          </div>
+
+          <!-- Impulso 3: Adultos Mayores 60+ (50% Descuento) -->
+          <div class="card-editorial flex flex-col justify-between relative group">
+            <div>
+              <div class="card-media-wrap">
+                <img src="assets/box_airbikes_rig.jpg" alt="Instalaciones de entrenamiento funcional adaptado en Tukipa Fitness" loading="lazy">
+                <div class="card-media-overlay"></div>
+                <div class="absolute top-4 left-4 z-10 flex items-center gap-2">
+                  <span class="offer-pill !bg-black/85">Salud y Vitalidad</span>
+                </div>
+                <div class="absolute top-4 right-4 z-10">
+                  <span class="text-[10px] font-tech font-bold text-tukipa-turqLight uppercase tracking-widest px-2 py-0.5 rounded bg-tukipa-turq/10 border border-tukipa-turq/30">60 Años en Adelante</span>
+                </div>
+              </div>
+
+              <div class="p-6 sm:p-7 space-y-4">
+                <div class="tag-minimal">LONGEVIDAD Y MOVILIDAD</div>
+                <h4 class="font-display text-2xl font-black uppercase text-white tracking-wide">Adultos Mayores</h4>
+                
+                <div class="py-1">
+                  <div class="font-display text-4xl sm:text-5xl font-black text-tukipa-turqLight">50% OFF</div>
+                  <div class="text-xs text-slate-400 font-tech font-bold mt-1">Descuento directo en plan mensual</div>
+                </div>
+
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Descuento directo en plan mensual presentando identificación oficial y certificado médico. Entrenamiento guiado para ganar masa muscular funcional y movilidad.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-7 pt-0">
+              <button data-open-booking data-shift-preset="Impulso Adultos Mayores 60+ (50% de Descuento)" class="btn-secondary w-full py-4 rounded-xl text-xs font-bold uppercase tracking-wider text-center">
+                Consultar Descuento 60+
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECCIÓN: EL BOX REAL & INSTALACIONES (EQUIPO Y COMUNIDAD)
+       ======================================================================== -->
+  <section id="instalaciones" class="py-24 bg-tukipa-deep relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="max-w-3xl mx-auto text-center space-y-4 mb-16">
+        <div class="capsule-pill">INSTALACIONES Y EQUIPAMIENTO</div>
+        <h2 class="font-display text-3xl sm:text-5xl font-black uppercase text-white tracking-tight">
+          Conoce la Tukipa
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
+          Equipamiento oficial de levantamiento olímpico, máquinas de resistencia certificadas y espacio amplio, limpio y ventilado en Calz. Juan Pablo II.
+        </p>
+      </div>
+
+      <!-- Galería Interactiva Estilo Lightroom: Escenario Principal + Carrete de Miniaturas -->
+      <div class="max-w-6xl mx-auto space-y-4 sm:space-y-6" id="lightroom-gallery-container">
+        
+        <!-- Escenario Maestro (Imagen en Grande) -->
+        <div class="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 bg-tukipa-card/90 shadow-2xl group select-none">
+          <!-- Contenedor con Aspect Ratio Proporcional -->
+          <div class="relative w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/10] max-h-[600px] overflow-hidden bg-black flex items-center justify-center cursor-pointer" id="lightroom-main-frame" title="Click para pantalla completa">
+            <img id="lightroom-main-img" src="assets/gallery/img_1622_tukipa.jpg" alt="Assault AirBikes y Cuerdas de Ascenso" class="w-full h-full object-cover transition-opacity duration-300 ease-out">
+            
+            <!-- Degradado Sutil para contraste de HUD -->
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/50 pointer-events-none"></div>
+
+            <!-- HUD Superior: Etiqueta de Zona, Contador y Botón de Ampliar -->
+            <div class="absolute top-3 sm:top-5 left-3 sm:left-6 right-3 sm:right-6 flex items-center justify-between pointer-events-none z-10">
+              <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
+                <span id="lightroom-tag" class="text-[10px] sm:text-xs font-tech font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-black/75 backdrop-blur-md text-tukipa-turqLight border border-tukipa-turq/40 shadow-lg">01 / CARDIO Y RENDIMIENTO</span>
+                <span id="lightroom-counter" class="text-[10px] sm:text-xs font-tech font-medium text-slate-300 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10">01 / 12</span>
+              </div>
+              <button id="lightroom-expand-btn" class="pointer-events-auto p-2 sm:p-2.5 rounded-xl bg-black/75 hover:bg-tukipa-turq text-slate-300 hover:text-white backdrop-blur-md border border-white/10 hover:border-tukipa-turq transition-all duration-200 shadow-lg" title="Ver en pantalla completa" aria-label="Ver en pantalla completa">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+              </button>
+            </div>
+
+            <!-- Flechas Flotantes Laterales de Navegación -->
+            <button id="lightroom-prev-btn" class="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 p-2.5 sm:p-3.5 rounded-full bg-black/60 hover:bg-tukipa-turq text-white/80 hover:text-white backdrop-blur-md border border-white/15 hover:border-tukipa-turq transition-all duration-200 hover:scale-110 shadow-xl z-10" aria-label="Fotografía anterior" title="Anterior (←)">
+              <svg class="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button id="lightroom-next-btn" class="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 p-2.5 sm:p-3.5 rounded-full bg-black/60 hover:bg-tukipa-turq text-white/80 hover:text-white backdrop-blur-md border border-white/15 hover:border-tukipa-turq transition-all duration-200 hover:scale-110 shadow-xl z-10" aria-label="Siguiente fotografía" title="Siguiente (→)">
+              <svg class="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
+            <!-- HUD Inferior: Título y Ficha de Equipamiento -->
+            <div class="absolute bottom-3 sm:bottom-6 left-3 sm:left-6 right-3 sm:right-6 pointer-events-none z-10 text-left">
+              <h3 id="lightroom-title" class="font-display text-base sm:text-2xl lg:text-3xl font-black uppercase tracking-tight text-white drop-shadow-md">
+                Assault AirBikes y Cuerdas de Ascenso
+              </h3>
+              <p id="lightroom-desc" class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl font-light line-clamp-2 drop-shadow">
+                Equipamiento de alta intensidad para intervalos, capacidad cardiovascular y trabajo metabólico.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de Control del Carrete / Filmstrip -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2 h-2 rounded-full bg-tukipa-turq animate-pulse"></span>
+              <span class="text-[11px] font-tech font-bold uppercase tracking-wider text-slate-400">Carrete de Fotografías (12 Áreas)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="filmstrip-scroll-left" class="p-1.5 rounded-lg bg-tukipa-card hover:bg-white/10 text-slate-400 hover:text-white border border-white/10 transition-colors" aria-label="Desplazar miniaturas a la izquierda" title="Desplazar a la izquierda">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <button id="filmstrip-scroll-right" class="p-1.5 rounded-lg bg-tukipa-card hover:bg-white/10 text-slate-400 hover:text-white border border-white/10 transition-colors" aria-label="Desplazar miniaturas a la derecha" title="Desplazar a la derecha">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Carrete Horizontal de Miniaturas (Filmstrip Track) -->
+          <div id="lightroom-filmstrip" class="flex gap-2.5 sm:gap-3.5 overflow-x-auto py-2 px-1 scroll-smooth no-scrollbar select-none">
+            
+            <!-- Miniatura 01 -->
+            <button type="button" class="lightroom-thumb flex-shrink-0 w-24 sm:w-32 aspect-[16/10] rounded-xl overflow-hidden border-2 border-tukipa-turq shadow-[0_0_12px_rgba(0,170,173,0.5)] opacity-100 transition-all duration-200 relative group text-left focus:outline-none" data-thumb-index="0" data-img="assets/gallery/img_1622_tukipa.jpg" data-tag="01 / CARDIO Y RENDIMIENTO" data-title="Assault AirBikes y Cuerdas de Ascenso" data-desc="Equipamiento de alta intensidad para intervalos, capacidad cardiovascular y trabajo metabólico.">
+              <img src="assets/gallery/img_1622_tukipa.jpg" alt="AirBikes y Cuerdas" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute bottom-1 right-1 text-[9px] font-tech font-bold px-1.5 py-0.5 rounded bg-black/80 text-white">01</span>
+            </button>
+
+            <!-- Miniatura 02 -->
+            <button type="button" class="lightroom-thumb flex-shrink-0 w-24 sm:w-32 aspect-[16/10] rounded-xl overflow-hidden border-2 border-white/10 opacity-55 hover:opacity-100 hover:border-white/40 transition-all duration-200 relative group text-left focus:outline-none" data-thumb-index="1" data-img="assets/gallery/img_1588_tukipa.jpg" data-tag="02 / MURO TUKIPA" data-title="Muro Oficial y Zonas de Gimnásticos" data-desc="Paneles de madera Tukipa Fitness, anillas suspendidas y cuerdas para trepa vertical.">
+              <img src="assets/gallery/img_1588_tukipa.jpg" alt="Muro Tukipa" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute bottom-1 right-1 text-[9px] font-tech font-bold px-1.5 py-0.5 rounded bg-black/80 text-white">02</span>
+            </button>
+
+            <!-- Miniatura 03 -->
+            <button type="button" class="lightroom-thumb flex-shrink-0 w-24 sm:w-32 aspect-[16/10] rounded-xl overflow-hidden border-2 border-white/10 opacity-55 hover:opacity-100 hover:border-white/40 transition-all duration-200 relative group text-left focus:outline-none" data-thumb-index="2" data-img="assets/gallery/img_1591_tukipa.jpg" data-tag="03 / RIG Y ESTRUCTURAS" data-title="Estructura de Dominadas, Anillas y Cajones" data-desc="Rig central de acero reforzado para dominadas continuas, trabajo gimnástico y cajones pliométricos.">
+              <img src="assets/gallery/img_1591_tukipa.jpg" alt="Rig y Estructuras" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute bottom-1 right-1 text-[9px] font-tech font-bold px-1.5 py-0.5 rounded bg-black/80 text-white">03</span>
+            </button>
+
+            <!-- Miniatura 04 -->
+            <button type="button" class="lightroom-thumb flex-shrink-0 w-24 sm:w-32 aspect-[16/10] rounded-xl overflow-hidden border-2 border-white/10 opacity-55 hover:opacity-100 hover:border-white/40 transition-all duration-200 relative group text-left focus:outline-none" data-thumb-index="3" data-img="assets/gallery/img_1580_tukipa.jpg" data-tag="04 / RESISTENCIA Y CONDICIÓN" data-title="Remos Concept2, SkiErgs y Discos Bumper" data-desc="Remos Concept2 oficiales para sesiones de resistencia anaeróbica y racks con discos bumper.">
+              <img src="assets/gallery/img_1580_tukipa.jpg" alt="Remos Concept2" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute bottom-1 right-1 text-[9px] font-tech font-bold px-1.5 py-0.5 rounded bg-black/80 text-white">04</span>
+            </button>
+
+            <!-- Miniatura 05 -->
+            <button type="button" class="lightroom-thumb flex-shrink-0 w-24 sm:w-32 aspect-[16/10] rounded-xl overflow-hidden border-2 border-white/10 opacity-55 hover:opacity-100 hover:border-white/40 transition-all duration-200 relative group text-left focus:outline-none" data-thumb-index="4" data-img="assets/gallery/img_1578_tukipa.jpg" data-tag="05 / FUERZA Y TÉCNICA" data-title="Rack de Pelotas Medicinales y Barras Olímpicas" data-desc="Pelotas medicinales por libraje y barras olímpicas ordenadas verticalmente con señalética clara.">
+              <img src="assets/gallery/img_1578_tukipa.jpg" alt="Pelotas y Barras" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute bottom-1 right-1 text-[9px] font-tech font-bold px-1.5 py-0.5 rounded bg-black/80 text-white">05</span>
+            </button>
+
+            <!-- Miniatura 06 -->
+            <button type="button" class="lightroom-thumb flex-shrink-0 w-24 sm:w-32 aspect-[16/10] rounded-xl overflow-hidden border-2 border-white/10 opacity-55 hover:opacity-100 hover:border-white/40 transition-all duration-200 relative group text-left focus:outline-none" data-thumb-index="5" data-img="assets/gallery/img_1582_tukipa.jpg" data-tag="06 / PESO LIBRE" data-title="Rack de Mancuernas Hexagonales y Anillas" data-desc="Mancuernas de caucho vulcanizado desde cargas iniciales hasta alta exigencia técnica.">
+              <img src="assets/gallery/img_1582_tukipa.jpg" alt="Mancuernas Hexagonales" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute bottom-1 right-1 text-[9px] font-tech font-bold px-1.5 py-0.5 rounded bg-black/80 text-white">06</span>
+            </button>
+
+            <!-- Miniatura 07 -->
+            <button type="button" class="lightroom-thumb flex-shrink-0 w-24 sm:w-32 aspect-[16/10] rounded-xl overflow-hidden border-2 border-white/10 opacity-55 hover:opacity-100 hover:border-white/40 transition-all duration-200 relative group text-left focus:outline-none" data-thumb-index="6" data-img="assets/gallery/img_1583_tukipa.jpg" data-tag="07 / FUERZA DINÁMICA" data-title="Estación de Pesas Rusas y Kettlebells" data-desc="Kettlebells calibradas con código de color oficial para swings, snatches y fuerza funcional.">
+              <img src="assets/gallery/img_1583_tukipa.jpg" alt="Kettlebells" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute bottom-1 right-1 text-[9px] font-tech font-bold px-1.5 py-0.5 rounded bg-black/80 text-white">07</span>
+            </button>
+
+            <!-- Miniatura 08 -->
+            <button type="button" class="lightroom-thumb flex-shrink-0 w-24 sm:w-32 aspect-[16/10] rounded-xl overflow-hidden border-2 border-white/10 opacity-55 hover:opacity-100 hover:border-white/40 transition-all duration-200 relative group text-left focus:outline-none" data-thumb-index="7" data-img="assets/gallery/img_1597_tukipa.jpg" data-tag="08 / LEVANTAMIENTO OLÍMPICO" data-title="Barras Verticales, Discos y Tapetes" data-desc="Drop mats amortiguadores de impacto y barras para arrancadas (snatch) y cargadas (clean & jerk).">
+              <img src="assets/gallery/img_1597_tukipa.jpg" alt="Levantamiento Olímpico" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute bottom-1 right-1 text-[9px] font-tech font-bold px-1.5 py-0.5 rounded bg-black/80 text-white">08</span>
+            </button>
+
+            <!-- Miniatura 09 -->
+            <button type="button" class="lightroom-thumb flex-shrink-0 w-24 sm:w-32 aspect-[16/10] rounded-xl overflow-hidden border-2 border-white/10 opacity-55 hover:opacity-100 hover:border-white/40 transition-all duration-200 relative group text-left focus:outline-none" data-thumb-index="8" data-img="assets/gallery/img_1606_tukipa.jpg" data-tag="09 / ZONA DE CARGA" data-title="Estaciones de Fuerza y Magnesio" data-desc="Plataformas de levantamiento con estaciones de tiza para agarre seguro y técnica controlada.">
+              <img src="assets/gallery/img_1606_tukipa.jpg" alt="Estaciones de Fuerza" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute bottom-1 right-1 text-[9px] font-tech font-bold px-1.5 py-0.5 rounded bg-black/80 text-white">09</span>
+            </button>
+
+            <!-- Miniatura 10 -->
+            <button type="button" class="lightroom-thumb flex-shrink-0 w-24 sm:w-32 aspect-[16/10] rounded-xl overflow-hidden border-2 border-white/10 opacity-55 hover:opacity-100 hover:border-white/40 transition-all duration-200 relative group text-left focus:outline-none" data-thumb-index="9" data-img="assets/gallery/img_1611_tukipa.jpg" data-tag="10 / ACCESORIOS Y MOVILIDAD" data-title="Implementos de Acondicionamiento Diario" data-desc="Bandas elásticas, rodillos de liberación miofascial y accesorios para movilidad y prevención.">
+              <img src="assets/gallery/img_1611_tukipa.jpg" alt="Accesorios y Movilidad" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute bottom-1 right-1 text-[9px] font-tech font-bold px-1.5 py-0.5 rounded bg-black/80 text-white">10</span>
+            </button>
+
+            <!-- Miniatura 11 -->
+            <button type="button" class="lightroom-thumb flex-shrink-0 w-24 sm:w-32 aspect-[16/10] rounded-xl overflow-hidden border-2 border-white/10 opacity-55 hover:opacity-100 hover:border-white/40 transition-all duration-200 relative group text-left focus:outline-none" data-thumb-index="10" data-img="assets/gallery/img_1615_tukipa.jpg" data-tag="11 / ENTRENAMIENTO GUIADO" data-title="Área de Calentamiento y Pistas" data-desc="Pista amplia y ventilada para drills de velocidad, calentamiento articular y WODs diarios.">
+              <img src="assets/gallery/img_1615_tukipa.jpg" alt="Entrenamiento Guiado" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute bottom-1 right-1 text-[9px] font-tech font-bold px-1.5 py-0.5 rounded bg-black/80 text-white">11</span>
+            </button>
+
+            <!-- Miniatura 12 -->
+            <button type="button" class="lightroom-thumb flex-shrink-0 w-24 sm:w-32 aspect-[16/10] rounded-xl overflow-hidden border-2 border-white/10 opacity-55 hover:opacity-100 hover:border-white/40 transition-all duration-200 relative group text-left focus:outline-none" data-thumb-index="11" data-img="assets/gallery/img_1624_tukipa.jpg" data-tag="12 / VISTA PANORÁMICA" data-title="Nave Principal Tukipa Fitness Guadalajara" data-desc="Espacio de más de 400 m² de iluminación natural, altura libre y ventilación continua en Guadalajara.">
+              <img src="assets/gallery/img_1624_tukipa.jpg" alt="Nave Principal" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+              <span class="absolute bottom-1 right-1 text-[9px] font-tech font-bold px-1.5 py-0.5 rounded bg-black/80 text-white">12</span>
+            </button>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECCIÓN: HORARIOS & UBICACIÓN (INTEGRADA Y SIN COMPLICACIONES)
+       ======================================================================== -->
+  <section id="ubicacion" class="py-20 bg-tukipa-card/50 border-t border-white/[0.06] relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Datos de Horarios y Dirección -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="capsule-pill">VISÍTANOS</div>
+          
+          <h2 class="font-display text-3xl sm:text-4xl font-black uppercase text-white tracking-tight">
+            Horarios y Ubicación
+          </h2>
+
+          <!-- Horarios Oficiales en Tarjeta Limpia -->
+          <div class="glass-card p-6 rounded-2xl border-white/10 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+              <span class="font-tech text-xs uppercase font-bold text-slate-300">Lunes a Viernes</span>
+              <div class="text-right">
+                <div class="font-display font-bold text-white text-sm">6:00 AM – 11:00 AM</div>
+                <div class="font-display font-bold text-white text-sm">4:00 PM – 10:00 PM</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+              <span class="font-tech text-xs uppercase font-bold text-slate-300">Sábados</span>
+              <div class="font-display font-bold text-tukipa-turqLight text-sm">9:30 AM – 11:00 AM</div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <span class="font-tech text-xs uppercase font-bold text-slate-400">Domingos</span>
+              <span class="text-xs text-slate-400">Descanso activo</span>
+            </div>
+          </div>
+
+          <!-- Ficha de Dirección Directa -->
+          <div class="glass-card p-6 rounded-2xl border-white/10 space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="text-tukipa-turqLight text-lg mt-0.5">📍</div>
+              <div>
+                <div class="font-bold text-white text-sm">Calz. Juan Pablo II 1515</div>
+                <div class="text-xs text-slate-300">Col. Federalismo, C.P. 44350 · Guadalajara, Jal.</div>
+              </div>
+            </div>
+
+            <div class="pt-2 grid grid-cols-2 gap-3">
+              <a href="https://maps.google.com/?q=20.6975,-103.3210" target="_blank" rel="noopener" class="btn-primary py-2.5 px-3 rounded-xl text-xs font-bold text-center">
+                Abrir en Google Maps
+              </a>
+              <a href="https://waze.com/ul?ll=20.6975,-103.3210&navigate=yes" target="_blank" rel="noopener" class="btn-secondary py-2.5 px-3 rounded-xl text-xs font-bold text-center">
+                Abrir en Waze
+              </a>
+            </div>
+
+            <button data-copy-address class="w-full py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[11px] text-slate-400 hover:text-white transition-colors flex items-center justify-center gap-1.5 mt-2">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Copiar dirección</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Mapa Leaflet Modo Oscuro -->
+        <div class="lg:col-span-7">
+          <div class="rounded-2xl overflow-hidden border border-white/10 glow-border h-[380px] sm:h-[440px]">
+            <div id="tukipa-map" class="w-full h-full"></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       OPINIONES 5.0 GOOGLE MAPS
+       ======================================================================== -->
+  <section class="py-20 bg-tukipa-deep relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="max-w-2xl mx-auto text-center space-y-3 mb-12">
+        <div class="capsule-pill">TESTIMONIOS DE NUESTRA COMUNIDAD</div>
+        <h2 class="font-display text-3xl font-black uppercase text-white tracking-tight">
+          5.0 de Calificación en Google
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <div class="glass-card p-6 rounded-2xl space-y-3">
+          <div class="text-amber-400 text-xs">★★★★★</div>
+          <p class="text-xs text-slate-300 italic leading-relaxed">
+            "Excelente trato, buen espacio para realizar tus ejercicios, entrenadores con experiencia y atención al cliente, lo recomiendo al 100%."
+          </p>
+          <div class="font-bold text-white text-xs pt-2 border-t border-white/[0.08]">Karen Basulto</div>
+        </div>
+
+        <div class="glass-card p-6 rounded-2xl space-y-3 border-tukipa-turq/30">
+          <div class="text-amber-400 text-xs">★★★★★</div>
+          <p class="text-xs text-slate-300 italic leading-relaxed">
+            "El lugar está muy equipado para entrenar, el ambiente entre los compañeros y los entrenadores es ameno, las instalaciones se mantienen limpias y ventiladas, lo recomiendo para quienes inician en esto, son pacientes con tu progreso!!"
+          </p>
+          <div class="font-bold text-white text-xs pt-2 border-t border-white/[0.08]">Wero Silvestre</div>
+        </div>
+
+        <div class="glass-card p-6 rounded-2xl space-y-3">
+          <div class="text-amber-400 text-xs">★★★★★</div>
+          <p class="text-xs text-slate-300 italic leading-relaxed">
+            "Excelente lugar, buen ambiente para lograr tus objetivos con personas calificadas."
+          </p>
+          <div class="font-bold text-white text-xs pt-2 border-t border-white/[0.08]">Pablo Ornelas</div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       CALL TO ACTION FINAL
+       ======================================================================== -->
+  <section class="py-20 bg-tukipa-card/60 border-t border-white/[0.06] text-center bg-grid-pattern">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      
+      <div class="capsule-pill">LA COMUNIDAD TE ESPERA</div>
+
+      <h2 class="font-display text-3xl sm:text-5xl font-black uppercase text-white tracking-tight">
+        Enciende tu fuerza interior.<br>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00aaad] via-[#00c49f] to-white">
+          Supera cada obstáculo.
+        </span>
+      </h2>
+
+      <p class="text-slate-300 text-sm max-w-lg mx-auto">
+        Ven a vivir una sesión muestra de cortesía en nuestras instalaciones y descubre la energía de superarte en comunidad.
+      </p>
+
+      <div class="pt-2">
+        <button data-open-booking class="btn-primary px-8 py-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+          <span>🔥 Agendar Sesión Muestra Sin Costo</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer class="py-10 bg-black border-t border-white/[0.08] text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo_tukipa_clean.png" alt="Tukipa Fitness" class="h-7 w-auto object-contain">
+        <span class="text-slate-400">· Calz. Juan Pablo II 1515, Guadalajara</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="reglamento.html" class="text-slate-300 hover:text-tukipa-turqLight font-medium transition-colors">Reglamento</a>
+        <a href="dashboard/index.html" data-panel-box class="text-slate-300 hover:text-tukipa-turqLight font-medium transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-tukipa-turq"></span>
+          <span>Panel Operativo</span>
+        </a>
+        <div>
+          Propuesta desarrollada por <a href="https://hipha.mx" class="text-tukipa-turq font-semibold hover:underline">Hipha</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       STICKY MÓVIL DIRECTO A WHATSAPP
+       ======================================================================== -->
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-40 p-3 bg-tukipa-deep/95 backdrop-blur-lg border-t border-white/10 flex items-center gap-2">
+    <a href="https://wa.me/523336762545?text=Hola%20Tukipa%20Fitness,%20quiero%20conocer%20sus%20instalaciones" target="_blank" rel="noopener" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+    </a>
+    <button data-open-booking class="btn-primary flex-1 py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider text-center flex items-center justify-center gap-2">
+      <span>Agendar Sesión Muestra</span>
+    </button>
+  </div>
+
+  <!-- ========================================================================
+       MODAL DE RESERVA
+       ======================================================================== -->
+  <div id="booking-modal" class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md p-6 sm:p-7 rounded-2xl border-tukipa-turq/40 glow-border relative text-left">
+      
+      <button data-close-booking class="absolute top-5 right-5 text-slate-400 hover:text-white p-1 rounded-lg">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div class="space-y-1 mb-5">
+        <div class="capsule-pill !py-0.5 !px-3 !text-[10px]">SESIÓN DE CORTESÍA</div>
+        <h3 class="font-display text-xl font-black uppercase text-white mt-2">Agendar Sesión Muestra</h3>
+        <p class="text-xs text-slate-300">Te enviaremos los horarios exactos por WhatsApp:</p>
+      </div>
+
+      <form id="booking-form" class="space-y-3.5">
+        <div>
+          <label for="booking-name" class="block text-[11px] font-tech font-bold text-slate-300 uppercase tracking-wider mb-1">Nombre</label>
+          <input type="text" id="booking-name" required placeholder="Tu nombre completo" class="w-full px-3.5 py-2.5 rounded-xl bg-tukipa-deep border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-tukipa-turq text-xs">
+        </div>
+
+        <div>
+          <label for="booking-shift" class="block text-[11px] font-tech font-bold text-slate-300 uppercase tracking-wider mb-1">Turno o Plan de Interés</label>
+          <select id="booking-shift" class="w-full px-3.5 py-2.5 rounded-xl bg-tukipa-deep border border-white/10 text-white focus:outline-none focus:border-tukipa-turq text-xs">
+            <option value="Turno Matutino (6:00 a 11:00 AM)">Turno Matutino (6:00 a 11:00 AM)</option>
+            <option value="Turno Vespertino (4:00 a 10:00 PM)">Turno Vespertino (4:00 a 10:00 PM)</option>
+            <option value="Sábado Comunitario (9:30 a 11:00 AM)">Sábado Comunitario (9:30 a 11:00 AM)</option>
+            <option value="Plan Mensual ($790 al mes)">Plan Mensual ($790 al mes)</option>
+            <option value="Plan Semestre ($3,950)">Plan Semestre ($3,950)</option>
+            <option value="Plan Anualidad ($7,900)">Plan Anualidad ($7,900)</option>
+            <option value="Impulso Juvenil ($600 al mes)">Impulso Juvenil ($600 al mes)</option>
+            <option value="Impulso Familiar (Hijo +$500)">Impulso Familiar (Hijo +$500)</option>
+            <option value="Impulso Adultos Mayores 60+ (50% de Descuento)">Impulso Adultos Mayores 60+ (50% de Descuento)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="booking-exp" class="block text-[11px] font-tech font-bold text-slate-300 uppercase tracking-wider mb-1">Nivel de Condición Física</label>
+          <select id="booking-exp" class="w-full px-3.5 py-2.5 rounded-xl bg-tukipa-deep border border-white/10 text-white focus:outline-none focus:border-tukipa-turq text-xs">
+            <option value="Principiante (primera vez que entreno)">Principiante (primera vez que entreno)</option>
+            <option value="Intermedio (he entrenado funcional antes)">Intermedio (he entrenado antes)</option>
+            <option value="Avanzado (atleta activo)">Avanzado (atleta activo)</option>
+          </select>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+            <span>Enviar por WhatsApp</span>
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL LIGHTBOX DE GALERÍA (PURA FOTOGRAFÍA EN ALTA DEFINICIÓN)
+       ======================================================================== -->
+  <div id="gallery-lightbox" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md hidden flex items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Visualizador de Galería">
+    <button id="lightbox-close" class="absolute top-5 right-5 text-white/70 hover:text-white p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors z-20" aria-label="Cerrar galería">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    <button id="lightbox-prev" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors z-20" aria-label="Foto anterior">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+    <button id="lightbox-next" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors z-20" aria-label="Siguiente foto">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div class="max-w-5xl max-h-[90vh] flex flex-col items-center justify-center select-none">
+      <img id="lightbox-img" src="" alt="Fotografía de Tukipa Fitness" class="max-w-full max-h-[72vh] object-contain rounded-xl shadow-2xl border border-white/15">
+      <div class="mt-4 text-center">
+        <div id="lightbox-tag" class="tag-minimal !text-tukipa-turqLight inline-block mb-1"></div>
+        <h4 id="lightbox-caption" class="font-display font-bold text-white text-base sm:text-lg"></h4>
+        <span id="lightbox-counter" class="text-xs text-slate-400 font-tech mt-1 block"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notificación -->
+  <div id="copy-toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-tukipa-card border border-tukipa-turq text-white text-xs font-semibold shadow-2xl opacity-0 pointer-events-none translate-y-4 transition-all duration-300">
+    ¡Dirección copiada al portapapeles!
+  </div>
+
+  <!-- Leaflet JS & App Script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>

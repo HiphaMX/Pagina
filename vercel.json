@@ -1,6 +1,6 @@
 {
   "cleanUrls": true,
-  "ignoreCommand": "! git diff HEAD^ HEAD --name-only | grep -qvE '^projects/(HealthyIce|BoticaSilvestre|ValenciaServicios|ChileChillon|WhiteClean|AMDI|AMDI-preview|urologia-avanzada|GrupoGari|uro-oncology|Pumpapa|JessicaMendoza|Dr\\. Jairo Dominguez|TukipaFitness)/'",
+  "ignoreCommand": "! git diff HEAD^ HEAD --name-only | grep -qvE '^projects/(HealthyIce|BoticaSilvestre|ValenciaServicios|ChileChillon|WhiteClean|AMDI|AMDI-preview|urologia-avanzada|GrupoGari|uro-oncology|Pumpapa|JessicaMendoza|Dr\\. Jairo Dominguez)/'",
   "functions": {
     "api/**/*.py": {
       "excludeFiles": "{projects/**,scratch/**,tests/**,venv/**,venv_pdf/**,prompts_imagenes/**,Hipha Projects/**}",
@@ -40,7 +40,7 @@
       ]
     },
     {
-      "source": "/(dashboard|dashboard/.*|projects/HiphaMX/dashboard/.*)",
+      "source": "/(dashboard|dashboard/.*|projects/HiphaMX/dashboard/.*|tukipa/dashboard|tukipa/dashboard/.*)",
       "headers": [
         { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0" },
         { "key": "Pragma", "value": "no-cache" },
@@ -1095,13 +1095,26 @@
       "dest": "/projects/Epicentro/$1"
     },
     {
+      "src": "/(tukipa|tukipa-fitness)/dashboard",
+      "status": 308,
+      "headers": { "Location": "/tukipa/dashboard/" }
+    },
+    {
+      "src": "/tukipa/dashboard/",
+      "dest": "/projects/TukipaFitness/web/dashboard/index.html"
+    },
+    {
+      "src": "/tukipa/dashboard/(.*)",
+      "dest": "/projects/TukipaFitness/web/dashboard/$1"
+    },
+    {
       "src": "/(tukipa|tukipa-fitness)",
       "status": 308,
       "headers": { "Location": "/tukipa/" }
     },
     {
       "src": "/tukipa/",
-      "dest": "/projects/TukipaFitness/web/"
+      "dest": "/projects/TukipaFitness/web/index.html"
     },
     {
       "src": "/tukipa/(.*)",
