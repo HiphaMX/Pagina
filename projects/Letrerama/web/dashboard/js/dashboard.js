@@ -161,6 +161,7 @@ function initLetreramaDashboard() {
     renderWorkflowBoard();
     loadQuotationsHistory();
     updateQuotationsHistoryBadge();
+    initLeadsModule();
 }
 
 function loadStoredData() {
@@ -217,16 +218,20 @@ function switchDashboardTab(tabName) {
     const btnProjects = document.getElementById('btnTabProjects');
     const btnWorkflow = document.getElementById('btnTabWorkflow');
     const btnQuotations = document.getElementById('btnTabQuotations');
+    const btnLeads = document.getElementById('btnTabLeads');
     const secProjects = document.getElementById('sectionProjects');
     const secWorkflow = document.getElementById('sectionWorkflow');
     const secQuotations = document.getElementById('sectionQuotations');
+    const secLeads = document.getElementById('sectionLeads');
 
     btnProjects?.classList.remove('active');
     btnWorkflow?.classList.remove('active');
     btnQuotations?.classList.remove('active');
+    btnLeads?.classList.remove('active');
     secProjects?.classList.remove('active');
     secWorkflow?.classList.remove('active');
     secQuotations?.classList.remove('active');
+    secLeads?.classList.remove('active');
 
     if (tabName === 'projects') {
         btnProjects?.classList.add('active');
@@ -241,6 +246,10 @@ function switchDashboardTab(tabName) {
         btnQuotations?.classList.add('active');
         secQuotations?.classList.add('active');
         initQuotationsModule();
+    } else if (tabName === 'leads') {
+        btnLeads?.classList.add('active');
+        secLeads?.classList.add('active');
+        renderLeadsView();
     }
 }
 
@@ -1391,6 +1400,49 @@ function lockTallerSession() {
     }
 }
 
+function pressPinKey(digit) {
+    const digits = [
+        document.getElementById('pinDigit1'),
+        document.getElementById('pinDigit2'),
+        document.getElementById('pinDigit3'),
+        document.getElementById('pinDigit4')
+    ];
+    if (!digits[0]) return;
+    hidePinError();
+
+    for (let i = 0; i < 4; i++) {
+        if (!digits[i].value) {
+            digits[i].value = digit;
+            if (i < 3) {
+                digits[i + 1].focus();
+            } else {
+                checkAndUnlockPin();
+            }
+            return;
+        }
+    }
+}
+
+function clearPinDigits() {
+    const digits = [
+        document.getElementById('pinDigit1'),
+        document.getElementById('pinDigit2'),
+        document.getElementById('pinDigit3'),
+        document.getElementById('pinDigit4')
+    ];
+    if (!digits[0]) return;
+    hidePinError();
+
+    for (let i = 3; i >= 0; i--) {
+        if (digits[i].value) {
+            digits[i].value = '';
+            digits[i].focus();
+            return;
+        }
+    }
+    digits[0].focus();
+}
+
 // ==========================================================================
 // LÓGICA DE MOVIMIENTO DE FICHAS DE TRABAJO (1 CLIC & DRAG AND DROP)
 // ==========================================================================
@@ -2130,96 +2182,119 @@ function generateQuotationDocument(isPreview = false) {
     if (!sheetContainer) return;
 
     sheetContainer.innerHTML = `
-        <div class="sheet-header">
-            <div class="sheet-brand-meta">
-                <div class="sheet-logo-wrap">
-                    <img src="assets/logo-color.svg" alt="Letrerama">
-                </div>
-                <div class="sheet-brand-sub">Fabricación · Montaje · Letras Corpóreas 3D · Cajas de Luz LED</div>
-                <div style="font-size:0.75rem; color:#64748b; margin-top:0.2rem;">
-                    Guadalajara, Jalisco, México · WhatsApp: 33 3676 2545 · contacto@letrerama.com
-                </div>
-            </div>
-            <div class="sheet-doc-meta">
-                <h1 class="sheet-doc-title">Cotización Formal</h1>
-                <div class="sheet-doc-folio">${escapeHtml(folio)}</div>
-                <div class="sheet-doc-date">Fecha de emisión: <strong>${todayDate}</strong></div>
-                <div class="sheet-doc-date">Vigencia: <strong>${validity} días naturales</strong></div>
-            </div>
-        </div>
-
-        <div class="sheet-client-grid">
-            <div>
-                <div class="sheet-client-label">Cliente / Razón Social:</div>
-                <div class="sheet-client-name">${escapeHtml(clientName)}</div>
-                ${contact ? `<div class="sheet-client-sub"><strong>Atención:</strong> ${escapeHtml(contact)}</div>` : ''}
-            </div>
-            <div>
-                <div class="sheet-client-label">Datos de Contacto:</div>
-                ${phone ? `<div class="sheet-client-sub"><strong>Tel / WhatsApp:</strong> ${escapeHtml(phone)}</div>` : ''}
-                ${email ? `<div class="sheet-client-sub"><strong>E-mail:</strong> ${escapeHtml(email)}</div>` : ''}
-                <div class="sheet-client-sub"><strong>Validez comercial:</strong> Precios sujetos a anticipo</div>
-            </div>
-        </div>
-
-        <table class="sheet-table">
+        <table class="print-doc-layout">
             <thead>
                 <tr>
-                    <th style="width:40px; text-align:center;">#</th>
-                    <th>Descripción Técnica / Especificaciones</th>
-                    <th style="width:70px; text-align:center;">Cant.</th>
-                    <th style="width:120px; text-align:right;">P. Unitario</th>
-                    <th style="width:130px; text-align:right;">Importe</th>
+                    <th class="print-head-cell">
+                        <div class="sheet-header">
+                            <div class="sheet-brand-meta">
+                                <div class="sheet-logo-wrap">
+                                    <img src="assets/logo-color.svg" alt="Letrerama">
+                                </div>
+                                <div class="sheet-brand-sub">Fabricación · Montaje · Letras Corpóreas 3D · Cajas de Luz LED</div>
+                                <div class="sheet-brand-contact">
+                                    Guadalajara, Jalisco, México · WhatsApp: 33 3676 2545 · contacto@letrerama.com
+                                </div>
+                            </div>
+                            <div class="sheet-doc-meta">
+                                <h1 class="sheet-doc-title">Cotización Formal</h1>
+                                <div class="sheet-doc-folio font-mono">${escapeHtml(folio)}</div>
+                                <div class="sheet-doc-date">Fecha de emisión: <strong>${todayDate}</strong></div>
+                                <div class="sheet-doc-date">Vigencia: <strong>${validity} días naturales</strong></div>
+                            </div>
+                        </div>
+                    </th>
                 </tr>
             </thead>
+            <tfoot>
+                <tr>
+                    <td class="print-foot-cell">
+                        <div class="sheet-print-footer">
+                            <span>Letrerama · Especialistas en Rótulos 3D, Cajas de Luz & Neón Flex · Guadalajara, Jal.</span>
+                            <span class="sheet-folio-tag font-mono">Folio: ${escapeHtml(folio)}</span>
+                        </div>
+                    </td>
+                </tr>
+            </tfoot>
             <tbody>
-                ${itemsRowsHtml}
+                <tr>
+                    <td class="print-body-cell">
+                        <div class="sheet-client-grid">
+                            <div>
+                                <div class="sheet-client-label">Cliente / Razón Social:</div>
+                                <div class="sheet-client-name">${escapeHtml(clientName)}</div>
+                                ${contact ? `<div class="sheet-client-sub"><strong>Atención:</strong> ${escapeHtml(contact)}</div>` : ''}
+                            </div>
+                            <div>
+                                <div class="sheet-client-label">Datos de Contacto:</div>
+                                ${phone ? `<div class="sheet-client-sub"><strong>Tel / WhatsApp:</strong> ${escapeHtml(phone)}</div>` : ''}
+                                ${email ? `<div class="sheet-client-sub"><strong>E-mail:</strong> ${escapeHtml(email)}</div>` : ''}
+                                <div class="sheet-client-sub"><strong>Validez comercial:</strong> Precios en MXN sujetos a anticipo</div>
+                            </div>
+                        </div>
+
+                        <table class="sheet-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:35px; text-align:center;">#</th>
+                                    <th>Descripción Técnica / Especificaciones</th>
+                                    <th style="width:65px; text-align:center;">Cant.</th>
+                                    <th style="width:115px; text-align:right;">P. Unitario</th>
+                                    <th style="width:125px; text-align:right;">Importe</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${itemsRowsHtml}
+                            </tbody>
+                        </table>
+
+                        <div class="sheet-totals-section">
+                            <table class="sheet-totals-table">
+                                <tr>
+                                    <td>Subtotal:</td>
+                                    <td>$${subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</td>
+                                </tr>
+                                ${applyTax ? `
+                                <tr>
+                                    <td>I.V.A. (16%):</td>
+                                    <td>$${tax.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</td>
+                                </tr>
+                                ` : ''}
+                                <tr class="total-row">
+                                    <td>TOTAL:</td>
+                                    <td>$${total.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</td>
+                                </tr>
+                                ${requireDown ? `
+                                <tr class="anticipo-row">
+                                    <td>Anticipo Requerido (50%):</td>
+                                    <td>$${downPayment.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</td>
+                                </tr>
+                                ` : ''}
+                            </table>
+                        </div>
+
+                        <div class="sheet-conditions-box">
+                            <strong style="display:block; margin-bottom:0.25rem; color:#0f172a;">Condiciones de Taller, Fabricación & Garantía:</strong>
+                            ${escapeHtml(notes)}
+                            <div style="margin-top:0.35rem; font-size:0.72rem; color:#64748b;">
+                                * La fabricación inicia formalmente al recibir comprobante del anticipo acordado y visto bueno final del trazo vectorial. Todos los letreros luminosos cuentan con garantía por escrito de 12 meses en módulos LED y fuentes de poder.
+                            </div>
+                        </div>
+
+                        <div class="sheet-signatures-grid">
+                            <div class="sheet-sig-box">
+                                <strong>Ing. Alberto / Dirección de Taller</strong>
+                                <span>Letrerama Rótulos & Letras 3D</span>
+                            </div>
+                            <div class="sheet-sig-box">
+                                <strong>${escapeHtml(contact || clientName)}</strong>
+                                <span>Firma de Conformidad / Aceptación</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
             </tbody>
         </table>
-
-        <div class="sheet-totals-section">
-            <table class="sheet-totals-table">
-                <tr>
-                    <td>Subtotal:</td>
-                    <td>$${subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</td>
-                </tr>
-                ${applyTax ? `
-                <tr>
-                    <td>I.V.A. (16%):</td>
-                    <td>$${tax.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</td>
-                </tr>
-                ` : ''}
-                <tr class="total-row">
-                    <td>TOTAL:</td>
-                    <td>$${total.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</td>
-                </tr>
-                ${requireDown ? `
-                <tr class="anticipo-row">
-                    <td>Anticipo Requerido (50%):</td>
-                    <td>$${downPayment.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN</td>
-                </tr>
-                ` : ''}
-            </table>
-        </div>
-
-        <div class="sheet-conditions-box">
-            <strong style="display:block; margin-bottom:0.25rem; color:#0f172a;">Condiciones de Taller, Fabricación & Garantía:</strong>
-            ${escapeHtml(notes)}
-            <div style="margin-top:0.35rem; font-size:0.72rem; color:#64748b;">
-                * La fabricación inicia formalmente al recibir comprobante del anticipo acordado y visto bueno final del trazo vectorial. Todos los letreros luminosos cuentan con garantía por escrito de 12 meses en módulos LED y fuentes de poder.
-            </div>
-        </div>
-
-        <div class="sheet-signatures-grid">
-            <div class="sheet-sig-box">
-                <strong>Ing. Alberto / Dirección de Taller</strong>
-                <span>Letrerama Rótulos & Letras 3D</span>
-            </div>
-            <div class="sheet-sig-box">
-                <strong>${escapeHtml(contact || clientName)}</strong>
-                <span>Firma de Conformidad / Aceptación</span>
-            </div>
-        </div>
     `;
 
     // Actualizar badge en modal
@@ -2231,6 +2306,8 @@ function generateQuotationDocument(isPreview = false) {
     if (modal) modal.classList.remove('hidden');
 
     if (!isPreview) {
+        document.body.classList.add('printing-quotation');
+        document.body.classList.remove('printing-order');
         setTimeout(() => {
             window.print();
         }, 300);
@@ -2238,11 +2315,889 @@ function generateQuotationDocument(isPreview = false) {
 }
 
 function printQuotationDocument() {
-    window.print();
+    document.body.classList.add('printing-quotation');
+    document.body.classList.remove('printing-order');
+    void document.body.offsetHeight;
+    requestAnimationFrame(() => {
+        setTimeout(() => {
+            window.print();
+        }, 80);
+    });
 }
 
 function closeQuotationPreviewModal() {
     const modal = document.getElementById('quotationPreviewModal');
     if (modal) modal.classList.add('hidden');
+    document.body.classList.remove('printing-quotation');
 }
+
+// ==========================================================================
+// MÓDULO LEADS WEB (LANDING PAGE EN TIEMPO REAL)
+// ==========================================================================
+
+const STORAGE_KEY_LEADS = 'letrerama_dashboard_leads_v1';
+let leadsData = [];
+let leadsFilterTerm = '';
+
+const INITIAL_DEMO_LEADS = [
+    {
+        id: 9001,
+        folio: 'WEB-2026-0001',
+        nombre: 'Carlos Mendoza / Burger House 77',
+        telefono: '33 1450 8892',
+        email: 'carlos@burgerhouse77.com',
+        empresa: 'Burger House 77',
+        tiene_vector: 'SI',
+        logo_base64: null,
+        logo_filename: 'logo_burger_vector.ai',
+        tecnica: 'neon_flex',
+        medida_ancho: 180.0,
+        medida_alto: 90.0,
+        medida_canto: null,
+        iluminacion: 'Neón Flex Amarillo Cálido & Rojo 12V',
+        material: 'Base Acrílico Cristal 6mm',
+        altura_instalacion: 2.4,
+        direccion_instalacion: 'Av. Américas 1240, Col. Country Club, GDL',
+        status: 'NUEVO',
+        notes: 'Requiere eliminador 12V 10A e instalación en pared de ladrillo aparente.',
+        created_at: new Date(Date.now() - 3600000 * 4).toISOString()
+    },
+    {
+        id: 9002,
+        folio: 'WEB-2026-0002',
+        nombre: 'Dra. Patricia Reyes',
+        telefono: '33 1890 4421',
+        email: 'preyes@dental-sanangel.com',
+        empresa: 'Clínica Dental San Ángel',
+        tiene_vector: 'SI',
+        logo_base64: null,
+        logo_filename: 'logo_san_angel.pdf',
+        tecnica: 'caja_luz',
+        medida_ancho: 300.0,
+        medida_alto: 120.0,
+        medida_canto: 10.0,
+        iluminacion: 'Módulos LED 6500K 1.2W Lupa 160°',
+        material: 'Gabinete Aluminio + Lona Translúcida',
+        altura_instalacion: 4.2,
+        direccion_instalacion: 'Av. Patria 880, Zapopan, Jal.',
+        status: 'NUEVO',
+        notes: 'Gabinete doble vista para fijar en ménsula existente. Requiere andamio de 2 cuerpos.',
+        created_at: new Date(Date.now() - 3600000 * 18).toISOString()
+    },
+    {
+        id: 9003,
+        folio: 'WEB-2026-0003',
+        nombre: 'Ing. Fernando Soto',
+        telefono: '33 2200 9911',
+        email: 'fsoto@autozone-gdl.com',
+        empresa: 'AutoZone Plaza Norte',
+        tiene_vector: 'SI',
+        logo_base64: null,
+        logo_filename: 'autozone_fachada.svg',
+        tecnica: 'letras_3d',
+        medida_ancho: 240.0,
+        medida_alto: 85.0,
+        medida_canto: 8.0,
+        iluminacion: 'Frontal LED Blanco Frío',
+        material: 'Aluminio Negro Rolado + Acrílico Blanco 3mm',
+        altura_instalacion: 3.5,
+        direccion_instalacion: 'Periférico Norte 1050, Guadalajara, Jal.',
+        status: 'COTIZADO',
+        notes: 'Letras corpóreas 3D con bastidor en PTR oculto. Presupuesto enviado por WhatsApp.',
+        created_at: new Date(Date.now() - 3600000 * 48).toISOString()
+    }
+];
+
+function initLeadsModule() {
+    loadLeadsFromStorage();
+    syncLeadsFromBackend(false);
+    renderLeadsView();
+}
+
+function loadLeadsFromStorage() {
+    try {
+        const stored = localStorage.getItem(STORAGE_KEY_LEADS);
+        if (stored) {
+            leadsData = JSON.parse(stored);
+        } else {
+            leadsData = INITIAL_DEMO_LEADS;
+            saveLeadsToStorage();
+        }
+    } catch (e) {
+        leadsData = INITIAL_DEMO_LEADS;
+    }
+    updateLeadsBadge();
+}
+
+function saveLeadsToStorage() {
+    try {
+        localStorage.setItem(STORAGE_KEY_LEADS, JSON.stringify(leadsData));
+    } catch (e) {}
+    updateLeadsBadge();
+}
+
+function updateLeadsBadge() {
+    const newCount = leadsData.filter(l => l.status === 'NUEVO').length;
+    const badge = document.getElementById('badgeLeadsCount');
+    if (badge) {
+        badge.textContent = `${newCount} nuevo${newCount === 1 ? '' : 's'}`;
+        badge.style.display = newCount > 0 ? 'inline-flex' : 'none';
+    }
+}
+
+async function syncLeadsFromBackend(forceNotification = false) {
+    try {
+        const res = await fetch('/api/dashboard/letrerama/leads?limit=100');
+        if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.leads)) {
+                // Mezclar leads del backend con los locales sin duplicar
+                const backendLeads = data.leads;
+                backendLeads.forEach(bLead => {
+                    const existingIdx = leadsData.findIndex(l => l.folio === bLead.folio || l.id === bLead.id);
+                    if (existingIdx !== -1) {
+                        leadsData[existingIdx] = { ...leadsData[existingIdx], ...bLead };
+                    } else {
+                        leadsData.unshift(bLead);
+                    }
+                });
+                saveLeadsToStorage();
+                renderLeadsView();
+                if (forceNotification) {
+                    showToast(`📥 Sincronización exitosa: ${backendLeads.length} solicitudes web en línea.`);
+                }
+            }
+        } else if (forceNotification) {
+            showToast("ℹ️ Sincronización offline: usando base de datos local del taller.");
+        }
+    } catch (e) {
+        if (forceNotification) {
+            showToast("ℹ️ Modo taller local activo (sin conexión a servidor central).");
+        }
+    }
+}
+
+function filterLeadsList(term) {
+    leadsFilterTerm = (term || '').toLowerCase().trim();
+    renderLeadsView();
+}
+
+function renderLeadsView() {
+    const container = document.getElementById('leadsContainer');
+    if (!container) return;
+
+    const filterStatus = document.getElementById('filterLeadStatus')?.value || 'all';
+    const filterTech = document.getElementById('filterLeadTech')?.value || 'all';
+
+    // Calcular KPIs
+    const totalLeads = leadsData.length;
+    const newLeads = leadsData.filter(l => l.status === 'NUEVO').length;
+    const convertedLeads = leadsData.filter(l => l.status === 'COTIZADO' || l.status === 'EN_TALLER').length;
+    const conversionRate = totalLeads > 0 ? Math.round((convertedLeads / totalLeads) * 100) : 0;
+
+    const kpiNew = document.getElementById('kpiNewLeadsCount');
+    const kpiTotal = document.getElementById('kpiTotalLeadsCount');
+    const kpiConverted = document.getElementById('kpiConvertedLeadsCount');
+    const kpiRate = document.getElementById('kpiConversionRate');
+
+    if (kpiNew) kpiNew.textContent = newLeads;
+    if (kpiTotal) kpiTotal.textContent = totalLeads;
+    if (kpiConverted) kpiConverted.textContent = convertedLeads;
+    if (kpiRate) kpiRate.textContent = `${conversionRate}%`;
+
+    updateLeadsBadge();
+
+    // Filtrar lista
+    const filtered = leadsData.filter(l => {
+        if (filterStatus !== 'all' && l.status !== filterStatus) return false;
+        if (filterTech !== 'all' && l.tecnica !== filterTech) return false;
+        if (leadsFilterTerm) {
+            const haystack = `${l.nombre || ''} ${l.empresa || ''} ${l.folio || ''} ${l.telefono || ''} ${l.email || ''} ${l.tecnica || ''} ${l.notes || ''}`.toLowerCase();
+            if (!haystack.includes(leadsFilterTerm)) return false;
+        }
+        return true;
+    });
+
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="empty-leads-state glass-panel">
+                <span class="empty-icon">📭</span>
+                <h3>No hay solicitudes que coincidan</h3>
+                <p class="text-muted">Ajusta los filtros de estatus o busca con otro término.</p>
+                <button type="button" class="btn-primary" onclick="syncLeadsFromBackend(true)" style="margin-top:1rem;">
+                    <span>🔄 Recargar Leads del Servidor</span>
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = '';
+
+    filtered.forEach(lead => {
+        const card = document.createElement('div');
+        card.className = `lead-card ${lead.status === 'NUEVO' ? 'lead-card-new' : ''}`;
+
+        const dateStr = lead.created_at ? new Date(lead.created_at).toLocaleString('es-MX', {
+            month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        }) : 'Reciente';
+
+        const techLabelMap = {
+            'letras_3d': '🔤 Letras 3D Corpóreas',
+            'neon_flex': '💡 Neón Flex 12V',
+            'caja_luz': '📦 Caja de Luz LED',
+            'fachada': '🏢 Fachada Alucobond'
+        };
+        const techLabel = techLabelMap[lead.tecnica] || lead.tecnica || 'Rótulo Comercial';
+
+        const cantoHtml = lead.medida_canto ? ` · Canto: <strong>${lead.medida_canto} cm</strong>` : '';
+
+        card.innerHTML = `
+            <div class="lead-card-header">
+                <div class="lead-folio-wrap">
+                    <span class="lead-folio-pill font-mono">${escapeHtml(lead.folio || 'WEB-LEAD')}</span>
+                    <span class="lead-date-text">${dateStr}</span>
+                </div>
+                <div class="lead-status-dropdown-wrap">
+                    <select class="lead-status-select ${lead.status.toLowerCase()}" onchange="changeLeadStatus(${lead.id}, this.value)">
+                        <option value="NUEVO" ${lead.status === 'NUEVO' ? 'selected' : ''}>🟢 NUEVO</option>
+                        <option value="COTIZADO" ${lead.status === 'COTIZADO' ? 'selected' : ''}>💼 COTIZADO</option>
+                        <option value="EN_TALLER" ${lead.status === 'EN_TALLER' ? 'selected' : ''}>⚙️ EN TALLER</option>
+                        <option value="DESCARTADO" ${lead.status === 'DESCARTADO' ? 'selected' : ''}>⚪ DESCARTADO</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="lead-card-body">
+                <div class="lead-client-info">
+                    <h3 class="lead-client-title">${escapeHtml(lead.nombre)}</h3>
+                    ${lead.empresa ? `<div class="lead-company-badge">🏢 ${escapeHtml(lead.empresa)}</div>` : ''}
+                    
+                    <div class="lead-contacts-row">
+                        ${lead.telefono ? `
+                            <a href="https://wa.me/52${lead.telefono.replace(/\\D/g, '')}" target="_blank" class="lead-contact-link whatsapp" title="Abrir WhatsApp">
+                                <span>📲 ${escapeHtml(lead.telefono)}</span>
+                            </a>
+                        ` : ''}
+                        ${lead.email ? `
+                            <a href="mailto:${escapeHtml(lead.email)}" class="lead-contact-link email">
+                                <span>✉️ ${escapeHtml(lead.email)}</span>
+                            </a>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <!-- Bloque de Especificaciones de Fabricación -->
+                <div class="lead-specs-box">
+                    <div class="spec-row">
+                        <span class="spec-label">Técnica solicitada:</span>
+                        <strong class="spec-val text-cyan">${techLabel}</strong>
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">Dimensiones:</span>
+                        <strong class="spec-val font-mono">${lead.medida_ancho} × ${lead.medida_alto} cm${cantoHtml}</strong>
+                    </div>
+                    ${lead.iluminacion ? `
+                    <div class="spec-row">
+                        <span class="spec-label">Iluminación:</span>
+                        <span class="spec-val">${escapeHtml(lead.iluminacion)}</span>
+                    </div>
+                    ` : ''}
+                    ${lead.material ? `
+                    <div class="spec-row">
+                        <span class="spec-label">Material / Base:</span>
+                        <span class="spec-val">${escapeHtml(lead.material)}</span>
+                    </div>
+                    ` : ''}
+                    ${lead.altura_instalacion ? `
+                    <div class="spec-row">
+                        <span class="spec-label">Montaje en altura:</span>
+                        <span class="spec-val">${lead.altura_instalacion} m ${lead.altura_instalacion >= 3.5 ? '⚠️ Requiere andamio' : ''}</span>
+                    </div>
+                    ` : ''}
+                    ${lead.direccion_instalacion ? `
+                    <div class="spec-row">
+                        <span class="spec-label">Ubicación obra:</span>
+                        <span class="spec-val" style="font-size:0.75rem;">📍 ${escapeHtml(lead.direccion_instalacion)}</span>
+                    </div>
+                    ` : ''}
+                </div>
+
+                ${lead.notes ? `
+                <div class="lead-notes-pill">
+                    <strong>Notas de cliente:</strong> ${escapeHtml(lead.notes)}
+                </div>
+                ` : ''}
+
+                ${lead.logo_filename ? `
+                <div class="lead-vector-attached">
+                    <span class="vector-icon">📎</span>
+                    <span class="vector-name">Vector adjunto: <strong>${escapeHtml(lead.logo_filename)}</strong></span>
+                </div>
+                ` : ''}
+            </div>
+
+            <div class="lead-card-actions">
+                <button type="button" class="btn-lead-action primary" onclick="convertLeadToQuotation(${lead.id})" title="Pasar datos directo al cotizador de Letrerama">
+                    <span>⚡ Convertir en Cotización</span>
+                </button>
+                <button type="button" class="btn-lead-action whatsapp" onclick="openWhatsAppForLead(${lead.id})" title="Contactar por WhatsApp">
+                    <span>📲 WhatsApp</span>
+                </button>
+                <button type="button" class="btn-lead-action secondary" onclick="convertLeadToProject(${lead.id})" title="Registrar como proyecto activo en taller">
+                    <span>📋 A Taller</span>
+                </button>
+            </div>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+async function changeLeadStatus(leadId, newStatus) {
+    const lead = leadsData.find(l => l.id === leadId);
+    if (!lead) return;
+
+    lead.status = newStatus;
+    saveLeadsToStorage();
+    renderLeadsView();
+
+    try {
+        await fetch(`/api/dashboard/letrerama/leads/${leadId}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        });
+    } catch (e) {}
+
+    showToast(`Estatus de lead actualizado a <strong>${newStatus}</strong>.`);
+}
+
+function convertLeadToQuotation(leadId) {
+    const lead = leadsData.find(l => l.id === leadId);
+    if (!lead) return;
+
+    // Cambiar a pestaña Cotizador
+    switchDashboardTab('quotations');
+    switchQuotationSubView('builder');
+
+    // Cargar datos en el formulario del cotizador
+    const inputName = document.getElementById('quoteClientName');
+    const inputContact = document.getElementById('quoteClientContact');
+    const inputEmail = document.getElementById('quoteClientEmail');
+    const inputPhone = document.getElementById('quoteClientPhone');
+    const inputNotes = document.getElementById('quoteNotes');
+
+    if (inputName) inputName.value = lead.empresa || lead.nombre;
+    if (inputContact) inputContact.value = lead.nombre;
+    if (inputEmail) inputEmail.value = lead.email;
+    if (inputPhone) inputPhone.value = lead.telefono || '';
+
+    const specsNote = `Solicitud Web (${lead.folio}). Técnica: ${lead.tecnica}. Medidas: ${lead.medida_ancho}x${lead.medida_alto} cm. Iluminación: ${lead.iluminacion || 'LED'}. Material: ${lead.material || 'Estándar'}. Altura de montaje: ${lead.altura_instalacion || 2.5}m. Ubicación: ${lead.direccion_instalacion || 'GDL'}.`;
+    if (inputNotes) inputNotes.value = specsNote;
+
+    // Calcular o agregar concepto correspondiente
+    currentQuotationItems = [];
+
+    const techNameMap = {
+        'letras_3d': 'Letras Corpóreas 3D (Aluminio + Acrílico)',
+        'neon_flex': 'Letrero Neón Flex 12V sobre Acrílico',
+        'caja_luz': 'Caja de Luz LED / Gabinete Perimetral',
+        'fachada': 'Fachada Bastidor y Panel Alucobond'
+    };
+    const conceptName = techNameMap[lead.tecnica] || `Fabricación Especial: ${lead.tecnica}`;
+
+    // Estimar precio sugerido de manufactura basado en medidas
+    const areaM2 = (lead.medida_ancho * lead.medida_alto) / 10000;
+    let estimatedPrice = 4500.0;
+    if (lead.tecnica === 'neon_flex') {
+        estimatedPrice = Math.max(3800.0, Math.round(areaM2 * 5200.0));
+    } else if (lead.tecnica === 'letras_3d') {
+        estimatedPrice = Math.max(5500.0, Math.round(areaM2 * 6800.0));
+    } else if (lead.tecnica === 'caja_luz') {
+        estimatedPrice = Math.max(4800.0, Math.round(areaM2 * 4500.0));
+    }
+
+    currentQuotationItems.push({
+        id: Date.now(),
+        name: conceptName,
+        description: `Medidas: ${lead.medida_ancho} × ${lead.medida_alto} cm${lead.medida_canto ? ` · Canto ${lead.medida_canto} cm` : ''}. ${lead.iluminacion || 'Iluminación LED alta densidad'}. ${lead.material || ''}`,
+        quantity: 1,
+        unit_price: estimatedPrice,
+        is_custom: true
+    });
+
+    // Agregar concepto de instalación si hay altura especificada
+    if (lead.altura_instalacion && lead.altura_instalacion > 0) {
+        currentQuotationItems.push({
+            id: Date.now() + 1,
+            name: 'Instalación y Montaje Especializado',
+            description: `Instalación a ${lead.altura_instalacion}m de altura en ${lead.direccion_instalacion || 'obra'}. ${lead.altura_instalacion >= 3.5 ? 'Incluye maniobra con andamios de seguridad.' : 'Anclajes y conexión eléctrica.'}`,
+            quantity: 1,
+            unit_price: lead.altura_instalacion >= 3.5 ? 2400.0 : 1600.0,
+            is_custom: true
+        });
+    }
+
+    renderQuoteItemsList();
+    recalculateQuoteTotals();
+
+    // Actualizar estatus del lead
+    changeLeadStatus(leadId, 'COTIZADO');
+
+    showToast(`✨ Solicitud <strong>${lead.folio}</strong> transferida al Cotizador.`);
+}
+
+function convertLeadToProject(leadId) {
+    const lead = leadsData.find(l => l.id === leadId);
+    if (!lead) return;
+
+    openProjectModal();
+
+    const inputClient = document.getElementById('projectInputClient');
+    const inputType = document.getElementById('projectInputType');
+    const inputContact = document.getElementById('projectInputContact');
+    const inputPhone = document.getElementById('projectInputPhone');
+    const inputNotes = document.getElementById('projectInputNotes');
+    const inputBudget = document.getElementById('projectInputBudget');
+
+    if (inputClient) inputClient.value = lead.empresa || lead.nombre;
+    if (inputType && lead.tecnica) inputType.value = lead.tecnica;
+    if (inputContact) inputContact.value = lead.nombre;
+    if (inputPhone) inputPhone.value = lead.telefono || '';
+    if (inputNotes) inputNotes.value = `Lead ${lead.folio}. Medidas: ${lead.medida_ancho}x${lead.medida_alto} cm. ${lead.iluminacion || ''}. Dirección: ${lead.direccion_instalacion || ''}`;
+    if (inputBudget) inputBudget.value = '9500';
+
+    changeLeadStatus(leadId, 'EN_TALLER');
+}
+
+function openWhatsAppForLead(leadId) {
+    const lead = leadsData.find(l => l.id === leadId);
+    if (!lead || !lead.telefono) {
+        alert("El lead no tiene un teléfono registrado.");
+        return;
+    }
+
+    const cleanPhone = lead.telefono.replace(/\D/g, '');
+    const phoneToUse = cleanPhone.length === 10 ? `52${cleanPhone}` : cleanPhone;
+
+    const msg = `Hola *${lead.nombre}*, te saluda el Ing. Alberto de *Letrerama Taller de Rótulos y Letras 3D* 👋.\n\nRecibimos tu solicitud (*${lead.folio}*) para tu proyecto de *${lead.tecnica}* de *${lead.medida_ancho} x ${lead.medida_alto} cm*.\n\nYa estamos preparando tu cotización formal con especificaciones técnicas y render. ¿Tienes unos minutos para confirmar los detalles de la instalación?`;
+
+    const url = `https://wa.me/${phoneToUse}?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+}
+
+// ==========================================================================
+// MÓDULO CALCULADORA TÉCNICA DE ILUMINACIÓN Y TALLER
+// ==========================================================================
+
+let activeCalcMode = 'neon';
+
+function openTechCalculatorModal() {
+    const modal = document.getElementById('techCalculatorModal');
+    if (modal) modal.classList.remove('hidden');
+    runNeonCalculation();
+    runModulesCalculation();
+}
+
+function closeTechCalculatorModal() {
+    const modal = document.getElementById('techCalculatorModal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function switchCalcMode(mode) {
+    activeCalcMode = mode;
+    const btnNeon = document.getElementById('btnModeNeon');
+    const btnModules = document.getElementById('btnModeModules');
+    const panelNeon = document.getElementById('calcPanelNeon');
+    const panelModules = document.getElementById('calcPanelModules');
+
+    if (mode === 'neon') {
+        btnNeon?.classList.add('active');
+        btnModules?.classList.remove('active');
+        panelNeon?.classList.remove('hidden');
+        panelModules?.classList.add('hidden');
+        runNeonCalculation();
+    } else {
+        btnNeon?.classList.remove('active');
+        btnModules?.classList.add('active');
+        panelNeon?.classList.add('hidden');
+        panelModules?.classList.remove('hidden');
+        runModulesCalculation();
+    }
+}
+
+function runNeonCalculation() {
+    const meters = parseFloat(document.getElementById('calcNeonMeters')?.value || '5.5');
+    const densityW = parseFloat(document.getElementById('calcNeonDensity')?.value || '9.6');
+
+    const netWatts = meters * densityW;
+    const amps = netWatts / 12.0;
+    const requiredSupplyWatts = netWatts * 1.25; // 25% factor de seguridad
+
+    let supplyRecommendation = '12V 3A (36W)';
+    let supplyType = 'Fuente Slim / Mini';
+
+    if (requiredSupplyWatts <= 36) {
+        supplyRecommendation = '12V 3A (36W)';
+        supplyType = 'Fuente Slim para interiores';
+    } else if (requiredSupplyWatts <= 72) {
+        supplyRecommendation = '12V 6A (72W)';
+        supplyType = 'Fuente Conmutada Metálica';
+    } else if (requiredSupplyWatts <= 120) {
+        supplyRecommendation = '12V 10A (120W)';
+        supplyType = 'Fuente Tipo Metal Perforada / IP67';
+    } else if (requiredSupplyWatts <= 240) {
+        supplyRecommendation = '12V 20A (240W)';
+        supplyType = 'Fuente Ultra Slim Alta Potencia';
+    } else {
+        supplyRecommendation = '12V 30A (360W) o Doble Fuente';
+        supplyType = 'Distribución con doble fuente 12V';
+    }
+
+    const acrylicBase = meters > 6.0 ? 'Cristal 6mm' : (meters > 2.5 ? 'Cristal 4mm - 5mm' : 'Cristal 3mm');
+    const estCutTime = Math.round(meters * 4.5);
+
+    // Actualizar UI
+    const elW = document.getElementById('resNeonWatts');
+    const elA = document.getElementById('resNeonAmps');
+    const elSup = document.getElementById('resNeonSupply');
+    const elSupType = document.getElementById('resNeonSupplyType');
+    const elAcryl = document.getElementById('resNeonAcrylic');
+    const elCut = document.getElementById('resNeonCutTime');
+    const alertDrop = document.getElementById('neonDropAlert');
+
+    if (elW) elW.textContent = `${netWatts.toFixed(1)} W`;
+    if (elA) elA.textContent = `${amps.toFixed(2)} A @ 12V`;
+    if (elSup) elSup.textContent = supplyRecommendation;
+    if (elSupType) elSupType.textContent = supplyType;
+    if (elAcryl) elAcryl.textContent = acrylicBase;
+    if (elCut) elCut.textContent = `Router CNC ~${estCutTime} min`;
+
+    // Alerta de caída de tensión si > 4m
+    if (alertDrop) {
+        if (meters >= 4.0) {
+            alertDrop.classList.remove('hidden');
+        } else {
+            alertDrop.classList.add('hidden');
+        }
+    }
+}
+
+function runModulesCalculation() {
+    const width = parseFloat(document.getElementById('calcModWidth')?.value || '2.4');
+    const height = parseFloat(document.getElementById('calcModHeight')?.value || '0.9');
+    const depth = parseFloat(document.getElementById('calcModDepth')?.value || '8.0');
+    const moduleWatts = parseFloat(document.getElementById('calcModuleType')?.value || '1.2');
+    const targetType = document.getElementById('calcLightTarget')?.value || 'box';
+
+    const surfaceM2 = width * height;
+    let modulesPerM2 = 32;
+    if (targetType === 'letters') modulesPerM2 = 40;
+    else if (targetType === 'halo') modulesPerM2 = 25;
+
+    const totalModules = Math.ceil(surfaceM2 * modulesPerM2);
+    const totalWatts = totalModules * moduleWatts;
+    const amps = totalWatts / 12.0;
+    const requiredSupplyWatts = totalWatts * 1.25;
+
+    let supplyRecommendation = '12V 5A (60W)';
+    if (requiredSupplyWatts <= 60) supplyRecommendation = '12V 5A (60W)';
+    else if (requiredSupplyWatts <= 120) supplyRecommendation = '12V 10A (120W)';
+    else if (requiredSupplyWatts <= 240) supplyRecommendation = '12V 20A (240W)';
+    else supplyRecommendation = '12V 30A (360W)';
+
+    const perimeterReturns = ((width + height) * 2 * 1.15).toFixed(2);
+
+    const elCount = document.getElementById('resModCount');
+    const elSurf = document.getElementById('resModSurface');
+    const elSup = document.getElementById('resModSupply');
+    const elPower = document.getElementById('resModPowerTot');
+    const elPerim = document.getElementById('resModPerimeter');
+
+    if (elCount) elCount.textContent = `${totalModules} pzas`;
+    if (elSurf) elSurf.textContent = `Superficie: ${surfaceM2.toFixed(2)} m²`;
+    if (elSup) elSup.textContent = supplyRecommendation;
+    if (elPower) elPower.textContent = `Consumo: ${totalWatts.toFixed(1)} W (${amps.toFixed(2)} A)`;
+    if (elPerim) elPerim.textContent = `${perimeterReturns} m lin`;
+}
+
+function injectTechCalcToActiveQuote() {
+    // Si la pestaña actual no es cotizaciones, cambiar a cotizaciones
+    switchDashboardTab('quotations');
+    switchQuotationSubView('builder');
+
+    if (activeCalcMode === 'neon') {
+        const meters = parseFloat(document.getElementById('calcNeonMeters')?.value || '5.5');
+        const netWatts = document.getElementById('resNeonWatts')?.textContent || '';
+        const supply = document.getElementById('resNeonSupply')?.textContent || '';
+        const acrylic = document.getElementById('resNeonAcrylic')?.textContent || '';
+
+        currentQuotationItems.push({
+            id: Date.now(),
+            name: `Sistema Neón Flex 12V (${meters} m)`,
+            description: `Manguera Neón Flex 120 LED/m. Consumo: ${netWatts}. Base en Acrílico ${acrylic} con corte y ruteado CNC.`,
+            quantity: meters,
+            unit_price: 680.0,
+            is_custom: true
+        });
+
+        currentQuotationItems.push({
+            id: Date.now() + 1,
+            name: `Fuente de Poder Regulada ${supply}`,
+            description: 'Transformador 12V conmutado de grado industrial con disipador térmico y protección sobrevoltaje.',
+            quantity: 1,
+            unit_price: 750.0,
+            is_custom: true
+        });
+    } else {
+        const width = document.getElementById('calcModWidth')?.value || '2.4';
+        const height = document.getElementById('calcModHeight')?.value || '0.9';
+        const modCount = document.getElementById('resModCount')?.textContent || '';
+        const supply = document.getElementById('resModSupply')?.textContent || '';
+        const perimeter = document.getElementById('resModPerimeter')?.textContent || '';
+
+        currentQuotationItems.push({
+            id: Date.now(),
+            name: `Sistema Iluminación LED Alta Densidad (${modCount})`,
+            description: `Dimensiones: ${width} × ${height} m. Módulos LED IP68 con lupa óptica 160° antipuntos. Cantos aluminio rolado: ${perimeter}.`,
+            quantity: 1,
+            unit_price: 3800.0,
+            is_custom: true
+        });
+
+        currentQuotationItems.push({
+            id: Date.now() + 1,
+            name: `Fuente de Alimentación ${supply}`,
+            description: 'Fuente de poder 12V uso continuo con 25% de margen térmico de protección.',
+            quantity: 1,
+            unit_price: 950.0,
+            is_custom: true
+        });
+    }
+
+    renderQuoteItemsList();
+    recalculateQuoteTotals();
+    closeTechCalculatorModal();
+    showToast("⚡ Insumos técnicos inyectados al cotizador exitosamente.");
+}
+
+// ==========================================================================
+// GENERADOR DE PROPUESTAS COMERCIALES PARA WHATSAPP
+// ==========================================================================
+
+function sendActiveQuotationWhatsApp() {
+    const clientName = (document.getElementById('quoteClientName')?.value || '').trim() || 'Estimado Cliente';
+    const contact = (document.getElementById('quoteClientContact')?.value || '').trim() || clientName;
+    const folio = (document.getElementById('quoteFolio')?.value || '').trim() || 'LET-2026-OFICIAL';
+    const phone = (document.getElementById('quoteClientPhone')?.value || '').replace(/\D/g, '');
+    const total = document.getElementById('quoteSummaryTotal')?.textContent || '$0.00 MXN';
+    const downPayment = document.getElementById('quoteSummaryDownPayment')?.textContent || '$0.00 MXN';
+
+    let itemsText = '';
+    currentQuotationItems.forEach((it, idx) => {
+        itemsText += `  ${idx + 1}. *${it.name}* (Cant: ${it.quantity}) - $${(it.quantity * it.unit_price).toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN\n`;
+    });
+
+    const msg = `✨ *PROPUESTA TÉCNICA OFICIAL · LETRERAMA* ✨\n\nHola *${contact}*, un gusto saludarte. Te comparto la cotización formal de taller para tu proyecto:\n\n📋 *Folio de Taller:* ${folio}\n🏢 *Cliente:* ${clientName}\n\n🛠️ *Conceptos de Fabricación:*\n${itemsText}\n💰 *Inversión Total:* ${total}\n⚡ *Anticipo para iniciar fabricación (50%):* ${downPayment}\n⏱️ *Tiempo estimado de entrega:* 7 a 9 días hábiles\n🛡️ *Garantía por escrito:* 12 meses en iluminación LED y fuentes\n\n📄 Adjuntamos tu documento formal membretado. ¿Te gustaría que reservemos tu fecha de entrega en la agenda de taller?`;
+
+    if (phone && phone.length >= 10) {
+        const fullPhone = phone.length === 10 ? `52${phone}` : phone;
+        window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+    } else {
+        navigator.clipboard.writeText(msg).then(() => {
+            showToast("📋 Mensaje formateado copiado al portapapeles para WhatsApp.");
+        }).catch(() => {
+            alert(msg);
+        });
+    }
+}
+
+// ==========================================================================
+// FICHA TÉCNICA DE MONTAJE & ORDEN DE PRODUCCIÓN (TALLER)
+// ==========================================================================
+
+function openWorkshopOrderFromActiveQuote() {
+    const clientName = (document.getElementById('quoteClientName')?.value || '').trim() || 'Cliente Taller';
+    const folio = (document.getElementById('quoteFolio')?.value || '').trim() || 'LET-2026-0001';
+    const contact = document.getElementById('quoteClientContact')?.value || '';
+    const phone = document.getElementById('quoteClientPhone')?.value || '';
+    const notes = document.getElementById('quoteNotes')?.value || 'Fabricación en taller bajo estándar Letrerama.';
+
+    renderWorkshopOrderSheet(folio, clientName, contact, phone, notes, currentQuotationItems);
+}
+
+function renderWorkshopOrderSheet(folio, clientName, contact, phone, notes, items) {
+    const container = document.getElementById('printableOrderSheet');
+    if (!container) return;
+
+    const todayDate = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    let itemsTableRows = '';
+    items.forEach((it, idx) => {
+        itemsTableRows += `
+            <tr>
+                <td style="width:35px; text-align:center; font-weight:700;">${idx + 1}</td>
+                <td>
+                    <div style="font-weight:700; color:#0f172a;">${escapeHtml(it.name)}</div>
+                    <div style="font-size:0.8rem; color:#475569; margin-top:0.2rem;">${escapeHtml(it.description || 'Sin especificaciones adicionales')}</div>
+                </td>
+                <td style="width:60px; text-align:center; font-weight:700;">${it.quantity}</td>
+                <td style="width:140px; text-align:center; color:#0369a1; font-weight:700;">En Ensamble</td>
+            </tr>
+        `;
+    });
+
+    container.innerHTML = `
+        <table class="print-doc-layout">
+            <thead>
+                <tr>
+                    <th class="print-head-cell">
+                        <div class="order-sheet-header">
+                            <div class="order-brand">
+                                <img src="assets/logo-color.svg" alt="Letrerama" style="height:36px; display:block;">
+                                <div style="font-size:0.75rem; color:#64748b; font-weight:600; margin-top:0.2rem;">ÁREA TÉCNICA Y MONTAJE INDUSTRIAL</div>
+                            </div>
+                            <div class="order-meta">
+                                <h1 style="font-size:1.25rem; font-weight:800; color:#0f172a; text-transform:uppercase; margin:0;">Orden de Taller & Fabricación</h1>
+                                <div class="order-folio-pill font-mono">${escapeHtml(folio)}</div>
+                                <div style="font-size:0.75rem; color:#475569;">Emisión: <strong>${todayDate}</strong></div>
+                            </div>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tfoot>
+                <tr>
+                    <td class="print-foot-cell">
+                        <div class="sheet-print-footer">
+                            <span>Letrerama · Área Técnica, Control de Calidad CQC & Montaje · Guadalajara, Jal.</span>
+                            <span class="sheet-folio-tag font-mono">Orden: ${escapeHtml(folio)}</span>
+                        </div>
+                    </td>
+                </tr>
+            </tfoot>
+            <tbody>
+                <tr>
+                    <td class="print-body-cell">
+                        <div class="order-client-bar">
+                            <div>
+                                <strong>Cliente / Proyecto:</strong> ${escapeHtml(clientName)} ${contact ? `(${escapeHtml(contact)})` : ''}
+                            </div>
+                            <div>
+                                <strong>Contacto de Obra:</strong> ${escapeHtml(phone || 'N/A')}
+                            </div>
+                        </div>
+
+                        <h3 style="font-size:0.92rem; font-weight:700; margin:0.75rem 0 0.4rem 0; color:#0f172a;">📋 Elementos de Fabricación en Banco</h3>
+                        <table class="order-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:35px; text-align:center;">#</th>
+                                    <th>Concepto & Especificaciones de Taller</th>
+                                    <th style="width:60px; text-align:center;">Cant.</th>
+                                    <th style="width:140px; text-align:center;">Fase Taller</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${itemsTableRows}
+                            </tbody>
+                        </table>
+
+                        <!-- Diagrama y Requerimientos de Instalación -->
+                        <div class="order-requirements-grid">
+                            <div class="order-req-card">
+                                <h4>⚡ Requerimientos Eléctricos</h4>
+                                <ul>
+                                    <li>Voltaje acometida: <strong>110V AC a 12V DC</strong></li>
+                                    <li>Ubicación de transformador: Registro ventilado o muro</li>
+                                    <li>Calibre de cable recomendado: <strong>AWG 16 uso rudo</strong></li>
+                                    <li>Prueba eléctrica obligatoria: <strong>12 horas continuas en banco</strong></li>
+                                </ul>
+                            </div>
+                            <div class="order-req-card">
+                                <h4>🔩 Herrajes & Maniobra en Sitio</h4>
+                                <ul>
+                                    <li>Fijación: Taquete expansivo 1/4" × 2" o tornillo chilillo bastidor</li>
+                                    <li>Nivelación: Nivel láser milimétrico</li>
+                                    <li>Sellado: Silicón neutro perimetral antihumedad IP65</li>
+                                    <li>Equipo sugerido: Escalera tijera 10 pies o andamio 2 cuerpos</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Checklist de Calidad CQC -->
+                        <div class="order-checklist-box">
+                            <h4>✅ Checklist de Liberación de Calidad (CQC)</h4>
+                            <div class="checklist-grid">
+                                <label><input type="checkbox"> Prueba de banco 12h sin calentamiento anormal</label>
+                                <label><input type="checkbox"> Uniformidad de tono LED (sin sombras ni efecto cebra)</label>
+                                <label><input type="checkbox"> Acrílico y cantos pulidos sin rebaba ni huellas</label>
+                                <label><input type="checkbox"> Plantilla de trazo 1:1 bond incluida en embalaje</label>
+                                <label><input type="checkbox"> Eliminador 12V probado con multímetro bajo carga</label>
+                                <label><input type="checkbox"> Sellado antihumedad en orificios de cableado</label>
+                            </div>
+                        </div>
+
+                        <div class="order-signatures-row">
+                            <div class="order-sig-cell">
+                                <strong>Maestro de Taller / Fabricador</strong>
+                                <span>Firma de Liberación</span>
+                            </div>
+                            <div class="order-sig-cell">
+                                <strong>Instalador Responsable</strong>
+                                <span>Firma de Recepción en Obra</span>
+                            </div>
+                            <div class="order-sig-cell">
+                                <strong>Cliente Final</strong>
+                                <span>Visto Bueno de Entrega</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    `;
+
+    const badge = document.getElementById('orderModalFolioBadge');
+    if (badge) badge.textContent = folio;
+
+    const modal = document.getElementById('workshopOrderModal');
+    if (modal) modal.classList.remove('hidden');
+}
+
+function printWorkshopOrderDocument() {
+    document.body.classList.add('printing-order');
+    document.body.classList.remove('printing-quotation');
+    void document.body.offsetHeight;
+    requestAnimationFrame(() => {
+        setTimeout(() => {
+            window.print();
+        }, 80);
+    });
+}
+
+function closeWorkshopOrderModal() {
+    const modal = document.getElementById('workshopOrderModal');
+    if (modal) modal.classList.add('hidden');
+    document.body.classList.remove('printing-order');
+}
+
+// Escuchadores de eventos para preparación de impresión nativa y atajos de teclado (Cmd+P)
+window.addEventListener('beforeprint', () => {
+    const orderModal = document.getElementById('workshopOrderModal');
+    const quoteModal = document.getElementById('quotationPreviewModal');
+    if (orderModal && !orderModal.classList.contains('hidden')) {
+        document.body.classList.add('printing-order');
+        document.body.classList.remove('printing-quotation');
+    } else if (quoteModal && !quoteModal.classList.contains('hidden')) {
+        document.body.classList.add('printing-quotation');
+        document.body.classList.remove('printing-order');
+    }
+});
+
+window.addEventListener('afterprint', () => {
+    document.body.classList.remove('printing-quotation', 'printing-order');
+});
+
 

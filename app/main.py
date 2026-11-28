@@ -16,6 +16,7 @@ from app.api.dashboard import routes as dashboard_routes
 from app.api.dashboard import reconciliation_routes
 from app.api.dashboard import web_health_routes
 from app.api.dashboard import quotations_routes
+from app.api.dashboard import letrerama_routes
 from app.core.database import Base, engine, SessionLocal, ensure_db_initialized, get_db
 from app.models.user import User
 from app.models.chilechillon_lead import ChileChillonLead
@@ -283,6 +284,7 @@ app.include_router(dashboard_routes.router, prefix="/api/dashboard", tags=["dash
 app.include_router(reconciliation_routes.router, prefix="/api/dashboard/reconciliation", tags=["reconciliation"])
 app.include_router(web_health_routes.router, prefix="/api/dashboard/web-health", tags=["web-health"])
 app.include_router(quotations_routes.router, prefix="/api/dashboard/quotations", tags=["quotations"])
+app.include_router(letrerama_routes.router, prefix="/api/dashboard/letrerama", tags=["letrerama-dashboard"])
 app.include_router(social_tracker.router, prefix="/api/dashboard/social", tags=["social-tracker"])
 app.include_router(sat.router, prefix="/api/sat", tags=["sat"])
 app.include_router(qa.router, prefix="/api", tags=["qa"])
