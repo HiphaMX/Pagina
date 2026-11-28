@@ -735,7 +735,10 @@ def test_10_moderator_and_magic_link_specialization():
     has_duplicate_detection = (
         'modal-duplicate-warning' in admin_html and
         'handleDeleteRegistrationFromModal' in admin_html and
-        'handleDeleteRegistration' in admin_html
+        'handleDeleteRegistration' in admin_html and
+        'handleVerifyPhoneNumber' in admin_html and
+        'Número verificado' in admin_html and
+        'edit-phone-verified' in admin_html
     )
     has_commercial_governance = (
         'modal-coupon-info-card' in admin_html and
@@ -874,6 +877,87 @@ def test_10_moderator_and_magic_link_specialization():
                 wa_protected,
                 f"WhatsApp verificado preservado: {reg.whatsapp}"
             )
+
+            # 5. Verificar Endpoint y Persistencia de 'Número verificado' para multinegocio
+            import uuid
+            from app.api.projects.epicentro import ensure_epicentro_schema
+            ensure_epicentro_schema(db)
+            admin_headers = {"X-Admin-Token": "Celi@ThePug2026"}
+            shared_phone = f"33{uuid.uuid4().int % 100000000:08d}"
+            test_space1 = EpicentroRegistration(
+                id=f"test-multi-1-{uuid.uuid4().hex[:6]}",
+                business_name="Test Multiespacio 1",
+                category_slug="servicios-profesionales",
+                category_label="Servicios Profesionales",
+                coto_address="Coto Abedul 101",
+                owner_name="Cliente Multinegocio",
+                phone=shared_phone,
+                whatsapp=shared_phone,
+                email=f"multi1_{uuid.uuid4().hex[:4]}@test.com",
+                status="pending_verification",
+                phone_verified=False
+            )
+            test_space2 = EpicentroRegistration(
+                id=f"test-multi-2-{uuid.uuid4().hex[:6]}",
+                business_name="Test Multiespacio 2",
+                category_slug="servicios-profesionales",
+                category_label="Servicios Profesionales",
+                coto_address="Coto Abedul 102",
+                owner_name="Cliente Multinegocio",
+                phone=shared_phone,
+                whatsapp=shared_phone,
+                email=f"multi2_{uuid.uuid4().hex[:4]}@test.com",
+                status="pending_verification",
+                phone_verified=False
+            )
+            db.add(test_space1)
+            db.add(test_space2)
+            db.commit()
+
+            try:
+                # Llamar al endpoint de verificación de teléfono
+                res_verify = client.post(
+                    f"/api/epicentro/admin/registrations/{test_space1.id}/verify-phone",
+                    json={"verified": True, "verify_all_spaces": True},
+                    headers=admin_headers
+                )
+                db.refresh(test_space1)
+                db.refresh(test_space2)
+
+                verify_data = res_verify.json() if res_verify.status_code == 200 else {}
+                verify_ok = (
+                    res_verify.status_code == 200 and
+                    verify_data.get("success") is True and
+                    verify_data.get("phone_verified") is True and
+                    verify_data.get("verified_count", 0) >= 2 and
+                    test_space1.phone_verified is True and
+                    test_space2.phone_verified is True and
+                    test_space1.phone_verified_at is not None
+                )
+
+                # Probar reversión
+                res_unverify = client.post(
+                    f"/api/epicentro/admin/registrations/{test_space1.id}/verify-phone",
+                    json={"verified": False, "verify_all_spaces": True},
+                    headers=admin_headers
+                )
+                db.refresh(test_space1)
+                db.refresh(test_space2)
+                unverify_ok = (
+                    res_unverify.status_code == 200 and
+                    test_space1.phone_verified is False and
+                    test_space2.phone_verified is False
+                )
+
+                report_result(
+                    "Botón 'Número verificado' y API multinegocio: sincroniza y apaga alerta para todos los espacios vinculados",
+                    verify_ok and unverify_ok,
+                    f"Espacios verificados: {verify_data.get('verified_count')} | Reversibilidad confirmada"
+                )
+            finally:
+                db.delete(test_space1)
+                db.delete(test_space2)
+                db.commit()
         finally:
             db.close()
     except Exception as err:

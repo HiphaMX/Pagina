@@ -44,10 +44,12 @@ class EpicentroRegistration(Base):
     email_verified = Column(Boolean, default=False, index=True)
     email_verified_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Paso 2 de Validación: WhatsApp
+    # Paso 2 de Validación: WhatsApp y Teléfono
     whatsapp_code = Column(String(20), nullable=True, index=True)
     whatsapp_verified = Column(Boolean, default=False, index=True)
     whatsapp_verified_at = Column(DateTime(timezone=True), nullable=True)
+    phone_verified = Column(Boolean, default=False, index=True)
+    phone_verified_at = Column(DateTime(timezone=True), nullable=True)
 
     # Pasarela de Pagos (Mercado Pago - Botica Silvestre)
     mercadopago_preference_id = Column(String(100), nullable=True, index=True)

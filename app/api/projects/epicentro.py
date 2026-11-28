@@ -62,6 +62,8 @@ def ensure_epicentro_schema(db: Session):
             db.execute(text("ALTER TABLE epicentro_registrations ADD COLUMN IF NOT EXISTS terms_accepted BOOLEAN DEFAULT TRUE"))
             db.execute(text("ALTER TABLE epicentro_registrations ADD COLUMN IF NOT EXISTS terms_accepted_at TIMESTAMP"))
             db.execute(text("ALTER TABLE epicentro_registrations ADD COLUMN IF NOT EXISTS coverage_zone TEXT"))
+            db.execute(text("ALTER TABLE epicentro_registrations ADD COLUMN IF NOT EXISTS phone_verified BOOLEAN DEFAULT FALSE"))
+            db.execute(text("ALTER TABLE epicentro_registrations ADD COLUMN IF NOT EXISTS phone_verified_at TIMESTAMP"))
             db.commit()
 
             # Migración defensiva: ampliar columnas existentes a TEXT para prevenir StringDataRightTruncation
@@ -105,7 +107,9 @@ def ensure_epicentro_schema(db: Session):
                 ("ai_moderation_notes", "TEXT"),
                 ("ai_moderated_at", "TIMESTAMP"),
                 ("terms_accepted", "BOOLEAN DEFAULT 1"),
-                ("terms_accepted_at", "TIMESTAMP")
+                ("terms_accepted_at", "TIMESTAMP"),
+                ("phone_verified", "BOOLEAN DEFAULT 0"),
+                ("phone_verified_at", "TIMESTAMP")
             ]:
                 try:
                     db.execute(text(f"ALTER TABLE epicentro_registrations ADD COLUMN {col} {col_type}"))
@@ -313,6 +317,13 @@ class UpdateRegistrationAdminRequest(BaseModel):
     is_verified_badge: Optional[bool] = None
     status: Optional[str] = None
     moderation_notes: Optional[str] = None
+    phone_verified: Optional[bool] = None
+    whatsapp_verified: Optional[bool] = None
+
+
+class VerifyPhoneAdminRequest(BaseModel):
+    verified: bool = True
+    verify_all_spaces: bool = True
 
 
 class KamPaymentReportRequest(BaseModel):
@@ -1262,12 +1273,78 @@ def update_registration_details(
     if payload.status == "active" and not reg.is_verified_badge:
         reg.is_verified_badge = True
 
+    if payload.phone_verified is not None:
+        if payload.phone_verified and not reg.phone_verified_at:
+            reg.phone_verified_at = datetime.now(timezone.utc)
+        elif not payload.phone_verified:
+            reg.phone_verified_at = None
+
+    if payload.whatsapp_verified is not None:
+        if payload.whatsapp_verified and not reg.whatsapp_verified_at:
+            reg.whatsapp_verified_at = datetime.now(timezone.utc)
+        elif not payload.whatsapp_verified:
+            reg.whatsapp_verified_at = None
+
     db.commit()
     db.refresh(reg)
     return {
         "success": True,
         "message": f"Ficha '{reg.business_name}' actualizada correctamente.",
         "registration": reg
+    }
+
+
+@router.post("/admin/registrations/{registration_id}/verify-phone")
+def verify_registration_phone(
+    registration_id: str,
+    payload: Optional[VerifyPhoneAdminRequest] = None,
+    is_authenticated: bool = Depends(verify_admin),
+    db: Session = Depends(get_db)
+):
+    """Verifica el número de teléfono/WhatsApp de un registro y opcionalmente autoriza multinegocio para todos sus espacios."""
+    ensure_epicentro_schema(db)
+    reg = db.query(EpicentroRegistration).filter(EpicentroRegistration.id == registration_id).first()
+    if not reg:
+        raise HTTPException(status_code=404, detail="Registro no encontrado")
+    
+    target_state = payload.verified if payload else True
+    verify_all = payload.verify_all_spaces if payload else True
+    now = datetime.now(timezone.utc)
+    
+    reg.phone_verified = target_state
+    reg.whatsapp_verified = target_state
+    reg.phone_verified_at = now if target_state else None
+    if target_state:
+        reg.whatsapp_verified_at = now
+    
+    verified_count = 1
+    if verify_all and (reg.phone or reg.whatsapp):
+        clean_p = re.sub(r"\D", "", reg.phone or "")[-10:]
+        clean_w = re.sub(r"\D", "", reg.whatsapp or "")[-10:]
+        all_regs = db.query(EpicentroRegistration).filter(EpicentroRegistration.id != reg.id).all()
+        for other in all_regs:
+            o_p = re.sub(r"\D", "", other.phone or "")[-10:]
+            o_w = re.sub(r"\D", "", other.whatsapp or "")[-10:]
+            match_phone = clean_p and (clean_p == o_p or clean_p == o_w)
+            match_wa = clean_w and (clean_w == o_p or clean_w == o_w)
+            if match_phone or match_wa:
+                other.phone_verified = target_state
+                other.whatsapp_verified = target_state
+                other.phone_verified_at = now if target_state else None
+                if target_state:
+                    other.whatsapp_verified_at = now
+                verified_count += 1
+    
+    note_action = f"Número verificado para multinegocio ({verified_count} espacios autorizados)" if target_state else "Verificación de número removida"
+    reg.moderation_notes = (reg.moderation_notes + "\n" if reg.moderation_notes else "") + f"[Admin {now.strftime('%Y-%m-%d %H:%M:%S')} UTC]: {note_action}."
+    db.commit()
+    db.refresh(reg)
+    return {
+        "success": True,
+        "phone_verified": reg.phone_verified,
+        "whatsapp_verified": reg.whatsapp_verified,
+        "verified_count": verified_count,
+        "message": f"Número {'verificado con éxito para ' + str(verified_count) + ' espacio(s).' if target_state else 'desverificado correctamente.'}"
     }
 
 
