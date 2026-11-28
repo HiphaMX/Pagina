@@ -161,7 +161,6 @@ function initLetreramaDashboard() {
     renderWorkflowBoard();
     loadQuotationsHistory();
     updateQuotationsHistoryBadge();
-    initLeadsModule();
 }
 
 function loadStoredData() {
@@ -218,20 +217,16 @@ function switchDashboardTab(tabName) {
     const btnProjects = document.getElementById('btnTabProjects');
     const btnWorkflow = document.getElementById('btnTabWorkflow');
     const btnQuotations = document.getElementById('btnTabQuotations');
-    const btnLeads = document.getElementById('btnTabLeads');
     const secProjects = document.getElementById('sectionProjects');
     const secWorkflow = document.getElementById('sectionWorkflow');
     const secQuotations = document.getElementById('sectionQuotations');
-    const secLeads = document.getElementById('sectionLeads');
 
     btnProjects?.classList.remove('active');
     btnWorkflow?.classList.remove('active');
     btnQuotations?.classList.remove('active');
-    btnLeads?.classList.remove('active');
     secProjects?.classList.remove('active');
     secWorkflow?.classList.remove('active');
     secQuotations?.classList.remove('active');
-    secLeads?.classList.remove('active');
 
     if (tabName === 'projects') {
         btnProjects?.classList.add('active');
@@ -246,10 +241,6 @@ function switchDashboardTab(tabName) {
         btnQuotations?.classList.add('active');
         secQuotations?.classList.add('active');
         initQuotationsModule();
-    } else if (tabName === 'leads') {
-        btnLeads?.classList.add('active');
-        secLeads?.classList.add('active');
-        renderLeadsView();
     }
 }
 

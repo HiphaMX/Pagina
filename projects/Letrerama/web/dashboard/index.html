@@ -26,7 +26,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- CSS del Dashboard con Cache-Buster Actualizado -->
-    <link rel="stylesheet" href="css/style.css?v=20261128-CLEAN-V5">
+    <link rel="stylesheet" href="css/style.css?v=20261128-CLEAN-V6">
 
     <!-- Reglas Críticas In-Head de Impresión y Paginación Continua a PDF -->
     <style id="letrerama-critical-print">
@@ -63,9 +63,7 @@
         .task-day-picker-popover,
         #projectModal,
         #taskModal,
-        #techCalculatorModal,
         #newProjectModal,
-        #newLeadModal,
         .no-print,
         .modal-header,
         .modal-footer {
@@ -298,18 +296,9 @@
                     <span>Cotizador & Propuestas</span>
                     <span class="tab-badge" id="badgeQuotationsCount">0</span>
                 </button>
-                <button type="button" class="nav-tab" id="btnTabLeads" onclick="switchDashboardTab('leads')">
-                    <span class="tab-icon">📥</span>
-                    <span>Leads Web (Landing)</span>
-                    <span class="tab-badge-pulse text-lime" id="badgeLeadsCount">0</span>
-                </button>
             </nav>
 
             <div class="header-actions">
-                <button type="button" class="btn-tech-calc" onclick="openTechCalculatorModal()" title="Calculadora Técnica de Iluminación LED y Fuentes 12V">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                    <span>⚡ Calculadora Técnica</span>
-                </button>
                 <button type="button" class="btn-lock-session" onclick="lockTallerSession()" title="Bloquear panel con PIN">
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     <span>Bloquear</span>
@@ -804,97 +793,6 @@
                 </div>
 
             </section>
-
-            <!-- ========================================== -->
-            <!-- VISTA 4: BANDEJA DE LEADS WEB (LANDING)   -->
-            <!-- ========================================== -->
-            <section id="sectionLeads" class="dashboard-section">
-                
-                <!-- KPIs de Leads Web -->
-                <div class="kpi-grid">
-                    <div class="kpi-card highlight">
-                        <div class="kpi-icon-wrap lime">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                        </div>
-                        <div class="kpi-info">
-                            <span class="kpi-label">Leads Nuevos (Sin Atender)</span>
-                            <strong class="kpi-value text-lime" id="kpiNewLeadsCount">0</strong>
-                            <span class="kpi-sub">Cotizaciones recientes de la web</span>
-                        </div>
-                    </div>
-
-                    <div class="kpi-card">
-                        <div class="kpi-icon-wrap cyan">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                        </div>
-                        <div class="kpi-info">
-                            <span class="kpi-label">Total Leads Recibidos</span>
-                            <strong class="kpi-value text-cyan" id="kpiTotalLeadsCount">0</strong>
-                            <span class="kpi-sub">Histórico captado en landing</span>
-                        </div>
-                    </div>
-
-                    <div class="kpi-card">
-                        <div class="kpi-icon-wrap purple">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
-                        </div>
-                        <div class="kpi-info">
-                            <span class="kpi-label">Cotizados / En Taller</span>
-                            <strong class="kpi-value" id="kpiConvertedLeadsCount">0</strong>
-                            <span class="kpi-sub">Convertidos a cotización o taller</span>
-                        </div>
-                    </div>
-
-                    <div class="kpi-card">
-                        <div class="kpi-icon-wrap amber">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                        </div>
-                        <div class="kpi-info">
-                            <span class="kpi-label">Conversión Web</span>
-                            <strong class="kpi-value text-amber" id="kpiConversionRate">0%</strong>
-                            <span class="kpi-sub">De lead web a propuesta formal</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Barra de Herramientas de Leads -->
-                <div class="toolbar-panel">
-                    <div class="toolbar-search">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                        <input type="text" id="leadsSearchInput" placeholder="Buscar por cliente, folio, teléfono o correo..." oninput="filterLeadsList(this.value)">
-                    </div>
-
-                    <div class="toolbar-filters">
-                        <select id="filterLeadStatus" class="filter-select" onchange="renderLeadsView()">
-                            <option value="all">Todos los estatus</option>
-                            <option value="NUEVO" selected>🟢 Nuevos (Sin Atender)</option>
-                            <option value="COTIZADO">💼 Cotizados</option>
-                            <option value="EN_TALLER">⚙️ En Taller</option>
-                            <option value="DESCARTADO">⚪ Descartados</option>
-                        </select>
-
-                        <select id="filterLeadTech" class="filter-select" onchange="renderLeadsView()">
-                            <option value="all">Todas las técnicas</option>
-                            <option value="letras_3d">🔤 Letras 3D</option>
-                            <option value="neon_flex">💡 Neón Flex</option>
-                            <option value="caja_luz">📦 Caja de Luz</option>
-                            <option value="fachada">🏢 Fachada</option>
-                        </select>
-
-                        <button type="button" class="btn-secondary" onclick="syncLeadsFromBackend(true)" title="Recargar solicitudes web">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                            <span>Sincronizar Leads</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Grid de Tarjetas de Leads Web -->
-                <div class="leads-grid-container" id="leadsContainer">
-                    <!-- Inyectado reactivamente por JS -->
-                </div>
-
-            </section>
-
         </main>
     </div>
 
@@ -1127,144 +1025,6 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 4: CALCULADORA TÉCNICA DE TALLER     -->
-    <!-- ========================================== -->
-    <div id="techCalculatorModal" class="modal-overlay hidden">
-        <div class="modal-dialog modal-lg tech-calc-dialog">
-            <div class="modal-header">
-                <div class="tech-calc-title-wrap">
-                    <div class="tech-calc-icon-badge">⚡</div>
-                    <div>
-                        <h2>Calculadora Técnica de Iluminación & Taller</h2>
-                        <p class="modal-sub">Cálculo de potencia en Watts, fuentes 12V, módulos LED, cantos de aluminio y caídas de tensión</p>
-                    </div>
-                </div>
-                <button type="button" class="modal-close-btn" onclick="closeTechCalculatorModal()">&times;</button>
-            </div>
-
-            <div class="modal-body">
-                <!-- Selector de Modo de Cálculo -->
-                <div class="calc-mode-selector">
-                    <button type="button" class="btn-calc-mode active" id="btnModeNeon" onclick="switchCalcMode('neon')">
-                        💡 Neón Flex 12V
-                    </button>
-                    <button type="button" class="btn-calc-mode" id="btnModeModules" onclick="switchCalcMode('modules')">
-                        🔤 Módulos LED (Letras 3D & Cajas de Luz)
-                    </button>
-                </div>
-
-                <!-- MODO A: NEÓN FLEX -->
-                <div id="calcPanelNeon" class="calc-panel active">
-                    <div class="form-row two-cols">
-                        <div class="form-group">
-                            <label for="calcNeonMeters">Metros Lineales de Manguera Neón (m)</label>
-                            <input type="number" id="calcNeonMeters" value="5.5" min="0.5" step="0.1" oninput="runNeonCalculation()">
-                        </div>
-                        <div class="form-group">
-                            <label for="calcNeonDensity">Tipo de Tira / Densidad</label>
-                            <select id="calcNeonDensity" onchange="runNeonCalculation()">
-                                <option value="9.6" selected>Neón Flex Estándar (120 LEDs/m - 9.6 W/m)</option>
-                                <option value="12.0">Neón Flex Alto Flujo (2835 - 12.0 W/m)</option>
-                                <option value="14.4">Neón Flex Ultra Brillo / RGB (14.4 W/m)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Métricas y Resultados en JetBrains Mono -->
-                    <div class="calc-results-grid">
-                        <div class="calc-result-box">
-                            <span class="calc-res-label">Potencia Neta</span>
-                            <strong class="calc-res-val font-mono" id="resNeonWatts">52.8 W</strong>
-                            <span class="calc-res-sub" id="resNeonAmps">4.40 A @ 12V</span>
-                        </div>
-                        <div class="calc-result-box highlight">
-                            <span class="calc-res-label">Fuente Recomendada (+25% margen)</span>
-                            <strong class="calc-res-val text-lime font-mono" id="resNeonSupply">12V 6A (72W)</strong>
-                            <span class="calc-res-sub" id="resNeonSupplyType">Fuente Conmutada Metal</span>
-                        </div>
-                        <div class="calc-result-box">
-                            <span class="calc-res-label">Base de Acrílico Sugerida</span>
-                            <strong class="calc-res-val text-cyan" id="resNeonAcrylic">Cristal 6mm</strong>
-                            <span class="calc-res-sub" id="resNeonCutTime">Router CNC ~25 min</span>
-                        </div>
-                    </div>
-
-                    <div id="neonDropAlert" class="calc-alert-box warning hidden">
-                        <span class="alert-icon">⚠️</span>
-                        <div>
-                            <strong>Alerta de Caída de Tensión (> 4.0 metros)</strong>
-                            <p>El tramo supera los 4 metros. Para evitar degradación de color y brillo en los extremos, se recomienda <strong>inyectar línea de alimentación positiva/negativa cada 4 metros</strong> o alimentar por ambos extremos.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- MODO B: MÓDULOS LED & LETRAS 3D / CAJAS DE LUZ -->
-                <div id="calcPanelModules" class="calc-panel hidden">
-                    <div class="form-row three-cols">
-                        <div class="form-group">
-                            <label for="calcModWidth">Ancho del Anuncio (m)</label>
-                            <input type="number" id="calcModWidth" value="2.4" min="0.2" step="0.1" oninput="runModulesCalculation()">
-                        </div>
-                        <div class="form-group">
-                            <label for="calcModHeight">Alto del Anuncio (m)</label>
-                            <input type="number" id="calcModHeight" value="0.9" min="0.2" step="0.1" oninput="runModulesCalculation()">
-                        </div>
-                        <div class="form-group">
-                            <label for="calcModDepth">Canto / Fondo (cm)</label>
-                            <input type="number" id="calcModDepth" value="8.0" min="4" max="25" step="1" oninput="runModulesCalculation()">
-                        </div>
-                    </div>
-
-                    <div class="form-row two-cols">
-                        <div class="form-group">
-                            <label for="calcModuleType">Tipo de Módulo LED</label>
-                            <select id="calcModuleType" onchange="runModulesCalculation()">
-                                <option value="1.2" selected>Módulo 3 LEDs Lente 160° (1.2 W - 6500K Frío)</option>
-                                <option value="1.5">Módulo Samsung Alta Potencia (1.5 W - IP68)</option>
-                                <option value="0.72">Mini Módulo Micro Canal (0.72 W - Letras delgadas)</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="calcLightTarget">Aplicación Lumínica</label>
-                            <select id="calcLightTarget" onchange="runModulesCalculation()">
-                                <option value="box" selected>Caja de Luz Homogénea (32 mod/m²)</option>
-                                <option value="letters">Letras Corpóreas Canal 3D (40 mod/m²)</option>
-                                <option value="halo">Efecto Halo / Retroiluminado (25 mod/m²)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Métricas de Módulos en JetBrains Mono -->
-                    <div class="calc-results-grid">
-                        <div class="calc-result-box">
-                            <span class="calc-res-label">Módulos Requeridos</span>
-                            <strong class="calc-res-val font-mono text-cyan" id="resModCount">69 pzas</strong>
-                            <span class="calc-res-sub" id="resModSurface">Superficie: 2.16 m²</span>
-                        </div>
-                        <div class="calc-result-box highlight">
-                            <span class="calc-res-label">Fuente 12V Sugerida (+25%)</span>
-                            <strong class="calc-res-val font-mono text-lime" id="resModSupply">12V 10A (120W)</strong>
-                            <span class="calc-res-sub" id="resModPowerTot">Consumo: 82.8 W (6.90 A)</span>
-                        </div>
-                        <div class="calc-result-box">
-                            <span class="calc-res-label">Desarrollo de Cantos</span>
-                            <strong class="calc-res-val font-mono" id="resModPerimeter">6.60 m lin</strong>
-                            <span class="calc-res-sub">Aluminio rolado 8cm</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn-secondary" onclick="closeTechCalculatorModal()">Cerrar</button>
-                <button type="button" class="btn-primary" onclick="injectTechCalcToActiveQuote()">
-                    <span>✨ Transferir Insumos al Cotizador</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
     <!-- MODAL 5: FICHA TÉCNICA DE MONTAJE (TALLER) -->
     <!-- ========================================== -->
     <div id="workshopOrderModal" class="modal-overlay hidden">
@@ -1292,7 +1052,7 @@
     </div>
 
     <!-- Script de Lógica con Cache-Buster Actualizado -->
-    <script src="js/dashboard.js?v=20261128-CLEAN-V5"></script>
+    <script src="js/dashboard.js?v=20261128-CLEAN-V6"></script>
 
 </body>
 </html>
