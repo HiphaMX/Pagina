@@ -1239,3 +1239,80 @@ body {
   font-size: 1.15rem;
   line-height: 1;
 }
+
+/* ==========================================================================
+   BUSCADOR DE CHECK-IN PARA SOCIOS ACTIVOS
+   ========================================================================== */
+.checkin-athletes-list {
+  max-height: 380px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-right: 0.35rem;
+}
+
+.checkin-athletes-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.checkin-athletes-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+}
+
+.checkin-athlete-item {
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.85rem;
+  padding: 0.85rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  transition: all 0.2s;
+}
+
+.checkin-athlete-item:hover {
+  border-color: rgba(0, 170, 173, 0.45);
+  background: rgba(0, 170, 173, 0.04);
+}
+
+.checkin-athlete-item.already-in {
+  opacity: 0.6;
+  border-color: rgba(16, 185, 129, 0.25);
+  background: rgba(16, 185, 129, 0.02);
+}
+
+.btn-checkin-action {
+  background: linear-gradient(135deg, #00aaad, #008285);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-checkin-action:hover {
+  background: linear-gradient(135deg, #00c49f, #00aaad);
+  box-shadow: 0 0 12px var(--turq-glow);
+  transform: translateY(-1px);
+}
+
+.btn-checkin-action.already-registered {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}

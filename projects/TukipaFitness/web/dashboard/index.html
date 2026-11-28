@@ -214,10 +214,11 @@
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th style="width: 60px;">#</th>
-                  <th>Atleta</th>
-                  <th>Turno Asignado</th>
+                  <th style="width: 50px;">#</th>
+                  <th>Código & Socio</th>
+                  <th>Plan / Membresía</th>
                   <th>Hora de Entrada</th>
+                  <th>Acción</th>
                 </tr>
               </thead>
               <tbody id="attendanceTableBody">
@@ -364,6 +365,37 @@
       </section>
 
     </main>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: BUSCADOR CHECK-IN DE SOCIOS ACTIVOS
+       ======================================================================== -->
+  <div id="modalCheckinAthlete" class="dash-modal hidden">
+    <div class="dash-modal-card" style="max-width: 640px;">
+      <div class="modal-header">
+        <div>
+          <h4 class="modal-title font-display">Check-in de Socio</h4>
+          <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.2rem;">
+            Buscar socio activo por código (ej. AT-01) o nombre para registrar su entrada al box.
+          </p>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal>&times;</button>
+      </div>
+
+      <div style="margin-bottom: 1.15rem;">
+        <input 
+          type="text" 
+          id="checkinSearchInput" 
+          class="form-input" 
+          placeholder="🔍 Escribe código (AT-01...) o nombre del socio..." 
+          autocomplete="off"
+        >
+      </div>
+
+      <div id="checkinAthletesList" class="checkin-athletes-list">
+        <!-- Inyectado por JS -->
+      </div>
+    </div>
   </div>
 
   <!-- ========================================================================

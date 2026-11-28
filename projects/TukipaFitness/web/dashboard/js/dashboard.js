@@ -159,12 +159,12 @@ function initSeedData() {
 
   if (!localStorage.getItem(STORAGE_KEYS.ATTENDANCE)) {
     const seedAttendance = [
-      { id: 'ATT-1', name: 'Sofía Navarro Vega', shift: 'Matutino', time: '06:15 AM' },
-      { id: 'ATT-2', name: 'Diego Martínez Ruiz', shift: 'Matutino', time: '06:45 AM' },
-      { id: 'ATT-3', name: 'Fernanda Ortiz', shift: 'Matutino', time: '07:30 AM' },
-      { id: 'ATT-4', name: 'Guillermo Tapia (60+)', shift: 'Matutino', time: '08:00 AM' },
-      { id: 'ATT-5', name: 'Alejandro Zúñiga', shift: 'Vespertino', time: '04:15 PM' },
-      { id: 'ATT-6', name: 'Mateo González Luna', shift: 'Vespertino', time: '04:30 PM' }
+      { id: 'ATT-1', code: 'AT-01', name: 'Sofía Navarro Vega', plan: 'Plan Mensual ($790)', shift: 'Turno Activo', time: '06:15 AM' },
+      { id: 'ATT-2', code: 'AT-03', name: 'Diego Martínez Ruiz', plan: 'Plan Anualidad ($7,900)', shift: 'Turno Activo', time: '06:45 AM' },
+      { id: 'ATT-3', code: 'AT-05', name: 'Fernanda Ortiz', plan: 'Plan Mensual ($790)', shift: 'Turno Activo', time: '07:30 AM' },
+      { id: 'ATT-4', code: 'AT-07', name: 'Guillermo Tapia (60+)', plan: 'Impulso Adultos Mayores (50%)', shift: 'Turno Activo', time: '08:00 AM' },
+      { id: 'ATT-5', code: 'AT-02', name: 'Alejandro Zúñiga', plan: 'Plan Semestre ($3,950)', shift: 'Turno Activo', time: '04:15 PM' },
+      { id: 'ATT-6', code: 'AT-04', name: 'Mateo González Luna', plan: 'Impulso Juvenil ($600)', shift: 'Turno Activo', time: '04:30 PM' }
     ];
     localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(seedAttendance));
   }
@@ -354,21 +354,149 @@ function renderAttendance() {
   container.innerHTML = '';
 
   if (attendanceList.length === 0) {
-    container.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-dim); padding: 1.5rem;">No hay atletas registrados en este turno.</td></tr>`;
+    container.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-dim); padding: 2rem;">No hay atletas entrenando en este turno. Haz clic en <strong>+ Check-in Atleta</strong> para registrar entradas.</td></tr>`;
     return;
   }
 
   attendanceList.forEach((att, idx) => {
     const tr = document.createElement('tr');
+    const code = att.code || 'AT';
+    const plan = att.plan || 'Plan Activo';
     tr.innerHTML = `
       <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--turq-light);">#${idx + 1}</td>
-      <td style="font-weight: 700; color: #fff;">${att.name}</td>
-      <td><span class="status-badge confirmed">${att.shift}</span></td>
-      <td style="font-family: 'JetBrains Mono', monospace; color: var(--text-muted);">${att.time}</td>
+      <td>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--turq-light); background: rgba(0, 170, 173, 0.12); padding: 0.15rem 0.45rem; border-radius: 0.35rem; font-weight: 700;">${code}</span>
+          <span style="font-weight: 700; color: #fff;">${att.name}</span>
+        </div>
+      </td>
+      <td><span class="status-badge confirmed" style="font-size: 0.72rem;">${plan}</span></td>
+      <td style="font-family: 'JetBrains Mono', monospace; color: var(--text-muted); font-size: 0.78rem;">${att.time}</td>
+      <td>
+        <button type="button" class="action-btn-sm" onclick="checkoutAthlete('${att.id}')" title="Registrar salida de nave" style="color: var(--text-dim); padding: 0.25rem 0.55rem;">
+          <span>✕ Salida</span>
+        </button>
+      </td>
     `;
     container.appendChild(tr);
   });
 }
+
+window.checkoutAthlete = function(attId) {
+  let attendance = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE) || '[]');
+  const idx = attendance.findIndex(a => a.id === attId);
+  if (idx !== -1) {
+    const name = attendance[idx].name;
+    attendance.splice(idx, 1);
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(attendance));
+    renderAttendance();
+    renderKPIs();
+    showToastNotification(`Salida registrada para ${name}.`, '👋');
+  }
+};
+
+/* --- Buscador de Check-in para Socios Activos --- */
+function renderCheckinModalList(searchTerm = '') {
+  const container = document.getElementById('checkinAthletesList');
+  if (!container) return;
+
+  let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+  athletes = normalizeAthletesData(athletes);
+  const attendance = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE) || '[]');
+
+  const term = searchTerm.toLowerCase().trim();
+  const filtered = athletes.filter(a => {
+    return a.id.toLowerCase().includes(term) ||
+           a.name.toLowerCase().includes(term) ||
+           (a.phone && a.phone.includes(term));
+  });
+
+  container.innerHTML = '';
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div style="text-align: center; color: var(--text-dim); padding: 2rem; background: var(--bg-deep); border-radius: 0.75rem;">
+        No se encontró ningún socio activo con "${searchTerm}".
+      </div>
+    `;
+    return;
+  }
+
+  filtered.forEach(a => {
+    const isAlreadyIn = attendance.some(att => att.name.toLowerCase().trim() === a.name.toLowerCase().trim() || (att.code && att.code === a.id));
+
+    let statusClass = 'confirmed';
+    let statusText = 'Al Corriente';
+    if (a.status === 'por_vencer') {
+      statusClass = 'pending';
+      statusText = 'Días 1-5 Hábiles';
+    } else if (a.status === 'recargo' || a.status === 'vencida') {
+      statusClass = 'recargo';
+      statusText = 'Recargo +$200';
+    }
+
+    const div = document.createElement('div');
+    div.className = `checkin-athlete-item ${isAlreadyIn ? 'already-in' : ''}`;
+    div.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 0.85rem;">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 800; color: var(--turq-light); background: rgba(0, 170, 173, 0.12); padding: 0.25rem 0.55rem; border-radius: 0.45rem; border: 1px solid rgba(0, 170, 173, 0.3);">
+          ${a.id}
+        </span>
+        <div>
+          <div style="font-weight: 700; color: #fff; font-size: 0.88rem;">
+            ${a.name}
+          </div>
+          <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.15rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <span>${a.plan}</span>
+            <span>•</span>
+            <span class="status-badge ${statusClass}" style="font-size: 0.62rem; padding: 0.1rem 0.45rem;">${statusText}</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        ${isAlreadyIn ? `
+          <button type="button" class="btn-checkin-action already-registered" disabled>
+            <span>✓ En Nave</span>
+          </button>
+        ` : `
+          <button type="button" class="btn-checkin-action" onclick="executeCheckin('${a.id}')">
+            <span>⚡ Registrar Check-in</span>
+          </button>
+        `}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+window.executeCheckin = function(athleteId) {
+  let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+  athletes = normalizeAthletesData(athletes);
+  const athlete = athletes.find(a => a.id === athleteId);
+  if (!athlete) return;
+
+  let attendance = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE) || '[]');
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+  attendance.unshift({
+    id: `ATT-${Date.now().toString().slice(-4)}`,
+    code: athlete.id,
+    name: athlete.name,
+    plan: athlete.plan,
+    shift: 'Turno Activo',
+    time: timeStr
+  });
+
+  localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(attendance));
+
+  const modalCheckin = document.getElementById('modalCheckinAthlete');
+  if (modalCheckin) modalCheckin.classList.add('hidden');
+
+  renderAttendance();
+  renderKPIs();
+  showToastNotification(`¡Check-in registrado! ${athlete.name} (${athlete.id}) entró a entrenar.`, '🏋️‍♂️');
+};
 
 /* --- Agenda de Clases prueba --- */
 function renderCRM() {
@@ -840,29 +968,25 @@ function initModals() {
     });
   }
 
-  // Modal Check-in Rápido
+  // Modal Buscador de Check-in para Socios Activos
   const btnQuickCheckin = document.getElementById('btnQuickCheckin');
-  if (btnQuickCheckin) {
+  const modalCheckin = document.getElementById('modalCheckinAthlete');
+  const checkinSearchInput = document.getElementById('checkinSearchInput');
+
+  if (btnQuickCheckin && modalCheckin) {
     btnQuickCheckin.addEventListener('click', () => {
-      const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
-      const attendance = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE) || '[]');
+      if (checkinSearchInput) checkinSearchInput.value = '';
+      renderCheckinModalList('');
+      modalCheckin.classList.remove('hidden');
+      setTimeout(() => {
+        if (checkinSearchInput) checkinSearchInput.focus();
+      }, 100);
+    });
+  }
 
-      const activeNames = athletes.map(a => a.name);
-      const available = activeNames.filter(name => !attendance.some(att => att.name === name));
-
-      if (available.length === 0) {
-        alert('Todos los atletas registrados ya han hecho check-in en este turno.');
-        return;
-      }
-
-      const randomAthlete = available[Math.floor(Math.random() * available.length)];
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: true });
-
-      attendance.push({ id: `ATT-${attendance.length + 1}`, name: randomAthlete, shift: 'Turno Activo', time: timeStr });
-      localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(attendance));
-      renderAttendance();
-      renderKPIs();
+  if (checkinSearchInput) {
+    checkinSearchInput.addEventListener('input', (e) => {
+      renderCheckinModalList(e.target.value);
     });
   }
 
