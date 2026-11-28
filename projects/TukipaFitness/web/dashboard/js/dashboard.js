@@ -30,7 +30,10 @@ const CLASS_SCHEDULES = [
   { id: 'c18', label: '06:00 PM - 07:00 PM', short: '6:00 PM', startHour: 18, startMin: 0, endHour: 19, endMin: 0, block: 'Vespertino' },
   { id: 'c19', label: '07:00 PM - 08:00 PM', short: '7:00 PM', startHour: 19, startMin: 0, endHour: 20, endMin: 0, block: 'Vespertino' },
   { id: 'c20', label: '08:00 PM - 09:00 PM', short: '8:00 PM', startHour: 20, startMin: 0, endHour: 21, endMin: 0, block: 'Vespertino' },
-  { id: 'c21', label: '09:00 PM - 10:00 PM', short: '9:00 PM', startHour: 21, startMin: 0, endHour: 22, endMin: 0, block: 'Vespertino' }
+  { id: 'c21', label: '09:00 PM - 10:00 PM', short: '9:00 PM', startHour: 21, startMin: 0, endHour: 22, endMin: 0, block: 'Vespertino' },
+
+  // Sábado Comunitario (Única sesión semanal de 9:30 AM a 11:00 AM)
+  { id: 'c_sat', label: '09:30 AM - 11:00 AM', short: '9:30 AM', startHour: 9, startMin: 30, endHour: 11, endMin: 0, block: 'Sábado Comunitario' }
 ];
 
 function getCurrentClassInfo(targetDate = null) {
@@ -55,7 +58,44 @@ function getCurrentClassInfo(targetDate = null) {
   let resetMins = null;
   let resetTimeLabel = '';
 
-  // Ventana de check-in: Abre 10 minutos antes de la hora (XX:50) y se reinicia 10 min antes de la siguiente clase
+  // CASO ESPECIAL SÁBADO: Solo 1 clase comunitaria (9:30 AM a 11:00 AM)
+  if (weekday === 6) {
+    const satClass = CLASS_SCHEDULES.find(c => c.id === 'c_sat');
+    if (totalMins >= 560 && totalMins < 660) { // 9:20 AM a 11:00 AM
+      activeClass = satClass;
+      nextClass = null;
+      resetMins = 660 - totalMins;
+      resetTimeLabel = '11:00 AM (Cierre Sábado)';
+    } else if (totalMins < 560) {
+      nextClass = satClass;
+      resetTimeLabel = '09:20 AM (Abre 9:30 AM)';
+    } else {
+      nextClass = CLASS_SCHEDULES[0];
+      resetTimeLabel = 'Lunes 05:50 AM';
+    }
+    return {
+      activeClass,
+      nextClass,
+      totalMins,
+      resetMins: resetMins !== null ? Math.max(0, resetMins) : null,
+      resetTimeLabel,
+      isOperating: activeClass !== null
+    };
+  }
+
+  // CASO DOMINGO: Cierre completo
+  if (weekday === 0) {
+    return {
+      activeClass: null,
+      nextClass: CLASS_SCHEDULES[0],
+      totalMins,
+      resetMins: null,
+      resetTimeLabel: 'Lunes 05:50 AM',
+      isOperating: false
+    };
+  }
+
+  // LUNES A VIERNES: Ventana de check-in: Abre 10 minutos antes (XX:50) y se reinicia 10 min antes de la siguiente clase
   if (totalMins >= 350 && totalMins < 410) { // 5:50 AM a 6:50 AM
     activeClass = CLASS_SCHEDULES[0]; // c06 (6:00 - 7:00 AM)
     nextClass = CLASS_SCHEDULES[1];
@@ -125,6 +165,90 @@ function getCurrentClassInfo(targetDate = null) {
     resetTimeLabel,
     isOperating: activeClass !== null
   };
+}
+
+/* ==========================================================================
+   MOTOR DE COBRO Y PERIODOS DE PAGO AUTOMATIZADOS (DÍAS 1-5 VS RECARGO +$200)
+   ========================================================================== */
+
+/**
+ * Calcula si la fecha indicada cae dentro de los primeros 5 días hábiles del mes (lunes a viernes).
+ */
+function isWithinFirst5BusinessDays(targetDate = new Date()) {
+  const year = targetDate.getFullYear();
+  const month = targetDate.getMonth();
+  const day = targetDate.getDate();
+  let bizDays = 0;
+  for (let i = 1; i <= day; i++) {
+    const check = new Date(year, month, i);
+    const dow = check.getDay();
+    // Lunes (1) a Viernes (5) cuentan como días hábiles
+    if (dow >= 1 && dow <= 5) {
+      bizDays++;
+    }
+  }
+  return bizDays <= 5;
+}
+
+/**
+ * Retorna la clave del año-mes en formato YYYY-MM
+ */
+function getCurrentYearMonth(targetDate = new Date()) {
+  const y = targetDate.getFullYear();
+  const m = String(targetDate.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+/**
+ * Extrae el importe numérico de la cadena del plan
+ */
+function extractPlanPrice(planStr) {
+  if (!planStr) return 790;
+  if (planStr.includes('Cortesía') || planStr.includes('Cortesia')) return 0;
+  const match = planStr.match(/\$([0-9,]+)/);
+  if (match) {
+    return parseInt(match[1].replace(/,/g, ''), 10) || 790;
+  }
+  if (planStr.includes('790')) return 790;
+  if (planStr.includes('3,950') || planStr.includes('3950')) return 3950;
+  if (planStr.includes('7,900') || planStr.includes('7900')) return 7900;
+  if (planStr.includes('600')) return 600;
+  if (planStr.includes('500')) return 500;
+  if (planStr.includes('50%')) return 395;
+  return 790;
+}
+
+/**
+ * Regla Lógica Automatizada de Pago:
+ * - Si es cortesía -> Al Corriente ($0)
+ * - Si el atleta ya liquidó el mes en curso (lastPaidMonth === currentYM) -> Al Corriente
+ * - Si no ha liquidado:
+ *   - Día 1 al 5to día hábil (lunes a viernes) -> "periodo_activo" (Periodo de pago Activo)
+ *   - Pasados los primeros 5 días hábiles -> "recargo" (Recargo + $200)
+ */
+function computeAthleteStatus(athlete, targetDate = new Date()) {
+  if (athlete.plan && (athlete.plan.includes('Cortesía') || athlete.plan.includes('Cortesia'))) {
+    return 'al_corriente';
+  }
+
+  const currentYM = getCurrentYearMonth(targetDate);
+
+  // Si ya tiene registrado el pago del mes actual
+  if (athlete.lastPaidMonth === currentYM) {
+    return 'al_corriente';
+  }
+
+  // Si fue registrado este mes y tiene status al_corriente
+  if (athlete.status === 'al_corriente' && (!athlete.lastPaidMonth || athlete.lastPaidMonth === currentYM)) {
+    return 'al_corriente';
+  }
+
+  // Evaluación de los primeros 5 días hábiles del mes
+  if (isWithinFirst5BusinessDays(targetDate)) {
+    return 'periodo_activo';
+  } else {
+    return 'recargo';
+  }
 }
 
 // Inicialización en DOMContentLoaded
@@ -301,15 +425,17 @@ function initSeedData() {
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.ATHLETES)) {
+    const currentYM = getCurrentYearMonth();
+    const prevYM = '2026-10';
     const seedAthletes = [
-      { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-08-01', paymentMethod: 'Transferencia', status: 'al_corriente' },
-      { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', origin: 'Google Maps', joinDate: '2026-05-01', paymentMethod: 'Terminal', status: 'al_corriente' },
-      { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', origin: 'Recomendación', joinDate: '2026-01-01', paymentMethod: 'Transferencia', status: 'al_corriente' },
-      { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', origin: 'Publicidad', joinDate: '2026-09-01', paymentMethod: 'Efectivo', status: 'por_vencer' },
-      { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-07-01', paymentMethod: 'Terminal', status: 'al_corriente' },
-      { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', origin: 'Google Maps', joinDate: '2026-06-01', paymentMethod: 'Efectivo', status: 'recargo' },
-      { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', origin: 'Recomendación', joinDate: '2026-04-01', paymentMethod: 'Transferencia', status: 'al_corriente' },
-      { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', origin: 'Publicidad', joinDate: '2026-03-01', paymentMethod: 'Terminal', status: 'al_corriente' }
+      { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-08-01', paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 790 },
+      { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', origin: 'Google Maps', joinDate: '2026-05-01', paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 3950 },
+      { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', origin: 'Recomendación', joinDate: '2026-01-01', paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 7900 },
+      { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', origin: 'Publicidad', joinDate: '2026-09-01', paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM },
+      { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-07-01', paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 790 },
+      { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', origin: 'Google Maps', joinDate: '2026-06-01', paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM },
+      { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', origin: 'Recomendación', joinDate: '2026-04-01', paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 395 },
+      { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', origin: 'Publicidad', joinDate: '2026-03-01', paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 3950 }
     ];
     localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(seedAthletes));
   } else {
@@ -531,7 +657,12 @@ function renderDailyClassSlots() {
   const info = getCurrentClassInfo();
   container.innerHTML = '';
 
-  CLASS_SCHEDULES.forEach(cls => {
+  const isSaturday = new Date().getDay() === 6;
+  const targetSchedules = isSaturday
+    ? CLASS_SCHEDULES.filter(cls => cls.id === 'c_sat')
+    : CLASS_SCHEDULES.filter(cls => cls.id !== 'c_sat');
+
+  targetSchedules.forEach(cls => {
     const classAttendees = todayLogs.filter(l => l.classId === cls.id);
     const count = classAttendees.length;
     const maxCapacity = 25;
@@ -564,7 +695,12 @@ function populateCheckinClassSelect() {
   const info = getCurrentClassInfo();
   select.innerHTML = '';
 
-  CLASS_SCHEDULES.forEach(cls => {
+  const isSaturday = new Date().getDay() === 6;
+  const targetSchedules = isSaturday
+    ? CLASS_SCHEDULES.filter(cls => cls.id === 'c_sat')
+    : CLASS_SCHEDULES.filter(cls => cls.id !== 'c_sat');
+
+  targetSchedules.forEach(cls => {
     const opt = document.createElement('option');
     opt.value = cls.id;
     opt.textContent = `${cls.label} (${cls.block})`;
@@ -1002,6 +1138,7 @@ function showToastNotification(text, icon = '✨') {
 function normalizeAthletesData(athletes) {
   let changed = false;
   const origins = ['Instagram', 'Google Maps', 'Recomendación', 'Publicidad'];
+  const currentYM = getCurrentYearMonth();
   athletes.forEach((a, idx) => {
     if (!a.joinDate) {
       a.joinDate = a.renewDate ? a.renewDate : '2026-10-01';
@@ -1020,6 +1157,15 @@ function normalizeAthletesData(athletes) {
     }
     if (a.status === 'vencida') {
       a.status = 'recargo';
+      changed = true;
+    }
+    if (a.status === 'por_vencer') {
+      a.status = 'periodo_activo';
+      changed = true;
+    }
+    if (a.status === 'al_corriente' && !a.lastPaidMonth) {
+      a.lastPaidMonth = currentYM;
+      a.lastAmountPaid = extractPlanPrice(a.plan);
       changed = true;
     }
     if (a.shift) {
@@ -1110,6 +1256,11 @@ function renderAthletes() {
   const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
   const filterVal = filterSelect ? filterSelect.value : 'all';
 
+  // Sincronizar y evaluar el estatus calculado de cada socio en tiempo real
+  athletes.forEach(a => {
+    a.status = computeAthleteStatus(a);
+  });
+
   const filtered = athletes.filter(a => {
     const matchesSearch = a.name.toLowerCase().includes(searchTerm) ||
                           (a.phone || '').includes(searchTerm) ||
@@ -1135,12 +1286,12 @@ function renderAthletes() {
 
     let badgeClass = 'confirmed';
     let badgeText = 'Al Corriente';
-    if (a.status === 'por_vencer') {
-      badgeClass = 'pending';
-      badgeText = 'Periodo Días 1-5';
-    } else if (a.status === 'recargo' || a.status === 'vencida') {
+    if (a.status === 'periodo_activo') {
+      badgeClass = 'periodo_activo';
+      badgeText = 'Periodo de pago Activo';
+    } else if (a.status === 'recargo') {
       badgeClass = 'recargo';
-      badgeText = 'Vencida (+ $200 recargo)';
+      badgeText = 'Recargo (+ $200)';
     }
 
     let payClass = 'transferencia';
@@ -1159,6 +1310,23 @@ function renderAthletes() {
 
     const joinDate = a.joinDate || a.renewDate || '2026-10-01';
 
+    // Botón Registrar Pago en lugar de select manual
+    let paymentButtonHtml = '';
+    if (a.status === 'al_corriente') {
+      const amount = a.lastAmountPaid || extractPlanPrice(a.plan);
+      paymentButtonHtml = `
+        <button type="button" class="btn-register-payment paid" onclick="openPaymentModal('${a.id}')" title="Pago liquidado. Click para consultar recibo o actualizar.">
+          <span>✓ Pagado ($${amount})</span>
+        </button>
+      `;
+    } else {
+      paymentButtonHtml = `
+        <button type="button" class="btn-register-payment" onclick="openPaymentModal('${a.id}')" title="Abrir validador de cobro y registrar pago">
+          <span>💳 Registrar Pago</span>
+        </button>
+      `;
+    }
+
     tr.innerHTML = `
       <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--turq-light);">${a.id}</td>
       <td>
@@ -1175,33 +1343,109 @@ function renderAthletes() {
         <span class="status-badge ${badgeClass}">${badgeText}</span>
       </td>
       <td>
-        <select class="table-filter-select" onchange="updateAthleteStatus('${a.id}', this.value)" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;">
-          <option value="al_corriente" ${a.status === 'al_corriente' ? 'selected' : ''}>Al Corriente</option>
-          <option value="por_vencer" ${a.status === 'por_vencer' ? 'selected' : ''}>Días 1-5 Hábiles</option>
-          <option value="recargo" ${(a.status === 'recargo' || a.status === 'vencida') ? 'selected' : ''}>Recargo +$200</option>
-        </select>
+        ${paymentButtonHtml}
       </td>
     `;
     tbody.appendChild(tr);
   });
 }
 
-window.updateAthleteStatus = function(id, newStatus) {
+// Modal Interactivo para Configurar y Registrar Pago de Membresía
+window.openPaymentModal = function(athleteId) {
   let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
-  const idx = athletes.findIndex(a => a.id === id);
-  if (idx !== -1) {
-    athletes[idx].status = newStatus;
-    localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
-    renderAll();
-    const athleteName = athletes[idx].name;
-    if (newStatus === 'recargo') {
-      showToastNotification(`Recargo extemporáneo de $200 aplicado a ${athleteName}.`, '⚠️');
-    } else if (newStatus === 'al_corriente') {
-      showToastNotification(`Pago registrado. ${athleteName} al corriente.`, '✅');
+  athletes = normalizeAthletesData(athletes);
+  const athlete = athletes.find(a => a.id === athleteId);
+  if (!athlete) return;
+
+  const modal = document.getElementById('modalRegisterPayment');
+  if (!modal) return;
+
+  const effectiveStatus = computeAthleteStatus(athlete);
+
+  // Ficha informativa del atleta
+  document.getElementById('payAthleteId').value = athlete.id;
+  document.getElementById('paySummaryId').textContent = athlete.id;
+  document.getElementById('paySummaryName').textContent = athlete.name;
+  document.getElementById('paySummaryPlan').textContent = athlete.plan;
+
+  // Badge de Estatus
+  const badgeContainer = document.getElementById('paySummaryStatusBadge');
+  if (badgeContainer) {
+    if (effectiveStatus === 'recargo') {
+      badgeContainer.innerHTML = `<span class="status-badge recargo">Recargo (+ $200)</span>`;
+    } else if (effectiveStatus === 'periodo_activo') {
+      badgeContainer.innerHTML = `<span class="status-badge periodo_activo">Periodo de Pago Activo</span>`;
     } else {
-      showToastNotification(`Estatus actualizado para ${athleteName}.`, 'ℹ️');
+      badgeContainer.innerHTML = `<span class="status-badge confirmed">Al Corriente</span>`;
     }
   }
+
+  // Periodo / Mes a Liquidar
+  const dateObj = new Date();
+  const monthName = dateObj.toLocaleDateString('es-MX', { month: 'long' });
+  const capitalizedMonth = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+  const cycleLabel = document.getElementById('paySummaryCycle');
+  if (cycleLabel) {
+    cycleLabel.textContent = `Periodo: ${capitalizedMonth} ${dateObj.getFullYear()}`;
+  }
+
+  // Precios y Cálculo
+  const basePrice = extractPlanPrice(athlete.plan);
+  const baseInput = document.getElementById('payBaseAmount');
+  const discountInput = document.getElementById('payDiscountAmount');
+  const lateFeeCheckbox = document.getElementById('payApplyLateFee');
+  const lateFeeBox = document.getElementById('payLateFeeBox');
+
+  baseInput.value = basePrice;
+  discountInput.value = 0;
+
+  // Pre-marcar recargo de $200 si el atleta se encuentra en estatus 'recargo' (pasados 5 días hábiles)
+  if (effectiveStatus === 'recargo') {
+    lateFeeCheckbox.checked = true;
+    if (lateFeeBox) lateFeeBox.classList.add('active');
+  } else {
+    lateFeeCheckbox.checked = false;
+    if (lateFeeBox) lateFeeBox.classList.remove('active');
+  }
+
+  // Método de pago y referencias previas
+  const methodSelect = document.getElementById('payPaymentMethod');
+  if (methodSelect) {
+    methodSelect.value = athlete.paymentMethod || 'Transferencia';
+  }
+  const refInput = document.getElementById('payReference');
+  if (refInput) {
+    refInput.value = athlete.lastPaymentRef || '';
+  }
+  const notesInput = document.getElementById('payNotes');
+  if (notesInput) {
+    notesInput.value = athlete.lastPaymentNotes || '';
+  }
+
+  // Recalcular total dinámicamente
+  function recalculateTotal() {
+    const base = parseFloat(baseInput.value) || 0;
+    const discount = parseFloat(discountInput.value) || 0;
+    const hasLateFee = lateFeeCheckbox.checked;
+    if (lateFeeBox) {
+      if (hasLateFee) lateFeeBox.classList.add('active');
+      else lateFeeBox.classList.remove('active');
+    }
+    const total = Math.max(0, base + (hasLateFee ? 200 : 0) - discount);
+    const totalEl = document.getElementById('payTotalAmount');
+    if (totalEl) {
+      totalEl.innerHTML = `$${total.toLocaleString('es-MX', { minimumFractionDigits: 2 })} <span class="currency">MXN</span>`;
+    }
+    return total;
+  }
+
+  baseInput.oninput = recalculateTotal;
+  discountInput.oninput = recalculateTotal;
+  lateFeeCheckbox.onchange = recalculateTotal;
+
+  recalculateTotal();
+
+  modal.classList.remove('hidden');
 };
 
 /* --- Bitácora Incidencias y Mantenimiento --- */
@@ -1377,6 +1621,44 @@ function initModals() {
     });
   }
 
+  // Modal Registrar y Validar Pago de Membresía
+  const formPayment = document.getElementById('formRegisterPayment');
+  const modalPayment = document.getElementById('modalRegisterPayment');
+
+  if (formPayment) {
+    formPayment.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const athleteId = document.getElementById('payAthleteId').value;
+      const base = parseFloat(document.getElementById('payBaseAmount').value) || 0;
+      const discount = parseFloat(document.getElementById('payDiscountAmount').value) || 0;
+      const hasLateFee = document.getElementById('payApplyLateFee').checked;
+      const total = Math.max(0, base + (hasLateFee ? 200 : 0) - discount);
+      const method = document.getElementById('payPaymentMethod').value;
+      const ref = document.getElementById('payReference').value.trim();
+      const notes = document.getElementById('payNotes').value.trim();
+
+      let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+      athletes = normalizeAthletesData(athletes);
+      const idx = athletes.findIndex(a => a.id === athleteId);
+      if (idx !== -1) {
+        const currentYM = getCurrentYearMonth();
+        athletes[idx].lastPaidMonth = currentYM;
+        athletes[idx].lastPaidDate = new Date().toISOString().split('T')[0];
+        athletes[idx].lastAmountPaid = total;
+        athletes[idx].paymentMethod = method;
+        athletes[idx].lastPaymentRef = ref;
+        athletes[idx].lastPaymentNotes = notes;
+        athletes[idx].status = 'al_corriente';
+
+        localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
+
+        if (modalPayment) modalPayment.classList.add('hidden');
+        showToastNotification(`¡Pago de $${total.toLocaleString('es-MX')} registrado para ${athletes[idx].name}! Membresía al corriente.`, '✅');
+        renderAll();
+      }
+    });
+  }
+
   // Modal Reportar Incidencia o Mantenimiento
   const btnOpenIncident = document.getElementById('btnOpenNewIncidentModal');
   const modalIncident = document.getElementById('modalNewIncident');
@@ -1527,7 +1809,7 @@ function initEventListeners() {
         const aOrigin = a.origin || 'Instagram';
         let st = 'Al Corriente';
         if (a.status === 'recargo' || a.status === 'vencida') st = 'Con Recargo +$200';
-        else if (a.status === 'por_vencer') st = 'Periodo Días 1-5';
+        else if (a.status === 'periodo_activo' || a.status === 'por_vencer') st = 'Periodo de pago Activo';
         csv += `"${a.id}","${a.name}","${a.phone}","${a.plan}","${aOrigin}","${jDate}","${pMethod}","${st}"\n`;
       });
       downloadFile(csv, 'membresias_activas_tukipa.csv', 'text/csv');

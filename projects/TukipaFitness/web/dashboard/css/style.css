@@ -796,6 +796,13 @@ body {
   box-shadow: 0 0 10px rgba(244, 63, 94, 0.2);
 }
 
+.status-badge.periodo_activo {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+}
+
 /* Selectores de Estado en CRM */
 .select-status {
   padding: 0.35rem 0.65rem;
@@ -1718,4 +1725,213 @@ body {
   color: var(--turq-light);
   border-bottom-color: var(--turq-main);
 }
+
+/* ==========================================================================
+   BOTÓN Y MODAL: REGISTRAR PAGO DE MEMBRESÍA
+   ========================================================================== */
+
+/* Botón Registrar Pago en la Tabla de Membresías */
+.btn-register-payment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border-radius: 0.5rem;
+  background: linear-gradient(135deg, rgba(0, 170, 173, 0.22), rgba(0, 170, 173, 0.08));
+  border: 1px solid var(--turq-main);
+  color: #5eead4;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 10px rgba(0, 170, 173, 0.15);
+  white-space: nowrap;
+}
+
+.btn-register-payment:hover {
+  background: linear-gradient(135deg, #00aaad, #00d2d6);
+  color: #04090c;
+  box-shadow: 0 0 18px rgba(0, 170, 173, 0.45);
+  transform: translateY(-1px);
+}
+
+.btn-register-payment.paid {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
+  box-shadow: none;
+}
+
+.btn-register-payment.paid:hover {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #10b981;
+  color: #6ee7b7;
+  transform: translateY(-1px);
+}
+
+/* Modal de Registro de Pago */
+.payment-modal-card {
+  max-width: 560px;
+}
+
+.pay-athlete-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background: #080c14;
+  border: 1px solid rgba(0, 170, 173, 0.3);
+  border-radius: 0.65rem;
+  padding: 0.95rem 1.15rem;
+  margin-bottom: 1.25rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.pay-summary-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.pay-athlete-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--turq-light);
+  background: rgba(0, 170, 173, 0.15);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  display: inline-block;
+  width: fit-content;
+}
+
+.pay-athlete-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-top: 0.25rem;
+}
+
+.pay-athlete-plan {
+  font-size: 0.78rem;
+  color: var(--turq-light);
+  font-weight: 600;
+}
+
+.pay-summary-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+
+.pay-summary-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+
+.pay-cycle-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.pay-calc-section {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.65rem;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.pay-late-fee-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px dashed rgba(244, 63, 94, 0.4);
+  border-radius: 0.5rem;
+  padding: 0.75rem 0.95rem;
+  margin: 0.85rem 0;
+  transition: all 0.2s ease;
+}
+
+.pay-late-fee-box.active {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: #f43f5e;
+}
+
+.pay-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  cursor: pointer;
+  font-size: 0.78rem;
+  color: #fecdd3;
+  user-select: none;
+}
+
+.pay-checkbox {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: #f43f5e;
+  cursor: pointer;
+}
+
+.late-fee-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fb7185;
+  background: rgba(244, 63, 94, 0.2);
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  white-space: nowrap;
+}
+
+.pay-total-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, rgba(0, 170, 173, 0.15), rgba(0, 170, 173, 0.05));
+  border: 1px solid var(--turq-main);
+  border-radius: 0.5rem;
+  padding: 0.9rem 1.15rem;
+  margin-top: 0.85rem;
+  box-shadow: 0 0 15px rgba(0, 170, 173, 0.15);
+}
+
+.pay-total-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fff;
+}
+
+.pay-total-amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #5eead4;
+  text-shadow: 0 0 12px rgba(94, 234, 212, 0.45);
+}
+
+.pay-total-amount .currency {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--turq-light);
+}
+
+.pay-validation-section {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
+}
+
 

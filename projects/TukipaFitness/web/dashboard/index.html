@@ -359,6 +359,7 @@
               <option value="Anualidad">Plan Anualidad ($7,900)</option>
               <option value="Juvenil">Impulso Juvenil ($600)</option>
               <option value="al_corriente">Solo Al Corriente</option>
+              <option value="periodo_activo">Solo Periodo de Pago Activo (Días 1-5)</option>
               <option value="recargo">Solo Con Recargo (+$200)</option>
               <option value="Transferencia">Pago: Transferencia</option>
               <option value="Terminal">Pago: Terminal</option>
@@ -381,7 +382,7 @@
                   <th>Fecha de Ingreso</th>
                   <th>Forma de Pago</th>
                   <th>Estatus</th>
-                  <th>Acción</th>
+                  <th>Pago de Membresía</th>
                 </tr>
               </thead>
               <tbody id="athletesTableBody">
@@ -570,6 +571,107 @@
         <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
           <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
           <button type="submit" class="btn-primary">Registrar Membresía</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: REGISTRAR Y VALIDAR PAGO DE MEMBRESÍA
+       ======================================================================== -->
+  <div id="modalRegisterPayment" class="dash-modal hidden">
+    <div class="dash-modal-card payment-modal-card">
+      <div class="modal-header">
+        <div>
+          <h4 class="modal-title font-display">💳 Registrar Pago de Membresía</h4>
+          <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.2rem;">
+            Validación de recepción de cuota mensual y confirmación de estatus Al Corriente.
+          </p>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal>&times;</button>
+      </div>
+
+      <form id="formRegisterPayment">
+        <input type="hidden" id="payAthleteId">
+
+        <!-- Tarjeta Resumen del Atleta -->
+        <div class="pay-athlete-summary">
+          <div class="pay-summary-left">
+            <span class="pay-athlete-id" id="paySummaryId">AT-01</span>
+            <div class="pay-athlete-name" id="paySummaryName">Nombre del Atleta</div>
+            <div class="pay-athlete-plan" id="paySummaryPlan">Plan Mensual ($790)</div>
+          </div>
+          <div class="pay-summary-right">
+            <div class="pay-summary-label">Estatus al Cobrar</div>
+            <div id="paySummaryStatusBadge">
+              <span class="status-badge recargo">Recargo (+ $200)</span>
+            </div>
+            <div class="pay-cycle-label" id="paySummaryCycle">Periodo: Noviembre 2026</div>
+          </div>
+        </div>
+
+        <!-- Desglose de Importes y Gran Total -->
+        <div class="pay-calc-section">
+          <div class="form-row-2col">
+            <div class="form-group">
+              <label class="form-label" for="payBaseAmount">Cuota Base ($ MXN)</label>
+              <input type="number" id="payBaseAmount" class="form-input" min="0" step="10" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="payDiscountAmount">Descuento / Beca ($ MXN)</label>
+              <input type="number" id="payDiscountAmount" class="form-input" min="0" step="10" value="0">
+            </div>
+          </div>
+
+          <!-- Checkbox Recargo Extemporáneo de $200 -->
+          <div class="pay-late-fee-box" id="payLateFeeBox">
+            <label class="pay-checkbox-label" for="payApplyLateFee">
+              <input type="checkbox" id="payApplyLateFee" class="pay-checkbox">
+              <span class="pay-checkbox-custom"></span>
+              <span class="pay-checkbox-text">
+                <strong>Aplicar recargo de $200 pesos</strong> por pago extemporáneo (pasados los primeros 5 días hábiles).
+              </span>
+            </label>
+            <span class="late-fee-badge" id="lateFeeBadge">+$200 MXN</span>
+          </div>
+
+          <!-- Total a Liquidar -->
+          <div class="pay-total-display">
+            <div class="pay-total-label">Total a Validar y Cobrar:</div>
+            <div class="pay-total-amount" id="payTotalAmount">$990.00 <span class="currency">MXN</span></div>
+          </div>
+        </div>
+
+        <!-- Datos de Validación en Recepción -->
+        <div class="pay-validation-section">
+          <div class="form-row-2col">
+            <div class="form-group">
+              <label class="form-label" for="payPaymentMethod">Forma de Pago Efectuada</label>
+              <select id="payPaymentMethod" class="form-select" required>
+                <option value="Transferencia">📲 Transferencia Interbancaria (SPEI)</option>
+                <option value="Terminal">💳 Tarjeta / Terminal Bancaria</option>
+                <option value="Efectivo">💵 Efectivo en Recepción</option>
+                <option value="Cortesía">🎁 Cortesía / Beca 100%</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="payReference">Folio / Referencia (Opcional)</label>
+              <input type="text" id="payReference" class="form-input" placeholder="Ej. Aut: 849201 o SPEI BBVA">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="payNotes">Notas / Observaciones de Recepción</label>
+            <input type="text" id="payNotes" class="form-input" placeholder="Ej. Pago verificado en caja turno matutino">
+          </div>
+        </div>
+
+        <!-- Acciones del Modal -->
+        <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
+          <button type="button" class="btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn-primary" id="btnSubmitPayment" style="background: linear-gradient(135deg, #00aaad, #00d2d6); color: #04090c; font-weight: 800; border: none; padding: 0.6rem 1.25rem;">
+            <span>✓ Validar y Registrar Pago</span>
+          </button>
         </div>
       </form>
     </div>
