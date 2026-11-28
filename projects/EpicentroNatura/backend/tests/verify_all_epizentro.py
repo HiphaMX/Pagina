@@ -714,12 +714,17 @@ def test_10_moderator_and_magic_link_specialization():
         'menu-drag-item' in editar_html
     )
     has_grip_handles = 'grip-vertical' in editar_html
+    has_delivery_governance = (
+        'disableDeliveryMode' in editar_html and
+        'alert-delivery-disabled' in editar_html and
+        'Consumo en local' in editar_html
+    )
     
-    editar_specialization_ok = has_website_input and has_locked_phone_wa and has_product_dnd and has_menu_dnd and has_grip_handles
+    editar_specialization_ok = has_website_input and has_locked_phone_wa and has_product_dnd and has_menu_dnd and has_grip_handles and has_delivery_governance
     report_result(
-        "editar.html: Link a Sitio Web, Teléfono/WA protegidos (readonly) con aviso y Drag & Drop con handles",
+        "editar.html: Link a Sitio Web, Teléfono protegido, Drag & Drop y Gobernanza de eliminación de Domicilio",
         editar_specialization_ok,
-        "Sitio web, teléfonos protegidos, D&D Productos y D&D Menú verificados 100%"
+        "Sitio web, teléfonos protegidos, D&D y Gobernanza de Domicilio verificados 100%"
     )
     
     # 2. Validar especialización de admin.html (Consola de Moderación y Gobernanza Comercial)
@@ -958,6 +963,26 @@ def test_10_moderator_and_magic_link_specialization():
                 db.delete(test_space1)
                 db.delete(test_space2)
                 db.commit()
+
+            # 6. Gobernanza de Servicio a Domicilio desde Magic Link (eliminar delivery para negocios presenciales como Bonella)
+            res_put_deliv = client.put(f"/api/epicentro/self-service/{token}", json={"delivery_available": False})
+            db.refresh(reg)
+            res_get_deliv = client.get(f"/api/epicentro/self-service/{token}")
+            data_deliv = res_get_deliv.json() if res_get_deliv.status_code == 200 else {}
+            deliv_disabled_ok = (
+                res_put_deliv.status_code == 200 and
+                reg.delivery_available is False and
+                reg.coto_only_delivery is False and
+                reg.delivery_badge is None and
+                data_deliv.get("delivery_available") is False
+            )
+            # Restaurar estado inicial
+            client.put(f"/api/epicentro/self-service/{token}", json={"delivery_available": True, "delivery_badge": "Servicio a domicilio"})
+            report_result(
+                "Gobernanza de Servicio a Domicilio: desactivación total, persistencia y eliminación de insignias para consumo en local",
+                deliv_disabled_ok,
+                f"delivery_available: {reg.delivery_available} | coto_only: {reg.coto_only_delivery} | badge: {reg.delivery_badge}"
+            )
         finally:
             db.close()
     except Exception as err:

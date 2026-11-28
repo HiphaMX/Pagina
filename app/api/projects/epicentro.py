@@ -1273,6 +1273,13 @@ def update_registration_details(
     if payload.status == "active" and not reg.is_verified_badge:
         reg.is_verified_badge = True
 
+    if payload.delivery_available is False:
+        reg.delivery_available = False
+        reg.coto_only_delivery = False
+        reg.delivery_badge = None
+        if reg.space_label and ("& a domicilio" in reg.space_label.lower() or "y a domicilio" in reg.space_label.lower()):
+            reg.space_label = re.sub(r"(?i)[&y]\s*a domicilio", "", reg.space_label).strip() or "Consumo en local"
+
     if payload.phone_verified is not None:
         if payload.phone_verified and not reg.phone_verified_at:
             reg.phone_verified_at = datetime.now(timezone.utc)
@@ -1606,10 +1613,15 @@ def update_self_service_business(
         reg.coto_address = payload.coto_address.strip()
     if payload.delivery_available is not None:
         reg.delivery_available = payload.delivery_available
+        if not payload.delivery_available:
+            reg.coto_only_delivery = False
+            reg.delivery_badge = None
+            if reg.space_label and ("& a domicilio" in reg.space_label.lower() or "y a domicilio" in reg.space_label.lower()):
+                reg.space_label = re.sub(r"(?i)[&y]\s*a domicilio", "", reg.space_label).strip() or "Consumo en local"
     if payload.coto_only_delivery is not None:
-        reg.coto_only_delivery = payload.coto_only_delivery
+        reg.coto_only_delivery = payload.coto_only_delivery if reg.delivery_available else False
     if payload.delivery_badge is not None:
-        reg.delivery_badge = payload.delivery_badge.strip() if payload.delivery_badge else None
+        reg.delivery_badge = (payload.delivery_badge.strip() if payload.delivery_badge else None) if reg.delivery_available else None
     if payload.pickup_available is not None:
         reg.pickup_available = payload.pickup_available
     if payload.pickup_badge is not None:

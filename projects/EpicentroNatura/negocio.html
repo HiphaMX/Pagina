@@ -460,14 +460,20 @@
       const heroModBadges = document.getElementById("hero-modality-badges");
       if (heroModBadges) {
         let bHtml = '';
-        const spaceVal = reg.space_label || (reg.business_type === "sin-punto-venta" ? "Sin punto de venta" : "Punto de venta & A domicilio");
+        const isDelivAvailable = reg.delivery_available !== false && reg.delivery_available !== 0;
+        let spaceVal = reg.space_label || (reg.business_type === "sin-punto-venta" ? "Sin punto de venta" : (isDelivAvailable ? "Punto de venta & A domicilio" : "Consumo en local"));
+        if (!isDelivAvailable && spaceVal.toLowerCase().includes("& a domicilio")) {
+          spaceVal = spaceVal.replace(/&\s*a domicilio/gi, "").trim() || "Consumo en local";
+        }
         if (spaceVal) {
           bHtml += `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-white/10 text-slate-200 border border-white/15">${spaceVal}</span>`;
         }
-        if (reg.coto_only_delivery) {
-          bHtml += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30"><i data-lucide="home" class="w-3 h-3 text-amber-400"></i> Solo en su coto · Caseta</span>`;
-        } else if (reg.delivery_available && reg.delivery_badge) {
-          bHtml += `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${reg.delivery_badge}</span>`;
+        if (isDelivAvailable) {
+          if (reg.coto_only_delivery) {
+            bHtml += `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30"><i data-lucide="home" class="w-3 h-3 text-amber-400"></i> Solo en su coto · Caseta</span>`;
+          } else if (reg.delivery_badge) {
+            bHtml += `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${reg.delivery_badge}</span>`;
+          }
         }
         if (reg.pickup_available !== false && reg.business_type !== 'sin-punto-venta' && reg.pickup_badge) {
           bHtml += `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">${reg.pickup_badge}</span>`;
@@ -589,10 +595,14 @@
       const serviceInfoEl = document.getElementById("hero-service-info");
       const serviceIconRow = document.getElementById("hero-service-info-row");
       if (serviceInfoEl) {
+        const isDelivAvailable = reg.delivery_available !== false && reg.delivery_available !== 0;
         let chosenIcon = "truck";
         if (isServiceCategory) {
           serviceInfoEl.textContent = "Posibilidad de concretar una cita en tu domicilio o ubicación convenida.";
           chosenIcon = "calendar-check";
+        } else if (!isDelivAvailable) {
+          serviceInfoEl.textContent = "Consumo y atención en local establecido (Sin servicio a domicilio)";
+          chosenIcon = "store";
         } else if (reg.coto_only_delivery) {
           serviceInfoEl.textContent = `🏡 Entregas a domicilio exclusivamente dentro de ${reg.coto_address || "su coto"} · Vecinos de otros cotos recogen en caseta`;
           chosenIcon = "home";
@@ -603,8 +613,8 @@
           serviceInfoEl.textContent = "Punto de recolección y venta en la zona";
           chosenIcon = "store";
         } else {
-          serviceInfoEl.textContent = "Envíos a domicilio y atención en cotos de la zona";
-          chosenIcon = "truck";
+          serviceInfoEl.textContent = "Consumo y atención en local establecido (Sin servicio a domicilio)";
+          chosenIcon = "store";
         }
 
         if (serviceIconRow) {
@@ -639,7 +649,10 @@
 
       const secModEl = document.getElementById("section-modalidad-text");
       if (secModEl) {
-        if (reg.coto_only_delivery) {
+        const isDelivAvailable = reg.delivery_available !== false && reg.delivery_available !== 0;
+        if (!isDelivAvailable) {
+          secModEl.textContent = "Atención y consumo directamente en nuestro local establecido. No contamos con servicio a domicilio.";
+        } else if (reg.coto_only_delivery) {
           secModEl.textContent = "Entregas en coto local o recolección programada en caseta de entrada mediante pedido por WhatsApp.";
         } else if (isServiceCategory) {
           secModEl.textContent = "Posibilidad de concretar una cita en tu domicilio o ubicación convenida previa coordinación por WhatsApp.";
