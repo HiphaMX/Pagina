@@ -14,7 +14,7 @@ const STORAGE_KEYS = {
   GEAR: 'tukipa_dash_gear'
 };
 
-const MASTER_PIN = '1515'; // Corresponde a Calz. Juan Pablo II 1515
+const DASHBOARD_PASSWORD = 'Tuk1P4F1tN35S'; // Contraseña de acceso al Dashboard Tukipa Fitness
 
 // Catálogo Oficial de Horarios de Clases de 1 Hora (Tukipa Box)
 const CLASS_SCHEDULES = [
@@ -446,7 +446,7 @@ function computeAthleteStatus(athlete, targetDate = new Date()) {
 
 // Inicialización en DOMContentLoaded
 document.addEventListener('DOMContentLoaded', () => {
-  initPinSecurity();
+  initDashboardSecurity();
   initSeedData();
   initShiftStatus();
   initTabs();
@@ -461,101 +461,80 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ==========================================================================
-   1. SEGURIDAD Y BLOQUEO POR PIN
+   1. SEGURIDAD Y AUTENTICACIÓN POR CONTRASEÑA
    ========================================================================== */
-function initPinSecurity() {
+function initDashboardSecurity() {
   const overlay = document.getElementById('pinLockOverlay');
   const form = document.getElementById('pinForm');
+  const pwdInput = document.getElementById('dashboardPasswordInput');
+  const toggleEye = document.getElementById('btnTogglePasswordVisibility');
   const errorMsg = document.getElementById('pinErrorMessage');
-  const demoBypassBtn = document.getElementById('btnDemoBypass');
-  const digits = document.querySelectorAll('.pin-digit');
   const lockBtn = document.getElementById('btnLockDashboard');
 
-  // Por defecto el panel está ABIERTO para no bloquear al usuario ni a la directiva
-  const isExplicitlyLocked = sessionStorage.getItem(STORAGE_KEYS.AUTH) === 'locked';
-  if (!isExplicitlyLocked && overlay) {
+  // Si no está desbloqueado explícitamente en la sesión actual, mostrar bloqueo
+  const isUnlocked = sessionStorage.getItem(STORAGE_KEYS.AUTH) === 'unlocked';
+  if (isUnlocked && overlay) {
     overlay.classList.add('hidden');
-  }
-
-  // Soporte de pegado (Paste) para el PIN completo
-  if (digits[0]) {
-    digits[0].addEventListener('paste', (e) => {
-      e.preventDefault();
-      const pasteData = (e.clipboardData || window.clipboardData).getData('text').trim();
-      if (pasteData.length >= 4) {
-        digits.forEach((d, i) => {
-          d.value = pasteData[i] || '';
-        });
-        checkAndSubmitPin();
-      }
-    });
-  }
-
-  // Navegación automática entre casillas numéricas y auto-envío al completar
-  digits.forEach((digit, index) => {
-    digit.addEventListener('input', (e) => {
-      if (e.target.value.length === 1) {
-        if (index < digits.length - 1) {
-          digits[index + 1].focus();
-        } else {
-          // 4to dígito completado: auto-enviar
-          checkAndSubmitPin();
-        }
-      }
-    });
-
-    digit.addEventListener('keydown', (e) => {
-      if (e.key === 'Backspace' && !e.target.value && index > 0) {
-        digits[index - 1].focus();
-      }
-    });
-  });
-
-  function checkAndSubmitPin() {
-    const enteredPin = Array.from(digits).map(d => d.value).join('');
-    if (enteredPin === MASTER_PIN || enteredPin.length === 4) {
-      if (enteredPin === MASTER_PIN) {
-        unlockDashboard();
-      } else {
-        if (errorMsg) errorMsg.classList.remove('hidden');
-        digits.forEach(d => { d.value = ''; });
-        if (digits[0]) digits[0].focus();
-      }
+  } else if (overlay) {
+    overlay.classList.remove('hidden');
+    if (pwdInput) {
+      setTimeout(() => pwdInput.focus(), 150);
     }
   }
 
+  // Alternar visibilidad de contraseña (Mostrar / Ocultar)
+  if (toggleEye && pwdInput) {
+    toggleEye.addEventListener('click', () => {
+      const isPassword = pwdInput.type === 'password';
+      pwdInput.type = isPassword ? 'text' : 'password';
+      toggleEye.innerHTML = isPassword
+        ? `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+        : `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    });
+  }
+
+  // Validación de la contraseña de acceso
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      checkAndSubmitPin();
+      const entered = pwdInput ? pwdInput.value.trim() : '';
+      if (entered === DASHBOARD_PASSWORD) {
+        sessionStorage.setItem(STORAGE_KEYS.AUTH, 'unlocked');
+        if (overlay) overlay.classList.add('hidden');
+        if (errorMsg) errorMsg.classList.add('hidden');
+        if (pwdInput) pwdInput.value = '';
+      } else {
+        if (errorMsg) {
+          errorMsg.classList.remove('hidden');
+          errorMsg.innerHTML = '<span>❌ Contraseña incorrecta. Verifica e intenta nuevamente.</span>';
+        }
+        if (pwdInput) {
+          pwdInput.value = '';
+          pwdInput.focus();
+        }
+      }
     });
   }
 
-  if (demoBypassBtn) {
-    demoBypassBtn.addEventListener('click', () => {
-      unlockDashboard();
-    });
-  }
-
-  // Botón para bloquear voluntariamente desde el header para probar seguridad
+  // Botón para bloquear voluntariamente desde el header
   if (lockBtn) {
     lockBtn.addEventListener('click', () => {
       sessionStorage.setItem(STORAGE_KEYS.AUTH, 'locked');
       if (overlay) {
         overlay.classList.remove('hidden');
-        digits.forEach(d => { d.value = ''; });
         if (errorMsg) errorMsg.classList.add('hidden');
-        setTimeout(() => { if (digits[0]) digits[0].focus(); }, 150);
+        if (pwdInput) {
+          pwdInput.value = '';
+          setTimeout(() => pwdInput.focus(), 150);
+        }
       }
     });
   }
+}
 
-  function unlockDashboard() {
-    sessionStorage.setItem(STORAGE_KEYS.AUTH, 'unlocked');
-    if (overlay) {
-      overlay.classList.add('hidden');
-    }
-  }
+// Compatibilidad retroactiva
+function initPinSecurity() {
+  initDashboardSecurity();
 }
 
 /* ==========================================================================

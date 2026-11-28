@@ -32,7 +32,7 @@
 <body>
 
   <!-- ========================================================================
-       OVERLAY: BLOQUEO POR PIN DE SEGURIDAD
+       OVERLAY: AUTENTICACIÓN Y CONTRASEÑA DE SEGURIDAD
        ======================================================================== -->
   <div id="pinLockOverlay" class="pin-lock-overlay">
     <div class="pin-lock-card">
@@ -47,30 +47,25 @@
       </div>
       
       <h2 class="pin-lock-title font-display">Tukipa Fitness Box Manager</h2>
-      <p class="pin-lock-subtitle">Ingresa el código PIN de 4 dígitos para acceder al control de asistencia, clases prueba y membresías activas.</p>
+      <p class="pin-lock-subtitle">Ingresa la contraseña autorizada para acceder al control de asistencia, clases prueba y membresías activas.</p>
       
       <form id="pinForm" class="pin-form">
-        <div class="pin-inputs-wrap" id="pinInputsWrap">
-          <input type="password" id="pinDigit1" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autofocus required>
-          <input type="password" id="pinDigit2" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required>
-          <input type="password" id="pinDigit3" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required>
-          <input type="password" id="pinDigit4" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required>
+        <div class="pin-password-wrap">
+          <input type="password" id="dashboardPasswordInput" class="pin-password-input" placeholder="Ingresa la contraseña" autocomplete="current-password" autofocus required>
+          <button type="button" id="btnTogglePasswordVisibility" class="btn-toggle-pwd" title="Mostrar u ocultar contraseña">
+            <svg id="eyeIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
         </div>
 
         <div id="pinErrorMessage" class="pin-error-message hidden">
-          <span>❌ PIN incorrecto. Código por defecto: 1515.</span>
+          <span>❌ Contraseña incorrecta. Verifica e intenta nuevamente.</span>
         </div>
 
         <button type="submit" class="btn-pin-submit font-tech" id="btnPinSubmit">
-          <span>Desbloquear con PIN (1515)</span>
+          <span>Ingresar al Box Manager</span>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </form>
-      
-      <div class="pin-demo-hint">
-        <span>PIN: <strong>1515</strong> (Calz. Juan Pablo II)</span>
-        <button type="button" class="btn-demo-bypass" id="btnDemoBypass" style="background: var(--turq); color: #000; font-weight: 800; padding: 0.45rem 0.9rem;">⚡ Entrar Directo (Modo Demo)</button>
-      </div>
     </div>
   </div>
 
@@ -96,7 +91,7 @@
             <span class="pulse-dot"></span>
             <span>Calculando Turno en Vivo...</span>
           </div>
-          <button type="button" class="btn-header-link" id="btnLockDashboard" title="Simular bloqueo de seguridad por PIN">
+          <button type="button" class="btn-header-link" id="btnLockDashboard" title="Bloquear acceso al Box Manager">
             <span>🔒 Bloquear</span>
           </button>
           <a href="../index.html" class="btn-header-link" target="_blank" rel="noopener">
