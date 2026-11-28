@@ -601,66 +601,95 @@ function normalizeProspectsData(prospects) {
   return prospects;
 }
 
+const RESET_VERSION = 'v2_clean_for_manual_tests';
+
+const SEED_PROSPECTS = [
+  { id: 'PR-101', name: 'Rodrigo Castellanos', phone: '523312457890', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Intermedio', origin: 'Google Maps', status: 'confirmado', date: '2026-11-26' },
+  { id: 'PR-102', name: 'Mariana Flores Solís', phone: '523321568943', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Principiante', origin: 'Instagram', status: 'por_definir', date: '2026-11-26' },
+  { id: 'PR-103', name: 'Carlos Eduardo Peña', phone: '523318904512', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Avanzado', origin: 'Recomendación', status: 'cortesia', date: '2026-11-25' },
+  { id: 'PR-104', name: 'Valeria Gómez Rivas', phone: '523314567823', shift: 'Sábado Comunitario (9:30 a 11:00 AM)', exp: 'Principiante', origin: 'Publicidad', status: 'inscrito', date: '2026-11-24' },
+  { id: 'PR-105', name: 'Héctor Macías', phone: '523334561278', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Intermedio', origin: 'Instagram', status: 'confirmado', date: '2026-11-26' },
+  { id: 'PR-106', name: 'Daniela Montes', phone: '523329014567', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Principiante', origin: 'Google Maps', status: 'no_inscribira', date: '2026-11-23' }
+];
+
+function getSeedAthletes() {
+  const currentYM = getCurrentYearMonth();
+  const prevYM = '2026-10';
+  return [
+    { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-08-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-11-02', lastAmountPaid: 790 },
+    { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', origin: 'Google Maps', joinDate: '2026-05-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-11-01', paidUntil: '2027-05-01', lastAmountPaid: 3950 },
+    { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', origin: 'Recomendación', joinDate: '2026-01-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-01-01', paidUntil: '2027-01-01', lastAmountPaid: 7900 },
+    { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', origin: 'Publicidad', joinDate: '2026-09-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM, lastPaidDate: '2026-10-02' },
+    { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-07-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-11-01', lastAmountPaid: 790 },
+    { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', origin: 'Google Maps', joinDate: '2026-06-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM, lastPaidDate: '2026-10-01' },
+    { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', origin: 'Recomendación', joinDate: '2026-04-01', enrollmentFee: 0, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-11-01', lastAmountPaid: 395 },
+    { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', origin: 'Publicidad', joinDate: '2026-08-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-08-01', paidUntil: '2027-02-01', lastAmountPaid: 3950 }
+  ];
+}
+
+const SEED_ATTENDANCE = [
+  { id: 'ATT-1', code: 'AT-01', name: 'Sofía Navarro Vega', plan: 'Plan Mensual ($790)', shift: 'Turno Activo', time: '06:15 AM' },
+  { id: 'ATT-2', code: 'AT-03', name: 'Diego Martínez Ruiz', plan: 'Plan Anualidad ($7,900)', shift: 'Turno Activo', time: '06:45 AM' },
+  { id: 'ATT-3', code: 'AT-05', name: 'Fernanda Ortiz', plan: 'Plan Mensual ($790)', shift: 'Turno Activo', time: '07:30 AM' },
+  { id: 'ATT-4', code: 'AT-07', name: 'Guillermo Tapia (60+)', plan: 'Impulso Adultos Mayores (50%)', shift: 'Turno Activo', time: '08:00 AM' },
+  { id: 'ATT-5', code: 'AT-02', name: 'Alejandro Zúñiga', plan: 'Plan Semestre ($3,950)', shift: 'Turno Activo', time: '04:15 PM' },
+  { id: 'ATT-6', code: 'AT-04', name: 'Mateo González Luna', plan: 'Impulso Juvenil ($600)', shift: 'Turno Activo', time: '04:30 PM' }
+];
+
+function getSeedAttendanceLogs() {
+  const today = new Date().toISOString().split('T')[0];
+  return [
+    { id: 'LOG-01', date: today, classId: 'c06', classLabel: '06:00 AM - 07:00 AM', code: 'AT-01', name: 'Sofía Navarro Vega', plan: 'Plan Mensual ($790)', time: '06:12 AM', shift: 'Matutino', timestamp: Date.now() - 18000000 },
+    { id: 'LOG-02', date: today, classId: 'c06', classLabel: '06:00 AM - 07:00 AM', code: 'AT-03', name: 'Diego Martínez Ruiz', plan: 'Plan Anualidad ($7,900)', time: '06:25 AM', shift: 'Matutino', timestamp: Date.now() - 17500000 },
+    { id: 'LOG-03', date: today, classId: 'c07', classLabel: '07:00 AM - 08:00 AM', code: 'AT-05', name: 'Fernanda Ortiz', plan: 'Plan Mensual ($790)', time: '07:05 AM', shift: 'Matutino', timestamp: Date.now() - 14400000 },
+    { id: 'LOG-04', date: today, classId: 'c08', classLabel: '08:00 AM - 09:00 AM', code: 'AT-07', name: 'Guillermo Tapia (60+)', plan: 'Impulso Adultos Mayores (50%)', time: '08:02 AM', shift: 'Matutino', timestamp: Date.now() - 10800000 },
+    { id: 'LOG-05', date: today, classId: 'c16', classLabel: '04:00 PM - 05:00 PM', code: 'AT-02', name: 'Alejandro Zúñiga', plan: 'Plan Semestre ($3,950)', time: '04:08 PM', shift: 'Vespertino', timestamp: Date.now() - 7200000 },
+    { id: 'LOG-06', date: today, classId: 'c16', classLabel: '04:00 PM - 05:00 PM', code: 'AT-04', name: 'Mateo González Luna', plan: 'Impulso Juvenil ($600)', time: '04:22 PM', shift: 'Vespertino', timestamp: Date.now() - 6500000 },
+    { id: 'LOG-07', date: today, classId: 'c17', classLabel: '05:00 PM - 06:00 PM', code: 'AT-06', name: 'Roberto Alatorre', plan: 'Plan Mensual ($790)', time: '05:04 PM', shift: 'Vespertino', timestamp: Date.now() - 3600000 }
+  ];
+}
+
 function initSeedData() {
+  // Aplicar reinicio solicitado por el usuario para comenzar en blanco
+  if (localStorage.getItem('tukipa_dash_reset_version') !== RESET_VERSION) {
+    localStorage.setItem('tukipa_dash_reset_version', RESET_VERSION);
+    localStorage.setItem(STORAGE_KEYS.PROSPECTS, '[]');
+    localStorage.setItem(STORAGE_KEYS.ATHLETES, '[]');
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE, '[]');
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE_LOGS, '[]');
+    localStorage.setItem('tukipa_dash_clean_mode', 'true');
+  }
+
+  const isCleanMode = localStorage.getItem('tukipa_dash_clean_mode') === 'true';
+
   if (!localStorage.getItem(STORAGE_KEYS.PROSPECTS)) {
-    const seedProspects = [
-      { id: 'PR-101', name: 'Rodrigo Castellanos', phone: '523312457890', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Intermedio', origin: 'Google Maps', status: 'confirmado', date: '2026-11-26' },
-      { id: 'PR-102', name: 'Mariana Flores Solís', phone: '523321568943', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Principiante', origin: 'Instagram', status: 'por_definir', date: '2026-11-26' },
-      { id: 'PR-103', name: 'Carlos Eduardo Peña', phone: '523318904512', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Avanzado', origin: 'Recomendación', status: 'cortesia', date: '2026-11-25' },
-      { id: 'PR-104', name: 'Valeria Gómez Rivas', phone: '523314567823', shift: 'Sábado Comunitario (9:30 a 11:00 AM)', exp: 'Principiante', origin: 'Publicidad', status: 'inscrito', date: '2026-11-24' },
-      { id: 'PR-105', name: 'Héctor Macías', phone: '523334561278', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Intermedio', origin: 'Instagram', status: 'confirmado', date: '2026-11-26' },
-      { id: 'PR-106', name: 'Daniela Montes', phone: '523329014567', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Principiante', origin: 'Google Maps', status: 'no_inscribira', date: '2026-11-23' }
-    ];
-    localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(seedProspects));
+    if (isCleanMode) {
+      localStorage.setItem(STORAGE_KEYS.PROSPECTS, '[]');
+    } else {
+      localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(SEED_PROSPECTS));
+    }
   } else {
     let currentProspects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
     normalizeProspectsData(currentProspects);
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.ATHLETES)) {
-    const currentYM = getCurrentYearMonth();
-    const prevYM = '2026-10';
-    const seedAthletes = [
-      { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-08-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-11-02', lastAmountPaid: 790 },
-      { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', origin: 'Google Maps', joinDate: '2026-05-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-11-01', paidUntil: '2027-05-01', lastAmountPaid: 3950 },
-      { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', origin: 'Recomendación', joinDate: '2026-01-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-01-01', paidUntil: '2027-01-01', lastAmountPaid: 7900 },
-      { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', origin: 'Publicidad', joinDate: '2026-09-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM, lastPaidDate: '2026-10-02' },
-      { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-07-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-11-01', lastAmountPaid: 790 },
-      { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', origin: 'Google Maps', joinDate: '2026-06-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM, lastPaidDate: '2026-10-01' },
-      { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', origin: 'Recomendación', joinDate: '2026-04-01', enrollmentFee: 0, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-11-01', lastAmountPaid: 395 },
-      { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', origin: 'Publicidad', joinDate: '2026-08-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastPaidDate: '2026-08-01', paidUntil: '2027-02-01', lastAmountPaid: 3950 }
-    ];
-    localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(seedAthletes));
+    if (isCleanMode) {
+      localStorage.setItem(STORAGE_KEYS.ATHLETES, '[]');
+    } else {
+      localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(getSeedAthletes()));
+    }
   } else {
-    // Normalizar atletas existentes en almacenamiento local
     let currentAthletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
     normalizeAthletesData(currentAthletes);
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.ATTENDANCE)) {
-    const seedAttendance = [
-      { id: 'ATT-1', code: 'AT-01', name: 'Sofía Navarro Vega', plan: 'Plan Mensual ($790)', shift: 'Turno Activo', time: '06:15 AM' },
-      { id: 'ATT-2', code: 'AT-03', name: 'Diego Martínez Ruiz', plan: 'Plan Anualidad ($7,900)', shift: 'Turno Activo', time: '06:45 AM' },
-      { id: 'ATT-3', code: 'AT-05', name: 'Fernanda Ortiz', plan: 'Plan Mensual ($790)', shift: 'Turno Activo', time: '07:30 AM' },
-      { id: 'ATT-4', code: 'AT-07', name: 'Guillermo Tapia (60+)', plan: 'Impulso Adultos Mayores (50%)', shift: 'Turno Activo', time: '08:00 AM' },
-      { id: 'ATT-5', code: 'AT-02', name: 'Alejandro Zúñiga', plan: 'Plan Semestre ($3,950)', shift: 'Turno Activo', time: '04:15 PM' },
-      { id: 'ATT-6', code: 'AT-04', name: 'Mateo González Luna', plan: 'Impulso Juvenil ($600)', shift: 'Turno Activo', time: '04:30 PM' }
-    ];
-    localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(seedAttendance));
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE, isCleanMode ? '[]' : JSON.stringify(SEED_ATTENDANCE));
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.ATTENDANCE_LOGS)) {
-    const today = new Date().toISOString().split('T')[0];
-    const seedLogs = [
-      { id: 'LOG-01', date: today, classId: 'c06', classLabel: '06:00 AM - 07:00 AM', code: 'AT-01', name: 'Sofía Navarro Vega', plan: 'Plan Mensual ($790)', time: '06:12 AM', shift: 'Matutino', timestamp: Date.now() - 18000000 },
-      { id: 'LOG-02', date: today, classId: 'c06', classLabel: '06:00 AM - 07:00 AM', code: 'AT-03', name: 'Diego Martínez Ruiz', plan: 'Plan Anualidad ($7,900)', time: '06:25 AM', shift: 'Matutino', timestamp: Date.now() - 17500000 },
-      { id: 'LOG-03', date: today, classId: 'c07', classLabel: '07:00 AM - 08:00 AM', code: 'AT-05', name: 'Fernanda Ortiz', plan: 'Plan Mensual ($790)', time: '07:05 AM', shift: 'Matutino', timestamp: Date.now() - 14400000 },
-      { id: 'LOG-04', date: today, classId: 'c08', classLabel: '08:00 AM - 09:00 AM', code: 'AT-07', name: 'Guillermo Tapia (60+)', plan: 'Impulso Adultos Mayores (50%)', time: '08:02 AM', shift: 'Matutino', timestamp: Date.now() - 10800000 },
-      { id: 'LOG-05', date: today, classId: 'c16', classLabel: '04:00 PM - 05:00 PM', code: 'AT-02', name: 'Alejandro Zúñiga', plan: 'Plan Semestre ($3,950)', time: '04:08 PM', shift: 'Vespertino', timestamp: Date.now() - 7200000 },
-      { id: 'LOG-06', date: today, classId: 'c16', classLabel: '04:00 PM - 05:00 PM', code: 'AT-04', name: 'Mateo González Luna', plan: 'Impulso Juvenil ($600)', time: '04:22 PM', shift: 'Vespertino', timestamp: Date.now() - 6500000 },
-      { id: 'LOG-07', date: today, classId: 'c17', classLabel: '05:00 PM - 06:00 PM', code: 'AT-06', name: 'Roberto Alatorre', plan: 'Plan Mensual ($790)', time: '05:04 PM', shift: 'Vespertino', timestamp: Date.now() - 3600000 }
-    ];
-    localStorage.setItem(STORAGE_KEYS.ATTENDANCE_LOGS, JSON.stringify(seedLogs));
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE_LOGS, isCleanMode ? '[]' : JSON.stringify(getSeedAttendanceLogs()));
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.GEAR)) {
@@ -675,6 +704,54 @@ function initSeedData() {
     localStorage.setItem(STORAGE_KEYS.GEAR, JSON.stringify(seedGear));
   }
 }
+
+// Vaciar base de datos para pruebas manuales
+window.resetAllData = function() {
+  if (confirm('¿Deseas vaciar los registros de Socios, Clases de Prueba y Asistencias para comenzar con la herramienta en blanco y realizar pruebas manuales?')) {
+    localStorage.setItem(STORAGE_KEYS.ATHLETES, '[]');
+    localStorage.setItem(STORAGE_KEYS.PROSPECTS, '[]');
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE, '[]');
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE_LOGS, '[]');
+    localStorage.setItem('tukipa_dash_clean_mode', 'true');
+    renderAll();
+    showToastNotification('¡Registros eliminados! La herramienta está en blanco lista para pruebas manuales.', '🧹');
+  }
+};
+
+// Restaurar registros demo de ejemplo
+window.restoreDemoData = function() {
+  if (confirm('¿Deseas restaurar los registros demo de ejemplo (8 socios y 6 clases de prueba)?')) {
+    localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(SEED_PROSPECTS));
+    localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(getSeedAthletes()));
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(SEED_ATTENDANCE));
+    localStorage.setItem(STORAGE_KEYS.ATTENDANCE_LOGS, JSON.stringify(getSeedAttendanceLogs()));
+    localStorage.removeItem('tukipa_dash_clean_mode');
+    renderAll();
+    showToastNotification('¡Datos demo de ejemplo restaurados exitosamente!', '📦');
+  }
+};
+
+window.deleteAthlete = function(id) {
+  let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+  const athlete = athletes.find(a => a.id === id);
+  const name = athlete ? athlete.name : id;
+  if (!confirm(`¿Deseas eliminar al socio ${name} (${id}) del padrón?`)) return;
+  athletes = athletes.filter(a => a.id !== id);
+  localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
+  renderAll();
+  showToastNotification(`Socio ${name} eliminado del padrón.`, '🗑️');
+};
+
+window.deleteProspect = function(id) {
+  let prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
+  const prospect = prospects.find(p => p.id === id);
+  const name = prospect ? prospect.name : id;
+  if (!confirm(`¿Deseas eliminar la solicitud de clase prueba de ${name}?`)) return;
+  prospects = prospects.filter(p => p.id !== id);
+  localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
+  renderAll();
+  showToastNotification(`Solicitud de ${name} eliminada.`, '🗑️');
+};
 
 /* ==========================================================================
    3. CÁLCULO DE TURNO EN VIVO (ZONA HORARIA GUADALAJARA UTC-6)
@@ -1078,6 +1155,20 @@ function renderCheckinModalList(searchTerm = '') {
 
   container.innerHTML = '';
 
+  if (athletes.length === 0) {
+    container.innerHTML = `
+      <div style="text-align: center; color: var(--text-dim); padding: 2rem; background: var(--bg-deep); border-radius: 0.75rem;">
+        <div style="font-size: 1.6rem; margin-bottom: 0.5rem;">🏋️‍♂️</div>
+        <div style="font-weight: 700; color: #fff; margin-bottom: 0.35rem;">No hay socios registrados en el padrón</div>
+        <div style="font-size: 0.78rem; margin-bottom: 0.85rem;">Registra un socio para comenzar a registrar asistencias y aforo.</div>
+        <button type="button" class="btn-primary" onclick="document.getElementById('modalCheckinAthlete').classList.add('hidden'); document.getElementById('btnOpenNewAthleteModal').click();" style="padding: 0.45rem 1rem; font-size: 0.78rem; border-radius: 6px;">
+          <span>+ Registrar Primer Socio</span>
+        </button>
+      </div>
+    `;
+    return;
+  }
+
   if (filtered.length === 0) {
     container.innerHTML = `
       <div style="text-align: center; color: var(--text-dim); padding: 2rem; background: var(--bg-deep); border-radius: 0.75rem;">
@@ -1325,7 +1416,24 @@ function renderCRM() {
   tbody.innerHTML = '';
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron solicitudes de clase prueba.</td></tr>`;
+    if (prospects.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align: center; padding: 2.8rem 1rem;">
+            <div style="max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 0.65rem;">
+              <div style="font-size: 2.2rem;">📋</div>
+              <div style="font-weight: 700; color: #fff; font-size: 1rem;">No hay clases de prueba agendadas</div>
+              <div style="font-size: 0.8rem; color: var(--text-dim); line-height: 1.5;">La agenda de prospectos está en blanco. Registra una clase muestra para probar la confirmación, WhatsApp y conversión a socio.</div>
+              <button type="button" class="btn-primary" onclick="document.getElementById('btnOpenNewProspectModal').click()" style="margin-top: 0.6rem; padding: 0.55rem 1.25rem; font-size: 0.82rem; border-radius: 6px;">
+                <span>+ Agendar Primera Clase Prueba</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    } else {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron solicitudes con los filtros aplicados.</td></tr>`;
+    }
     return;
   }
 
@@ -1352,9 +1460,14 @@ function renderCRM() {
         </select>
       </td>
       <td>
-        <button class="action-btn-sm whatsapp" onclick="openWhatsAppContact('${p.name}', '${p.phone}', '${p.shift}')" title="Enviar confirmación a WhatsApp">
-          <span>💬 WhatsApp</span>
-        </button>
+        <div style="display: flex; align-items: center; gap: 0.4rem;">
+          <button class="action-btn-sm whatsapp" onclick="openWhatsAppContact('${p.name}', '${p.phone}', '${p.shift}')" title="Enviar confirmación a WhatsApp">
+            <span>💬 WhatsApp</span>
+          </button>
+          <button type="button" class="action-btn-sm delete" onclick="deleteProspect('${p.id}')" title="Eliminar registro de prueba" style="background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.35rem 0.55rem; border-radius: 4px; cursor: pointer; font-size: 0.78rem;">
+            <span>✕</span>
+          </button>
+        </div>
       </td>
     `;
     tbody.appendChild(tr);
@@ -1511,7 +1624,15 @@ window.updateProspectStatus = function(id, newStatus) {
     const today = new Date().toISOString().split('T')[0];
 
     if (existingIdx === -1) {
-      const newId = `AT-${String(athletes.length + 1).padStart(2, '0')}`;
+      let maxIdNum = 0;
+      athletes.forEach(a => {
+        const m = a.id && a.id.match(/^AT-(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxIdNum) maxIdNum = n;
+        }
+      });
+      const newId = `AT-${String(maxIdNum + 1).padStart(2, '0')}`;
 
       athletes.unshift({
         id: newId,
@@ -1599,7 +1720,24 @@ function renderAthletes() {
   tbody.innerHTML = '';
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron atletas registrados.</td></tr>`;
+    if (athletes.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 2.8rem 1rem;">
+            <div style="max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 0.65rem;">
+              <div style="font-size: 2.2rem;">🏋️‍♂️</div>
+              <div style="font-weight: 700; color: #fff; font-size: 1rem;">No hay socios registrados en el padrón</div>
+              <div style="font-size: 0.8rem; color: var(--text-dim); line-height: 1.5;">El padrón de atletas está en blanco. Puedes dar de alta un socio manualmente o convertir prospectos que asistieron a clase de prueba.</div>
+              <button type="button" class="btn-primary" onclick="document.getElementById('btnOpenNewAthleteModal').click()" style="margin-top: 0.6rem; padding: 0.55rem 1.25rem; font-size: 0.82rem; border-radius: 6px;">
+                <span>+ Registrar Primer Socio</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    } else {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron atletas con los filtros aplicados.</td></tr>`;
+    }
     return;
   }
 
@@ -1674,7 +1812,12 @@ function renderAthletes() {
         <span class="status-badge ${badgeClass}">${badgeText}</span>
       </td>
       <td>
-        ${paymentButtonHtml}
+        <div style="display: flex; align-items: center; gap: 0.4rem;">
+          ${paymentButtonHtml}
+          <button type="button" class="action-btn-sm delete" onclick="deleteAthlete('${a.id}')" title="Eliminar socio del padrón" style="background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.45rem 0.65rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; line-height: 1;">
+            <span>✕</span>
+          </button>
+        </div>
       </td>
     `;
     tbody.appendChild(tr);
@@ -1992,8 +2135,15 @@ function initModals() {
       const isPaid = status === 'al_corriente';
 
       let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
-      athletes = normalizeAthletesData(athletes);
-      const newId = `AT-${String(athletes.length + 1).padStart(2, '0')}`;
+      let maxIdNum = 0;
+      athletes.forEach(a => {
+        const m = a.id && a.id.match(/^AT-(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxIdNum) maxIdNum = n;
+        }
+      });
+      const newId = `AT-${String(maxIdNum + 1).padStart(2, '0')}`;
 
       athletes.unshift({
         id: newId,

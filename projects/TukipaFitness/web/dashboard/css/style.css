@@ -398,6 +398,30 @@ body {
   border-color: rgba(255, 255, 255, 0.2);
 }
 
+.btn-header-reset {
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.28);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.btn-header-reset:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+  color: #fff;
+}
+
+.btn-header-demo {
+  color: var(--turq-light);
+  border-color: rgba(0, 170, 173, 0.28);
+  background: rgba(0, 170, 173, 0.08);
+}
+
+.btn-header-demo:hover {
+  background: rgba(0, 170, 173, 0.2);
+  border-color: var(--turq);
+  color: #fff;
+}
+
 /* ==========================================================================
    NAVEGACIÓN POR PESTAÑAS
    ========================================================================== */
