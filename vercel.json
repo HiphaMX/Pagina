@@ -1101,7 +1101,7 @@
     },
     {
       "src": "/tukipa/dashboard/",
-      "dest": "/projects/TukipaFitness/web/dashboard/index.html"
+      "dest": "/projects/TukipaFitness/web/dashboard/"
     },
     {
       "src": "/tukipa/dashboard/(.*)",
@@ -1114,7 +1114,7 @@
     },
     {
       "src": "/tukipa/",
-      "dest": "/projects/TukipaFitness/web/index.html"
+      "dest": "/projects/TukipaFitness/web/"
     },
     {
       "src": "/tukipa/(.*)",
