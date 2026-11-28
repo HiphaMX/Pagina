@@ -269,6 +269,14 @@ function normalizeProspectsData(prospects) {
       p.origin = origins[idx % origins.length];
       changed = true;
     }
+    // Normalizar estatus anteriores al nuevo flujo
+    if (p.status === 'pendiente') {
+      p.status = 'confirmado';
+      changed = true;
+    } else if (p.status === 'asistio') {
+      p.status = 'por_definir';
+      changed = true;
+    }
   });
   if (changed) {
     localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
@@ -280,11 +288,11 @@ function initSeedData() {
   if (!localStorage.getItem(STORAGE_KEYS.PROSPECTS)) {
     const seedProspects = [
       { id: 'PR-101', name: 'Rodrigo Castellanos', phone: '523312457890', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Intermedio', origin: 'Google Maps', status: 'confirmado', date: '2026-11-26' },
-      { id: 'PR-102', name: 'Mariana Flores Solís', phone: '523321568943', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Principiante', origin: 'Instagram', status: 'pendiente', date: '2026-11-26' },
-      { id: 'PR-103', name: 'Carlos Eduardo Peña', phone: '523318904512', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Avanzado', origin: 'Recomendación', status: 'asistio', date: '2026-11-25' },
+      { id: 'PR-102', name: 'Mariana Flores Solís', phone: '523321568943', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Principiante', origin: 'Instagram', status: 'por_definir', date: '2026-11-26' },
+      { id: 'PR-103', name: 'Carlos Eduardo Peña', phone: '523318904512', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Avanzado', origin: 'Recomendación', status: 'cortesia', date: '2026-11-25' },
       { id: 'PR-104', name: 'Valeria Gómez Rivas', phone: '523314567823', shift: 'Sábado Comunitario (9:30 a 11:00 AM)', exp: 'Principiante', origin: 'Publicidad', status: 'inscrito', date: '2026-11-24' },
       { id: 'PR-105', name: 'Héctor Macías', phone: '523334561278', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Intermedio', origin: 'Instagram', status: 'confirmado', date: '2026-11-26' },
-      { id: 'PR-106', name: 'Daniela Montes', phone: '523329014567', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Principiante', origin: 'Google Maps', status: 'inscrito', date: '2026-11-23' }
+      { id: 'PR-106', name: 'Daniela Montes', phone: '523329014567', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Principiante', origin: 'Google Maps', status: 'no_inscribira', date: '2026-11-23' }
     ];
     localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(seedProspects));
   } else {
@@ -946,12 +954,7 @@ function renderCRM() {
   filtered.forEach(p => {
     const tr = document.createElement('tr');
 
-    let badgeClass = 'pending';
-    let badgeText = 'Pendiente';
-    if (p.status === 'confirmado') { badgeClass = 'confirmed'; badgeText = 'Confirmado'; }
-    if (p.status === 'asistio') { badgeClass = 'attended'; badgeText = 'Asistió'; }
-    if (p.status === 'cortesia') { badgeClass = 'cortesia'; badgeText = 'Cortesía $0'; }
-    if (p.status === 'inscrito') { badgeClass = 'enrolled'; badgeText = '★ Inscrito'; }
+    const statusVal = p.status || 'confirmado';
 
     tr.innerHTML = `
       <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--text-dim);">${p.id}</td>
@@ -962,12 +965,12 @@ function renderCRM() {
       <td>${getOriginBadge(p.origin || 'Instagram')}</td>
       <td style="font-size: 0.78rem; color: var(--text-muted);">${p.shift}</td>
       <td>
-        <select class="table-filter-select" onchange="updateProspectStatus('${p.id}', this.value)" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;">
-          <option value="pendiente" ${p.status === 'pendiente' ? 'selected' : ''}>Pendiente</option>
-          <option value="confirmado" ${p.status === 'confirmado' ? 'selected' : ''}>Confirmado</option>
-          <option value="asistio" ${p.status === 'asistio' ? 'selected' : ''}>Asistió</option>
-          <option value="cortesia" ${p.status === 'cortesia' ? 'selected' : ''}>Inscrito cortesía $0</option>
-          <option value="inscrito" ${p.status === 'inscrito' ? 'selected' : ''}>★ Inscrito ($400)</option>
+        <select class="select-status status-${statusVal}" onchange="updateProspectStatus('${p.id}', this.value)">
+          <option value="confirmado" ${statusVal === 'confirmado' ? 'selected' : ''}>Confirmado</option>
+          <option value="por_definir" ${statusVal === 'por_definir' || statusVal === 'asistio' ? 'selected' : ''}>Asistió a clase prueba (está por definir)</option>
+          <option value="cortesia" ${statusVal === 'cortesia' ? 'selected' : ''}>Asistió a clase prueba y se inscribió con cortesía</option>
+          <option value="inscrito" ${statusVal === 'inscrito' ? 'selected' : ''}>Asistió a clase prueba y se inscribió $400</option>
+          <option value="no_inscribira" ${statusVal === 'no_inscribira' ? 'selected' : ''}>No se inscribirá</option>
         </select>
       </td>
       <td>
@@ -1040,7 +1043,7 @@ window.updateProspectStatus = function(id, newStatus) {
   prospect.status = newStatus;
   localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
 
-  // Alta automática en Membresías Activas si se pasa a "Inscrito cortesía $0" o "★ Inscrito ($400)"
+  // Alta automática en Membresías Activas si se pasa a "cortesia" o "inscrito"
   // Transfiriendo automáticamente el origen del prospecto al registro del socio
   if ((newStatus === 'cortesia' || newStatus === 'inscrito') && oldStatus !== newStatus) {
     let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
@@ -1076,6 +1079,12 @@ window.updateProspectStatus = function(id, newStatus) {
     } else {
       showToastNotification(`${prospect.name} ya cuenta con registro en Membresías Activas.`, 'ℹ️');
     }
+  } else if (newStatus === 'no_inscribira') {
+    showToastNotification(`${prospect.name} marcado como "No se inscribirá".`, 'ℹ️');
+  } else if (newStatus === 'por_definir') {
+    showToastNotification(`${prospect.name}: Asistió a clase prueba (está por definir).`, '⏳');
+  } else if (newStatus === 'confirmado') {
+    showToastNotification(`${prospect.name}: Confirmado para clase prueba.`, '✅');
   }
 
   renderAll();

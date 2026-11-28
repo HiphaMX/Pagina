@@ -796,6 +796,62 @@ body {
   box-shadow: 0 0 10px rgba(244, 63, 94, 0.2);
 }
 
+/* Selectores de Estado en CRM */
+.select-status {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-deep);
+  color: #fff;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s;
+  max-width: 250px;
+}
+
+.select-status:focus {
+  border-color: var(--turq);
+}
+
+.select-status.status-confirmado {
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.select-status.status-por_definir {
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.select-status.status-cortesia {
+  color: #00c49f;
+  border-color: rgba(0, 196, 159, 0.45);
+  background: rgba(0, 196, 159, 0.1);
+  box-shadow: 0 0 10px rgba(0, 196, 159, 0.15);
+}
+
+.select-status.status-inscrito {
+  color: var(--turq-light);
+  border-color: var(--turq);
+  background: rgba(0, 170, 173, 0.12);
+  box-shadow: 0 0 10px rgba(0, 170, 173, 0.2);
+}
+
+.select-status.status-no_inscribira {
+  color: #94a3b8;
+  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.select-status option {
+  background: #10151f;
+  color: #fff;
+}
+
 /* Badges de Forma de Pago */
 .pay-badge {
   display: inline-flex;
