@@ -719,12 +719,20 @@ def test_10_moderator_and_magic_link_specialization():
         'alert-delivery-disabled' in editar_html and
         'Consumo en local' in editar_html
     )
+    has_catalog_header_customization = (
+        'edit-catalog-title' in editar_html and
+        'edit-catalog-subtitle' in editar_html and
+        'edit-catalog-desc' in editar_html and
+        'updateCatalogHeaderPreview' in editar_html and
+        'setCatalogTitlePreset' in editar_html and
+        'setCatalogSubtitlePreset' in editar_html
+    )
     
-    editar_specialization_ok = has_website_input and has_locked_phone_wa and has_product_dnd and has_menu_dnd and has_grip_handles and has_delivery_governance
+    editar_specialization_ok = has_website_input and has_locked_phone_wa and has_product_dnd and has_menu_dnd and has_grip_handles and has_delivery_governance and has_catalog_header_customization
     report_result(
-        "editar.html: Link a Sitio Web, Teléfono protegido, Drag & Drop y Gobernanza de eliminación de Domicilio",
+        "editar.html: Link a Sitio Web, Teléfono protegido, Drag & Drop, Domicilio y Títulos de Catálogo",
         editar_specialization_ok,
-        "Sitio web, teléfonos protegidos, D&D y Gobernanza de Domicilio verificados 100%"
+        "Sitio web, teléfonos protegidos, D&D, Domicilio y Títulos de Catálogo verificados 100%"
     )
     
     # 2. Validar especialización de admin.html (Consola de Moderación y Gobernanza Comercial)
@@ -982,6 +990,38 @@ def test_10_moderator_and_magic_link_specialization():
                 "Gobernanza de Servicio a Domicilio: desactivación total, persistencia y eliminación de insignias para consumo en local",
                 deliv_disabled_ok,
                 f"delivery_available: {reg.delivery_available} | coto_only: {reg.coto_only_delivery} | badge: {reg.delivery_badge}"
+            )
+
+            # 7. Personalización de Encabezado y Título del Catálogo desde Magic Link (elimina 'Propiedades y Servicios Destacados')
+            payload_step7 = {
+                "microsite_data": {
+                    "featured_section": {
+                        "subtitle": "CAFETERÍA DE ESPECIALIDAD",
+                        "title": "Especialidades de Café & Bebidas",
+                        "description": "Granos selectos y repostería artesanal recién horneada.",
+                        "products": [
+                            {"name": "Espresso Doble", "price": 45, "description": "Extracción perfecta"}
+                        ]
+                    }
+                }
+            }
+            res_put7 = client.put(f"/api/epicentro/self-service/{token}", json=payload_step7)
+            db.refresh(reg)
+            res_get7 = client.get(f"/api/epicentro/self-service/{token}")
+            data7 = res_get7.json() if res_get7.status_code == 200 else {}
+            feat_saved = data7.get("microsite_data", {}).get("featured_section", {})
+            
+            catalog_titles_ok = (
+                res_put7.status_code == 200 and
+                feat_saved.get("subtitle") == "CAFETERÍA DE ESPECIALIDAD" and
+                feat_saved.get("title") == "Especialidades de Café & Bebidas" and
+                feat_saved.get("description") == "Granos selectos y repostería artesanal recién horneada." and
+                "propiedades" not in feat_saved.get("title", "").lower()
+            )
+            report_result(
+                "Personalización del Catálogo: Antetítulo, Título y Descripción persistidos sin 'Propiedades...'",
+                catalog_titles_ok,
+                f"Sub: {feat_saved.get('subtitle')} | Título: {feat_saved.get('title')}"
             )
         finally:
             db.close()

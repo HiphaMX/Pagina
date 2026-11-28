@@ -182,6 +182,67 @@
           </button>
         </div>
 
+        <!-- ENCABEZADO Y TÍTULOS DEL CATÁLOGO / ESCAPARATE -->
+        <div class="bg-slate-50/80 rounded-2xl p-4 sm:p-5 border border-slate-200/90 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/60 pb-3">
+            <div>
+              <span class="text-[11px] font-black uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+                <i data-lucide="layout-template" class="w-3.5 h-3.5"></i>
+                <span>Títulos y Encabezado de tu Catálogo en el Escaparate</span>
+              </span>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Personaliza cómo se titula esta sección en tu escaparate público para que coincida exactamente con tu giro.
+              </p>
+            </div>
+            <!-- Live mini preview badge -->
+            <div class="bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs self-start sm:self-auto min-w-[200px]">
+              <span class="text-[10px] text-slate-400 font-bold block uppercase tracking-wider">Vista previa en tu escaparate:</span>
+              <span id="preview-catalog-subtitle" class="text-[10px] font-black text-emerald-700 uppercase tracking-widest block leading-tight">CATÁLOGO ACTIVO</span>
+              <span id="preview-catalog-title" class="text-xs font-black text-slate-900 block leading-tight">Catálogo de Productos & Servicios</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 1. Antetítulo / Subtítulo -->
+            <div class="space-y-1.5">
+              <label for="edit-catalog-subtitle" class="text-xs font-bold text-slate-700 block">
+                Antetítulo / Etiqueta Superior (Ej. CATÁLOGO ACTIVO, CAFETERÍA DE ESPECIALIDAD)
+              </label>
+              <input type="text" id="edit-catalog-subtitle" oninput="updateCatalogHeaderPreview()" placeholder="Ej. CATÁLOGO ACTIVO, CAFETERÍA DE ESPECIALIDAD, MENÚ DEL DÍA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white shadow-2xs">
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button type="button" onclick="setCatalogSubtitlePreset('CATÁLOGO ACTIVO')" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold transition-colors cursor-pointer">🏷️ Catálogo Activo</button>
+                <button type="button" onclick="setCatalogSubtitlePreset('CAFETERÍA DE ESPECIALIDAD')" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold transition-colors cursor-pointer">☕ Cafetería de Especialidad</button>
+                <button type="button" onclick="setCatalogSubtitlePreset('MENÚ Y PLATILLOS')" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold transition-colors cursor-pointer">🍽️ Menú & Platillos</button>
+                <button type="button" onclick="setCatalogSubtitlePreset('PRODUCTOS DESTACADOS')" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold transition-colors cursor-pointer">✨ Productos Destacados</button>
+                <button type="button" onclick="setCatalogSubtitlePreset('SERVICIOS PROFESIONALES')" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold transition-colors cursor-pointer">💼 Servicios</button>
+              </div>
+            </div>
+
+            <!-- 2. Título Principal -->
+            <div class="space-y-1.5">
+              <label for="edit-catalog-title" class="text-xs font-bold text-slate-700 block">
+                Título Principal de la Sección de Productos / Menú
+              </label>
+              <input type="text" id="edit-catalog-title" oninput="updateCatalogHeaderPreview()" placeholder="Ej. Especialidades de Café & Bebidas, Menú de la Casa, Productos Destacados" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white shadow-2xs">
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button type="button" onclick="setCatalogTitlePreset('Especialidades de Café & Bebidas')" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold transition-colors cursor-pointer">☕ Especialidades de Café</button>
+                <button type="button" onclick="setCatalogTitlePreset('Platillos y Especialidades')" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold transition-colors cursor-pointer">🍽️ Platillos y Menú</button>
+                <button type="button" onclick="setCatalogTitlePreset('Productos Destacados')" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold transition-colors cursor-pointer">✨ Productos Destacados</button>
+                <button type="button" onclick="setCatalogTitlePreset('Catálogo de Productos')" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold transition-colors cursor-pointer">📦 Catálogo de Productos</button>
+                <button type="button" onclick="setCatalogTitlePreset('Servicios Principales')" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-[10px] font-semibold transition-colors cursor-pointer">🛠️ Servicios</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Descripción o Lema Opcional -->
+          <div class="space-y-1.5 pt-1">
+            <label for="edit-catalog-desc" class="text-xs font-bold text-slate-700 block">
+              Descripción o Lema del Catálogo (Opcional)
+            </label>
+            <input type="text" id="edit-catalog-desc" oninput="updateCatalogHeaderPreview()" placeholder="Ej. Conoce nuestras opciones disponibles y realiza tu pedido directo a nuestro WhatsApp." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white shadow-2xs">
+          </div>
+        </div>
+
         <!-- CONTENEDOR DE PRODUCTOS -->
         <div id="products-list" class="space-y-4">
           <!-- Renderizado dinámicamente -->
@@ -671,6 +732,32 @@
           : (Array.isArray(md.featured_products) ? [...md.featured_products] : []);
         renderProducts();
 
+        // Encabezado del Catálogo Destacado (Subtítulo, Título y Descripción)
+        const isProfessionalOrService = currentBiz.category_slug === "servicios-profesionales" || currentBiz.category_slug === "servicios-hogar" || (currentBiz.subcategory_slug || "").includes("inmobiliario");
+        let initialSub = feat.subtitle || "CATÁLOGO ACTIVO";
+        let initialTitle = feat.title || (isProfessionalOrService ? "Servicios Destacados" : "Catálogo de Productos & Servicios");
+        let initialDesc = feat.description || "";
+        
+        // Saneamiento de textos residuales de plantilla residencial en giros de alimentos/café:
+        const bizNameLower = (currentBiz.business_name || "").toLowerCase();
+        const isCafeOrFood = currentBiz.category_slug === "comida" || currentBiz.category_slug === "abarrotes" || bizNameLower.includes("coffee") || bizNameLower.includes("café") || bizNameLower.includes("bar");
+        if (isCafeOrFood) {
+          if (initialTitle.toLowerCase().includes("propiedades") || initialTitle.toLowerCase().includes("selección destacada")) {
+            initialTitle = "Especialidades de Café & Bebidas";
+          }
+          if (initialSub.toLowerCase().includes("residencial") || initialSub.toLowerCase().includes("lotes")) {
+            initialSub = "CAFETERÍA DE ESPECIALIDAD";
+          }
+        }
+
+        const subInput = document.getElementById("edit-catalog-subtitle");
+        const titleInput = document.getElementById("edit-catalog-title");
+        const descInput = document.getElementById("edit-catalog-desc");
+        if (subInput) subInput.value = initialSub;
+        if (titleInput) titleInput.value = initialTitle;
+        if (descInput) descInput.value = initialDesc;
+        if (window.updateCatalogHeaderPreview) window.updateCatalogHeaderPreview();
+
         // Secciones de Menú Sin Foto
         menuSections = (md.other_products_sections && Array.isArray(md.other_products_sections) && md.other_products_sections.length > 0)
           ? JSON.parse(JSON.stringify(md.other_products_sections))
@@ -873,6 +960,36 @@
         if (!productsList[idx]) return;
         productsList[idx].price = isQuote ? "Cotizar" : 100.0;
         renderProducts();
+      };
+
+      // --- PERSONALIZACIÓN DEL ENCABEZADO DEL CATÁLOGO ---
+      window.updateCatalogHeaderPreview = function() {
+        const subEl = document.getElementById("edit-catalog-subtitle");
+        const titleEl = document.getElementById("edit-catalog-title");
+        const prevSub = document.getElementById("preview-catalog-subtitle");
+        const prevTitle = document.getElementById("preview-catalog-title");
+        if (prevSub && subEl) {
+          prevSub.textContent = subEl.value.trim() || "CATÁLOGO ACTIVO";
+        }
+        if (prevTitle && titleEl) {
+          prevTitle.textContent = titleEl.value.trim() || "Catálogo de Productos & Servicios";
+        }
+      };
+
+      window.setCatalogSubtitlePreset = function(val) {
+        const el = document.getElementById("edit-catalog-subtitle");
+        if (el) {
+          el.value = val;
+          window.updateCatalogHeaderPreview();
+        }
+      };
+
+      window.setCatalogTitlePreset = function(val) {
+        const el = document.getElementById("edit-catalog-title");
+        if (el) {
+          el.value = val;
+          window.updateCatalogHeaderPreview();
+        }
       };
 
       // --- GESTIÓN DE PRODUCTOS ---
@@ -1562,19 +1679,17 @@
         const existingMd = (currentBiz && currentBiz.microsite_data) || {};
         const existingFeat = existingMd.featured_section || {};
 
-        // Limpiar placeholders residuales de cocina/artesanales
-        let featSubtitle = existingFeat.subtitle || "CATÁLOGO ACTIVO";
-        if (featSubtitle.toLowerCase().includes("lotes") || featSubtitle.toLowerCase().includes("mano")) {
-          featSubtitle = "VENTA & RENTA RESIDENCIAL DE ALTA GAMA";
-        }
-        let featTitle = existingFeat.title || "Propiedades y Servicios Destacados";
-        if (featTitle.toLowerCase().includes("selección destacada")) {
-          featTitle = "Propiedades Destacadas en Cotos";
-        }
-        let featDesc = existingFeat.description || "";
-        if (featDesc.toLowerCase().includes("ingredientes")) {
-          featDesc = "";
-        }
+        // Títulos personalizados de la sección del catálogo
+        const catalogSubtitleInput = document.getElementById("edit-catalog-subtitle");
+        const catalogTitleInput = document.getElementById("edit-catalog-title");
+        const catalogDescInput = document.getElementById("edit-catalog-desc");
+
+        let featSubtitle = catalogSubtitleInput ? catalogSubtitleInput.value.trim() : (existingFeat.subtitle || "CATÁLOGO ACTIVO");
+        let featTitle = catalogTitleInput ? catalogTitleInput.value.trim() : (existingFeat.title || "Catálogo de Productos & Servicios");
+        let featDesc = catalogDescInput ? catalogDescInput.value.trim() : (existingFeat.description || "");
+
+        if (!featSubtitle) featSubtitle = "CATÁLOGO ACTIVO";
+        if (!featTitle) featTitle = "Catálogo de Productos & Servicios";
 
         const scheduleVal = document.getElementById("edit-schedule").value.trim();
         // Teléfono y WhatsApp son credenciales protegidas: se preservan los valores verificados

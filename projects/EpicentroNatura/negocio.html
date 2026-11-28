@@ -698,21 +698,23 @@
         : [];
 
       if (featSection) {
-        let stitle = featSection.title || "Catálogo de Productos & Servicios";
-        let ssubtitle = featSection.subtitle || "CATÁLOGO ACTIVO";
-        let sdesc = featSection.description || "";
-        const isProfessionalOrService = reg.category_slug === "servicios-profesionales" || reg.category_slug === "servicios-hogar" || (reg.subcategory_slug || "").includes("inmobiliario");
-        if (isProfessionalOrService) {
-          if (ssubtitle.toLowerCase().includes("lotes") || ssubtitle.toLowerCase().includes("mano")) {
-            ssubtitle = "VENTA & RENTA RESIDENCIAL DE ALTA GAMA";
-          }
-          if (sdesc.toLowerCase().includes("ingredientes")) {
-            sdesc = "Propiedades de autor en Los Robles Residencial y cotos de la zona Mariano Otero.";
-          }
-          if (stitle.toLowerCase().includes("selección destacada")) {
-            stitle = "Propiedades Destacadas en Cotos";
-          }
+        let stitle = (featSection.title || "").trim();
+        let ssubtitle = (featSection.subtitle || "").trim();
+        let sdesc = (featSection.description || "").trim();
+
+        const isRealEstate = (reg.subcategory_slug || "").includes("inmobiliario") || (reg.category_slug || "").includes("inmobiliario");
+        const isFoodOrCafe = reg.category_slug === "comida" || reg.category_slug === "abarrotes" || (reg.business_name || "").toLowerCase().includes("coffee") || (reg.business_name || "").toLowerCase().includes("café");
+
+        if (!isRealEstate && stitle.toLowerCase().includes("propiedades")) {
+          stitle = isFoodOrCafe ? "Especialidades de Café & Bebidas" : "Catálogo de Productos & Servicios";
         }
+        if (!stitle) {
+          stitle = isFoodOrCafe ? "Especialidades de Café & Bebidas" : "Catálogo de Productos & Servicios";
+        }
+        if (!ssubtitle) {
+          ssubtitle = isFoodOrCafe ? "CAFETERÍA DE ESPECIALIDAD" : "CATÁLOGO ACTIVO";
+        }
+
         if (featTitle) featTitle.textContent = stitle;
         if (featSubtitle) featSubtitle.textContent = ssubtitle;
         if (featDesc) featDesc.textContent = sdesc;

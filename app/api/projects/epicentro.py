@@ -1582,14 +1582,23 @@ def update_self_service_business(
         if isinstance(md, dict):
             feat = md.get("featured_section", {})
             if isinstance(feat, dict):
-                # Sanitizar textos culinarios accidentales en comercios que no son de comida
+                # Sanitizar textos accidentales cruzados respetando la prioridad de personalización del comerciante
                 is_service = (reg.category_slug in ["servicios-profesionales", "servicios-hogar", "educacion"]) or ("inmob" in (reg.subcategory_slug or "").lower())
-                if "ingredientes" in (feat.get("description") or "").lower():
+                is_food_or_cafe = (reg.category_slug in ["comida", "abarrotes"]) or any(k in (reg.business_name or "").lower() for k in ["coffee", "café", "bar", "restaurante"])
+                
+                if is_service and "ingredientes" in (feat.get("description") or "").lower():
                     feat["description"] = payload.description or ""
                 if is_service and ("lotes" in (feat.get("subtitle") or "").lower() or "artesanales" in (feat.get("subtitle") or "").lower()):
                     feat["subtitle"] = "VENTA & RENTA RESIDENCIAL DE ALTA GAMA" if "inmob" in (reg.subcategory_slug or "").lower() else "SERVICIOS DESTACADOS"
                 if is_service and "selección destacada" in (feat.get("title") or "").lower():
                     feat["title"] = "Propiedades Destacadas en Cotos" if "inmob" in (reg.subcategory_slug or "").lower() else "Servicios Destacados"
+                
+                # Si es un comercio de alimentos/café y traía residual de "propiedades", limpiar
+                if is_food_or_cafe and "propiedades" in (feat.get("title") or "").lower():
+                    feat["title"] = "Especialidades de Café & Bebidas" if ("coffee" in (reg.business_name or "").lower() or "café" in (reg.business_name or "").lower()) else "Catálogo de Productos"
+                if is_food_or_cafe and ("residencial" in (feat.get("subtitle") or "").lower() or "lotes" in (feat.get("subtitle") or "").lower()):
+                    feat["subtitle"] = "CAFETERÍA DE ESPECIALIDAD" if ("coffee" in (reg.business_name or "").lower() or "café" in (reg.business_name or "").lower()) else "CATÁLOGO ACTIVO"
+                    
                 md["featured_section"] = feat
 
             if payload.payment_method is not None:
