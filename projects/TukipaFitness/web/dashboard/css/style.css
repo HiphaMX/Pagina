@@ -789,6 +789,85 @@ body {
   border: 1px solid rgba(244, 63, 94, 0.3);
 }
 
+.status-badge.recargo {
+  background: rgba(244, 63, 94, 0.2);
+  color: #fb7185;
+  border: 1px solid rgba(244, 63, 94, 0.5);
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.2);
+}
+
+/* Badges de Forma de Pago */
+.pay-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.pay-badge.transferencia {
+  background: rgba(59, 130, 246, 0.12);
+  color: #60a5fa;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.pay-badge.terminal {
+  background: rgba(168, 85, 247, 0.12);
+  color: #c084fc;
+  border-color: rgba(168, 85, 247, 0.3);
+}
+
+.pay-badge.efectivo {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.pay-badge.cortesia {
+  background: rgba(0, 170, 173, 0.15);
+  color: var(--turq-light);
+  border-color: rgba(0, 170, 173, 0.35);
+}
+
+/* Banner de Regla de Renovación */
+.renewal-policy-banner {
+  background: rgba(0, 170, 173, 0.05);
+  border: 1px solid rgba(0, 170, 173, 0.22);
+  border-radius: 0.85rem;
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.renewal-policy-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #000;
+  background: var(--turq);
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.renewal-policy-text {
+  font-size: 0.78rem;
+  color: var(--text-main);
+  line-height: 1.45;
+  flex: 1;
+}
+
 /* Botones de acción en tabla */
 .action-btn-sm {
   background: rgba(255, 255, 255, 0.05);

@@ -141,16 +141,20 @@ function initSeedData() {
 
   if (!localStorage.getItem(STORAGE_KEYS.ATHLETES)) {
     const seedAthletes = [
-      { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', shift: 'Matutino', status: 'al_corriente', renewDate: '2026-12-18' },
-      { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', shift: 'Vespertino', status: 'al_corriente', renewDate: '2027-04-10' },
-      { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', shift: 'Matutino', status: 'al_corriente', renewDate: '2027-10-01' },
-      { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', shift: 'Vespertino', status: 'por_vencer', renewDate: '2026-11-29' },
-      { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', shift: 'Matutino', status: 'al_corriente', renewDate: '2026-12-05' },
-      { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', shift: 'Vespertino', status: 'vencida', renewDate: '2026-11-22' },
-      { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', shift: 'Matutino', status: 'al_corriente', renewDate: '2026-12-15' },
-      { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', shift: 'Vespertino', status: 'al_corriente', renewDate: '2027-03-25' }
+      { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', joinDate: '2026-08-01', paymentMethod: 'Transferencia', status: 'al_corriente' },
+      { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', joinDate: '2026-05-01', paymentMethod: 'Terminal', status: 'al_corriente' },
+      { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', joinDate: '2026-01-01', paymentMethod: 'Transferencia', status: 'al_corriente' },
+      { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', joinDate: '2026-09-01', paymentMethod: 'Efectivo', status: 'por_vencer' },
+      { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', joinDate: '2026-07-01', paymentMethod: 'Terminal', status: 'al_corriente' },
+      { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', joinDate: '2026-06-01', paymentMethod: 'Efectivo', status: 'recargo' },
+      { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', joinDate: '2026-04-01', paymentMethod: 'Transferencia', status: 'al_corriente' },
+      { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', joinDate: '2026-03-01', paymentMethod: 'Terminal', status: 'al_corriente' }
     ];
     localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(seedAthletes));
+  } else {
+    // Normalizar atletas existentes en almacenamiento local
+    let currentAthletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+    normalizeAthletesData(currentAthletes);
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.ATTENDANCE)) {
@@ -296,8 +300,8 @@ function renderKPIs() {
   const attendance = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE) || '[]');
   const gear = JSON.parse(localStorage.getItem(STORAGE_KEYS.GEAR) || '[]');
 
-  // Atletas activos
-  const activeCount = athletes.filter(a => a.status === 'al_corriente').length;
+  // Atletas activos (al corriente, en periodo o con recargo)
+  const activeCount = athletes.filter(a => a.status === 'al_corriente' || a.status === 'por_vencer' || a.status === 'recargo' || a.status === 'vencida').length;
   const kpiAthletes = document.getElementById('kpiAthletesVal');
   if (kpiAthletes) kpiAthletes.textContent = activeCount;
 
@@ -443,6 +447,35 @@ function showToastNotification(text, icon = '✨') {
   }, 4200);
 }
 
+function normalizeAthletesData(athletes) {
+  let changed = false;
+  athletes.forEach(a => {
+    if (!a.joinDate) {
+      a.joinDate = a.renewDate ? a.renewDate : '2026-10-01';
+      changed = true;
+    }
+    if (!a.paymentMethod) {
+      if (a.plan && a.plan.includes('Cortesía')) a.paymentMethod = 'Cortesía';
+      else if (a.id === 'AT-02' || a.id === 'AT-05' || a.id === 'AT-08') a.paymentMethod = 'Terminal';
+      else if (a.id === 'AT-04' || a.id === 'AT-06') a.paymentMethod = 'Efectivo';
+      else a.paymentMethod = 'Transferencia';
+      changed = true;
+    }
+    if (a.status === 'vencida') {
+      a.status = 'recargo';
+      changed = true;
+    }
+    if (a.shift) {
+      delete a.shift;
+      changed = true;
+    }
+  });
+  if (changed) {
+    localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
+  }
+  return athletes;
+}
+
 window.updateProspectStatus = function(id, newStatus) {
   const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
   const idx = prospects.findIndex(p => p.id === id);
@@ -455,7 +488,8 @@ window.updateProspectStatus = function(id, newStatus) {
 
   // Alta automática en Membresías Activas si se pasa a "Inscrito cortesía $0" o "★ Inscrito ($400)"
   if ((newStatus === 'cortesia' || newStatus === 'inscrito') && oldStatus !== newStatus) {
-    const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+    let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+    athletes = normalizeAthletesData(athletes);
     const pPhone = (prospect.phone || '').replace(/[^0-9]/g, '');
     const pName = (prospect.name || '').toLowerCase().trim();
 
@@ -467,27 +501,18 @@ window.updateProspectStatus = function(id, newStatus) {
 
     if (!alreadyExists) {
       const newId = `AT-${String(athletes.length + 1).padStart(2, '0')}`;
-      const nextMonth = new Date();
-      nextMonth.setDate(nextMonth.getDate() + 30);
-      const renewDate = nextMonth.toISOString().split('T')[0];
-
+      const today = new Date().toISOString().split('T')[0];
       const planName = newStatus === 'cortesia' ? 'Membresía Cortesía ($0)' : 'Plan Mensual ($790)';
-
-      let shiftVal = 'Matutino';
-      if (prospect.shift && prospect.shift.toLowerCase().includes('vespertino')) {
-        shiftVal = 'Vespertino';
-      } else if (prospect.shift && prospect.shift.toLowerCase().includes('sábado')) {
-        shiftVal = 'Sábado';
-      }
+      const payMethod = newStatus === 'cortesia' ? 'Cortesía' : 'Transferencia';
 
       athletes.unshift({
         id: newId,
         name: prospect.name,
         phone: prospect.phone,
         plan: planName,
-        shift: shiftVal,
-        status: 'al_corriente',
-        renewDate: renewDate
+        joinDate: today,
+        paymentMethod: payMethod,
+        status: 'al_corriente'
       });
 
       localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
@@ -509,7 +534,8 @@ window.openWhatsAppContact = function(name, phone, shift) {
 
 /* --- Membresías Activas --- */
 function renderAthletes() {
-  const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+  let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+  athletes = normalizeAthletesData(athletes);
   const tbody = document.getElementById('athletesTableBody');
   const searchInput = document.getElementById('athleteSearchInput');
   const filterSelect = document.getElementById('athleteFilterSelect');
@@ -520,15 +546,18 @@ function renderAthletes() {
   const filterVal = filterSelect ? filterSelect.value : 'all';
 
   const filtered = athletes.filter(a => {
-    const matchesSearch = a.name.toLowerCase().includes(searchTerm) || a.phone.includes(searchTerm);
-    const matchesFilter = filterVal === 'all' || a.status === filterVal || a.plan.includes(filterVal);
+    const matchesSearch = a.name.toLowerCase().includes(searchTerm) || (a.phone || '').includes(searchTerm) || a.id.toLowerCase().includes(searchTerm);
+    const matchesFilter = filterVal === 'all' ||
+      a.status === filterVal ||
+      a.plan.includes(filterVal) ||
+      (a.paymentMethod && a.paymentMethod.toLowerCase() === filterVal.toLowerCase());
     return matchesSearch && matchesFilter;
   });
 
   tbody.innerHTML = '';
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron atletas registrados.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron atletas registrados.</td></tr>`;
     return;
   }
 
@@ -537,20 +566,73 @@ function renderAthletes() {
 
     let badgeClass = 'confirmed';
     let badgeText = 'Al Corriente';
-    if (a.status === 'por_vencer') { badgeClass = 'pending'; badgeText = 'Por Vencer'; }
-    if (a.status === 'vencida') { badgeClass = 'expired'; badgeText = 'Vencida'; }
+    if (a.status === 'por_vencer') {
+      badgeClass = 'pending';
+      badgeText = 'Periodo Días 1-5';
+    } else if (a.status === 'recargo' || a.status === 'vencida') {
+      badgeClass = 'recargo';
+      badgeText = 'Vencida (+ $200 recargo)';
+    }
+
+    let payClass = 'transferencia';
+    let payIcon = '📲';
+    const payMethod = a.paymentMethod || 'Transferencia';
+    if (payMethod.toLowerCase().includes('terminal') || payMethod.toLowerCase().includes('tarjeta')) {
+      payClass = 'terminal';
+      payIcon = '💳';
+    } else if (payMethod.toLowerCase().includes('efectivo')) {
+      payClass = 'efectivo';
+      payIcon = '💵';
+    } else if (payMethod.toLowerCase().includes('cortesía') || payMethod.toLowerCase().includes('cortesia')) {
+      payClass = 'cortesia';
+      payIcon = '🎁';
+    }
+
+    const joinDate = a.joinDate || a.renewDate || '2026-10-01';
 
     tr.innerHTML = `
       <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--turq-light);">${a.id}</td>
-      <td style="font-weight: 700; color: #fff;">${a.name}</td>
+      <td>
+        <div style="font-weight: 700; color: #fff;">${a.name}</div>
+        <div style="font-size: 0.7rem; color: var(--text-dim);">${a.phone || ''}</div>
+      </td>
       <td style="font-weight: 600; color: var(--turq-light); font-size: 0.78rem;">${a.plan}</td>
-      <td style="font-size: 0.78rem; color: var(--text-muted);">${a.shift}</td>
-      <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted);">${a.renewDate}</td>
-      <td><span class="status-badge ${badgeClass}">${badgeText}</span></td>
+      <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted);">${joinDate}</td>
+      <td>
+        <span class="pay-badge ${payClass}">${payIcon} ${payMethod}</span>
+      </td>
+      <td>
+        <span class="status-badge ${badgeClass}">${badgeText}</span>
+      </td>
+      <td>
+        <select class="table-filter-select" onchange="updateAthleteStatus('${a.id}', this.value)" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;">
+          <option value="al_corriente" ${a.status === 'al_corriente' ? 'selected' : ''}>Al Corriente</option>
+          <option value="por_vencer" ${a.status === 'por_vencer' ? 'selected' : ''}>Días 1-5 Hábiles</option>
+          <option value="recargo" ${(a.status === 'recargo' || a.status === 'vencida') ? 'selected' : ''}>Recargo +$200</option>
+        </select>
+      </td>
     `;
     tbody.appendChild(tr);
   });
 }
+
+window.updateAthleteStatus = function(id, newStatus) {
+  let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+  const idx = athletes.findIndex(a => a.id === id);
+  if (idx !== -1) {
+    athletes[idx].status = newStatus;
+    localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
+    renderAll();
+    const athleteName = athletes[idx].name;
+    if (newStatus === 'recargo') {
+      showToastNotification(`Recargo extemporáneo de $200 aplicado a ${athleteName}.`, '⚠️');
+    } else if (newStatus === 'al_corriente') {
+      showToastNotification(`Pago registrado. ${athleteName} al corriente.`, '✅');
+    } else {
+      showToastNotification(`Estatus actualizado para ${athleteName}.`, 'ℹ️');
+    }
+  }
+};
 
 /* --- Bitácora Incidencias y Mantenimiento --- */
 function renderGearChecklist() {
@@ -677,9 +759,15 @@ function initModals() {
   const btnOpenAthlete = document.getElementById('btnOpenNewAthleteModal');
   const modalAthlete = document.getElementById('modalNewAthlete');
   const formAthlete = document.getElementById('formNewAthlete');
+  const joinDateInput = document.getElementById('athleteJoinDate');
 
   if (btnOpenAthlete && modalAthlete) {
-    btnOpenAthlete.addEventListener('click', () => modalAthlete.classList.remove('hidden'));
+    btnOpenAthlete.addEventListener('click', () => {
+      if (joinDateInput && !joinDateInput.value) {
+        joinDateInput.value = new Date().toISOString().split('T')[0];
+      }
+      modalAthlete.classList.remove('hidden');
+    });
   }
 
   if (formAthlete) {
@@ -688,20 +776,29 @@ function initModals() {
       const name = document.getElementById('athleteName').value.trim();
       const phone = document.getElementById('athletePhone').value.trim();
       const plan = document.getElementById('athletePlan').value;
-      const shift = document.getElementById('athleteShift').value;
+      const joinDate = document.getElementById('athleteJoinDate').value || new Date().toISOString().split('T')[0];
+      const paymentMethod = document.getElementById('athletePaymentMethod').value;
+      const status = document.getElementById('athleteStatus').value;
 
-      const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+      let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+      athletes = normalizeAthletesData(athletes);
       const newId = `AT-${String(athletes.length + 1).padStart(2, '0')}`;
-      
-      const nextMonth = new Date();
-      nextMonth.setDate(nextMonth.getDate() + 30);
-      const renewDate = nextMonth.toISOString().split('T')[0];
 
-      athletes.unshift({ id: newId, name, phone, plan, shift, status: 'al_corriente', renewDate });
+      athletes.unshift({
+        id: newId,
+        name,
+        phone,
+        plan,
+        joinDate,
+        paymentMethod,
+        status
+      });
+
       localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
 
       formAthlete.reset();
       modalAthlete.classList.add('hidden');
+      showToastNotification(`Membresía registrada para ${name} (${plan})`, '🎉');
       renderAll();
     });
   }
@@ -813,12 +910,18 @@ function initEventListeners() {
   const btnExportAthletes = document.getElementById('btnExportAthletes');
   if (btnExportAthletes) {
     btnExportAthletes.addEventListener('click', () => {
-      const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
-      let csv = 'ID,Nombre,Telefono,Plan,Turno,Estado,Renovacion\n';
+      let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+      athletes = normalizeAthletesData(athletes);
+      let csv = 'ID,Nombre,Telefono,Plan,Fecha_Ingreso,Forma_Pago,Estado\n';
       athletes.forEach(a => {
-        csv += `"${a.id}","${a.name}","${a.phone}","${a.plan}","${a.shift}","${a.status}","${a.renewDate}"\n`;
+        const jDate = a.joinDate || a.renewDate || '2026-10-01';
+        const pMethod = a.paymentMethod || 'Transferencia';
+        let st = 'Al Corriente';
+        if (a.status === 'recargo' || a.status === 'vencida') st = 'Con Recargo +$200';
+        else if (a.status === 'por_vencer') st = 'Periodo Días 1-5';
+        csv += `"${a.id}","${a.name}","${a.phone}","${a.plan}","${jDate}","${pMethod}","${st}"\n`;
       });
-      downloadFile(csv, 'atletas_tukipa_fitness.csv', 'text/csv');
+      downloadFile(csv, 'membresias_activas_tukipa.csv', 'text/csv');
     });
   }
 }
