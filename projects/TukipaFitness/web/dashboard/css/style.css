@@ -1468,6 +1468,18 @@ body {
   animation: pulseDot 1.8s infinite;
 }
 
+.class-active-badge.badge-closed {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.18);
+  color: #fef3c7;
+}
+
+.class-active-badge.badge-closed .class-pulse-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+}
+
 .class-schedule-info {
   font-size: 0.8rem;
   color: var(--text-muted);

@@ -38,17 +38,26 @@ const CLASS_SCHEDULES = [
 
 function getCurrentClassInfo(targetDate = null) {
   const now = targetDate || new Date();
-  const options = { timeZone: 'America/Mexico_City', hour12: false, weekday: 'short', hour: 'numeric', minute: 'numeric' };
-  const formatter = new Intl.DateTimeFormat('es-MX', options);
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Mexico_City',
+    hour12: false,
+    weekday: 'short',
+    hour: 'numeric',
+    minute: 'numeric'
+  });
   const parts = formatter.formatToParts(now);
 
   let weekday = now.getDay();
   let hour = now.getHours();
   let minute = now.getMinutes();
 
+  const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
   for (const part of parts) {
     if (part.type === 'hour') hour = parseInt(part.value, 10);
     if (part.type === 'minute') minute = parseInt(part.value, 10);
+    if (part.type === 'weekday' && dayMap[part.value] !== undefined) {
+      weekday = dayMap[part.value];
+    }
   }
 
   const totalMins = hour * 60 + minute;
@@ -57,112 +66,221 @@ function getCurrentClassInfo(targetDate = null) {
   let nextClass = null;
   let resetMins = null;
   let resetTimeLabel = '';
+  let statusBadgeText = '';
+  let scheduleInfoHtml = '';
+  let countdownText = '';
 
-  // CASO ESPECIAL SÁBADO: Solo 1 clase comunitaria (9:30 AM a 11:00 AM)
+  // =========================================================================
+  // CASO ESPECIAL SÁBADO (weekday === 6)
+  // Solo 1 clase comunitaria matutina (9:30 AM a 11:00 AM). NO HAY TURNO VESPERTINO.
+  // =========================================================================
   if (weekday === 6) {
-    const satClass = CLASS_SCHEDULES.find(c => c.id === 'c_sat');
-    if (totalMins >= 560 && totalMins < 660) { // 9:20 AM a 11:00 AM
+    const satClass = CLASS_SCHEDULES.find(c => c.id === 'c_sat') || {
+      id: 'c_sat', label: '09:30 AM - 11:00 AM', short: '9:30 AM', startHour: 9, startMin: 30, endHour: 11, endMin: 0, block: 'Sábado Comunitario'
+    };
+
+    if (totalMins < 560) { // Sábado antes de las 9:20 AM
+      activeClass = null;
+      nextClass = satClass;
+      resetMins = 560 - totalMins;
+      const h = Math.floor(resetMins / 60);
+      const m = resetMins % 60;
+      const timeStr = h > 0 ? `${h}h ${m}m` : `${m} min`;
+      resetTimeLabel = '09:20 AM (Abre 9:30 AM)';
+      statusBadgeText = 'BOX EN PAUSA · Próxima: Sábado Comunitario 09:30 AM';
+      scheduleInfoHtml = '<strong>Sábado Comunitario</strong> · Sesión única: 9:30 AM a 11:00 AM (Sin clases por la tarde)';
+      countdownText = `⏱️ Próxima apertura de recepción: <strong>09:20 AM</strong> (en ${timeStr})`;
+    } else if (totalMins >= 560 && totalMins < 660) { // Sábado 9:20 AM a 11:00 AM (Clase en curso)
       activeClass = satClass;
       nextClass = null;
       resetMins = 660 - totalMins;
       resetTimeLabel = '11:00 AM (Cierre Sábado)';
-    } else if (totalMins < 560) {
-      nextClass = satClass;
-      resetTimeLabel = '09:20 AM (Abre 9:30 AM)';
-    } else {
-      nextClass = CLASS_SCHEDULES[0];
+      statusBadgeText = 'CLASE ACTIVA: 09:30 AM - 11:00 AM (Sábado Comunitario)';
+      scheduleInfoHtml = '<strong>Sábado Comunitario en curso</strong> · Cierre de instalaciones a las 11:00 AM';
+      countdownText = `⏱️ Cierre de turno y del box a las <strong>11:00 AM</strong> (en ${resetMins} min)`;
+    } else { // Sábado después de las 11:00 AM: NO HAY CLASES POR LA TARDE
+      activeClass = null;
+      nextClass = CLASS_SCHEDULES[0]; // Lunes 06:00 AM
+      // Minutos hasta la apertura de recepción el lunes a las 05:50 AM (350 mins):
+      const minsLeftSaturday = 1440 - totalMins;
+      const minsSunday = 1440;
+      const minsMondayOpening = 350;
+      resetMins = minsLeftSaturday + minsSunday + minsMondayOpening;
+      const h = Math.floor(resetMins / 60);
+      const m = resetMins % 60;
       resetTimeLabel = 'Lunes 05:50 AM';
+      statusBadgeText = 'BOX CERRADO · Próxima clase: Lunes 06:00 AM';
+      scheduleInfoHtml = '<strong>Sábado tarde: Sin clases</strong> · Domingo descanso · Reanudamos lunes 6:00 AM';
+      countdownText = `⏱️ Próxima apertura de recepción: <strong>Lunes 05:50 AM</strong> (en ${h}h ${m}m)`;
     }
+
     return {
       activeClass,
       nextClass,
       totalMins,
-      resetMins: resetMins !== null ? Math.max(0, resetMins) : null,
+      resetMins,
       resetTimeLabel,
+      statusBadgeText,
+      scheduleInfoHtml,
+      countdownText,
       isOperating: activeClass !== null
     };
   }
 
-  // CASO DOMINGO: Cierre completo
+  // =========================================================================
+  // CASO DOMINGO (weekday === 0): Instalaciones completamente cerradas
+  // =========================================================================
   if (weekday === 0) {
+    activeClass = null;
+    nextClass = CLASS_SCHEDULES[0];
+    const minsLeftSunday = 1440 - totalMins;
+    const minsMondayOpening = 350;
+    resetMins = minsLeftSunday + minsMondayOpening;
+    const h = Math.floor(resetMins / 60);
+    const m = resetMins % 60;
+    resetTimeLabel = 'Lunes 05:50 AM';
+    statusBadgeText = 'DOMINGO DESCANSO · Próxima: Lunes 06:00 AM';
+    scheduleInfoHtml = '<strong>Domingo: Box cerrado</strong> · Reanudamos actividades lunes a las 6:00 AM';
+    countdownText = `⏱️ Próxima apertura de recepción: <strong>Lunes 05:50 AM</strong> (en ${h}h ${m}m)`;
+
     return {
-      activeClass: null,
-      nextClass: CLASS_SCHEDULES[0],
+      activeClass,
+      nextClass,
       totalMins,
-      resetMins: null,
-      resetTimeLabel: 'Lunes 05:50 AM',
+      resetMins,
+      resetTimeLabel,
+      statusBadgeText,
+      scheduleInfoHtml,
+      countdownText,
       isOperating: false
     };
   }
 
-  // LUNES A VIERNES: Ventana de check-in: Abre 10 minutos antes (XX:50) y se reinicia 10 min antes de la siguiente clase
-  if (totalMins >= 350 && totalMins < 410) { // 5:50 AM a 6:50 AM
-    activeClass = CLASS_SCHEDULES[0]; // c06 (6:00 - 7:00 AM)
+  // =========================================================================
+  // LUNES A VIERNES: 10 Clases de 1 Hora (4 matutinas: 6-10 AM, 6 vespertinas: 4-10 PM)
+  // =========================================================================
+  const isFriday = weekday === 5;
+  const weekendNextLabel = isFriday ? 'Sábado 09:20 AM' : 'Mañana 05:50 AM';
+  const weekendClassLabel = isFriday ? 'Sábado Comunitario 09:30 AM' : 'Mañana 06:00 AM';
+
+  scheduleInfoHtml = '<strong>Clases de 1 hora</strong> · Matutino: 6 a 10 AM · Vespertino: 4 a 10 PM';
+
+  if (totalMins < 350) { // Antes de las 5:50 AM
+    nextClass = CLASS_SCHEDULES[0];
+    resetMins = 350 - totalMins;
+    const h = Math.floor(resetMins / 60);
+    const m = resetMins % 60;
+    const timeStr = h > 0 ? `${h}h ${m}m` : `${m} min`;
+    resetTimeLabel = '05:50 AM (Abre 6:00 AM)';
+    statusBadgeText = 'BOX EN PAUSA · Abre 06:00 AM';
+    countdownText = `⏱️ Próxima apertura de recepción: <strong>05:50 AM</strong> (en ${timeStr})`;
+  } else if (totalMins >= 350 && totalMins < 410) { // 5:50 a 6:50 AM -> Clase 06:00 AM
+    activeClass = CLASS_SCHEDULES[0];
     nextClass = CLASS_SCHEDULES[1];
     resetMins = 410 - totalMins;
     resetTimeLabel = '06:50 AM';
-  } else if (totalMins >= 410 && totalMins < 470) { // 6:50 AM a 7:50 AM
-    activeClass = CLASS_SCHEDULES[1]; // c07 (7:00 - 8:00 AM)
+    statusBadgeText = `CLASE ACTIVA: ${activeClass.label}`;
+    countdownText = `⏱️ Auto-reinicio de aforo a las <strong>06:50 AM</strong> (en ${resetMins} min)`;
+  } else if (totalMins >= 410 && totalMins < 470) { // 6:50 a 7:50 AM -> Clase 07:00 AM
+    activeClass = CLASS_SCHEDULES[1];
     nextClass = CLASS_SCHEDULES[2];
     resetMins = 470 - totalMins;
     resetTimeLabel = '07:50 AM';
-  } else if (totalMins >= 470 && totalMins < 530) { // 7:50 AM a 8:50 AM
-    activeClass = CLASS_SCHEDULES[2]; // c08 (8:00 - 9:00 AM)
+    statusBadgeText = `CLASE ACTIVA: ${activeClass.label}`;
+    countdownText = `⏱️ Auto-reinicio de aforo a las <strong>07:50 AM</strong> (en ${resetMins} min)`;
+  } else if (totalMins >= 470 && totalMins < 530) { // 7:50 a 8:50 AM -> Clase 08:00 AM
+    activeClass = CLASS_SCHEDULES[2];
     nextClass = CLASS_SCHEDULES[3];
     resetMins = 530 - totalMins;
     resetTimeLabel = '08:50 AM';
-  } else if (totalMins >= 530 && totalMins < 600) { // 8:50 AM a 10:00 AM
-    activeClass = CLASS_SCHEDULES[3]; // c09 (9:00 - 10:00 AM)
-    nextClass = CLASS_SCHEDULES[4]; // c16
+    statusBadgeText = `CLASE ACTIVA: ${activeClass.label}`;
+    countdownText = `⏱️ Auto-reinicio de aforo a las <strong>08:50 AM</strong> (en ${resetMins} min)`;
+  } else if (totalMins >= 530 && totalMins < 600) { // 8:50 a 10:00 AM -> Clase 09:00 AM
+    activeClass = CLASS_SCHEDULES[3];
+    nextClass = CLASS_SCHEDULES[4];
     resetMins = 600 - totalMins;
     resetTimeLabel = '10:00 AM (Cierre Matutino)';
-  } else if (totalMins >= 950 && totalMins < 1010) { // 3:50 PM a 4:50 PM
-    activeClass = CLASS_SCHEDULES[4]; // c16 (4:00 - 5:00 PM)
+    statusBadgeText = `CLASE ACTIVA: ${activeClass.label}`;
+    countdownText = `⏱️ Cierre de bloque matutino a las <strong>10:00 AM</strong> (en ${resetMins} min)`;
+  } else if (totalMins >= 600 && totalMins < 950) { // 10:00 AM a 3:50 PM -> Pausa Intermedia
+    nextClass = CLASS_SCHEDULES[4];
+    resetMins = 950 - totalMins;
+    const h = Math.floor(resetMins / 60);
+    const m = resetMins % 60;
+    const timeStr = h > 0 ? `${h}h ${m}m` : `${m} min`;
+    resetTimeLabel = '03:50 PM (Abre 4:00 PM)';
+    statusBadgeText = 'BOX EN PAUSA · Próxima: 04:00 PM - 05:00 PM';
+    scheduleInfoHtml = '<strong>Pausa intermedia</strong> · Turno matutino finalizado · Turno vespertino inicia 4:00 PM';
+    countdownText = `⏱️ Próxima apertura de recepción: <strong>03:50 PM</strong> (en ${timeStr})`;
+  } else if (totalMins >= 950 && totalMins < 1010) { // 3:50 a 4:50 PM -> Clase 04:00 PM
+    activeClass = CLASS_SCHEDULES[4];
     nextClass = CLASS_SCHEDULES[5];
     resetMins = 1010 - totalMins;
     resetTimeLabel = '04:50 PM';
-  } else if (totalMins >= 1010 && totalMins < 1070) { // 4:50 PM a 5:50 PM
-    activeClass = CLASS_SCHEDULES[5]; // c17 (5:00 - 6:00 PM)
+    statusBadgeText = `CLASE ACTIVA: ${activeClass.label}`;
+    countdownText = `⏱️ Auto-reinicio de aforo a las <strong>04:50 PM</strong> (en ${resetMins} min)`;
+  } else if (totalMins >= 1010 && totalMins < 1070) { // 4:50 a 5:50 PM -> Clase 05:00 PM
+    activeClass = CLASS_SCHEDULES[5];
     nextClass = CLASS_SCHEDULES[6];
     resetMins = 1070 - totalMins;
     resetTimeLabel = '05:50 PM';
-  } else if (totalMins >= 1070 && totalMins < 1130) { // 5:50 PM a 6:50 PM
-    activeClass = CLASS_SCHEDULES[6]; // c18 (6:00 - 7:00 PM)
+    statusBadgeText = `CLASE ACTIVA: ${activeClass.label}`;
+    countdownText = `⏱️ Auto-reinicio de aforo a las <strong>05:50 PM</strong> (en ${resetMins} min)`;
+  } else if (totalMins >= 1070 && totalMins < 1130) { // 5:50 a 6:50 PM -> Clase 06:00 PM
+    activeClass = CLASS_SCHEDULES[6];
     nextClass = CLASS_SCHEDULES[7];
     resetMins = 1130 - totalMins;
     resetTimeLabel = '06:50 PM';
-  } else if (totalMins >= 1130 && totalMins < 1190) { // 6:50 PM a 7:50 PM
-    activeClass = CLASS_SCHEDULES[7]; // c19 (7:00 - 8:00 PM)
+    statusBadgeText = `CLASE ACTIVA: ${activeClass.label}`;
+    countdownText = `⏱️ Auto-reinicio de aforo a las <strong>06:50 PM</strong> (en ${resetMins} min)`;
+  } else if (totalMins >= 1130 && totalMins < 1190) { // 6:50 a 7:50 PM -> Clase 07:00 PM
+    activeClass = CLASS_SCHEDULES[7];
     nextClass = CLASS_SCHEDULES[8];
     resetMins = 1190 - totalMins;
     resetTimeLabel = '07:50 PM';
-  } else if (totalMins >= 1190 && totalMins < 1250) { // 7:50 PM a 8:50 PM
-    activeClass = CLASS_SCHEDULES[8]; // c20 (8:00 - 9:00 PM)
+    statusBadgeText = `CLASE ACTIVA: ${activeClass.label}`;
+    countdownText = `⏱️ Auto-reinicio de aforo a las <strong>07:50 PM</strong> (en ${resetMins} min)`;
+  } else if (totalMins >= 1190 && totalMins < 1250) { // 7:50 a 8:50 PM -> Clase 08:00 PM
+    activeClass = CLASS_SCHEDULES[8];
     nextClass = CLASS_SCHEDULES[9];
     resetMins = 1250 - totalMins;
     resetTimeLabel = '08:50 PM';
-  } else if (totalMins >= 1250 && totalMins < 1320) { // 8:50 PM a 10:00 PM
-    activeClass = CLASS_SCHEDULES[9]; // c21 (9:00 - 10:00 PM)
+    statusBadgeText = `CLASE ACTIVA: ${activeClass.label}`;
+    countdownText = `⏱️ Auto-reinicio de aforo a las <strong>08:50 PM</strong> (en ${resetMins} min)`;
+  } else if (totalMins >= 1250 && totalMins < 1320) { // 8:50 a 10:00 PM -> Clase 09:00 PM
+    activeClass = CLASS_SCHEDULES[9];
     nextClass = null;
     resetMins = 1320 - totalMins;
     resetTimeLabel = '10:00 PM (Cierre Box)';
-  } else if (totalMins < 350) {
-    nextClass = CLASS_SCHEDULES[0];
-    resetTimeLabel = '05:50 AM (Abre 6:00 AM)';
-  } else if (totalMins >= 600 && totalMins < 950) {
-    nextClass = CLASS_SCHEDULES[4]; // 4:00 PM
-    resetTimeLabel = '03:50 PM (Abre 4:00 PM)';
-  } else {
-    nextClass = CLASS_SCHEDULES[0];
-    resetTimeLabel = 'Mañana 05:50 AM';
+    statusBadgeText = `CLASE ACTIVA: ${activeClass.label}`;
+    countdownText = `⏱️ Cierre de jornada del box a las <strong>10:00 PM</strong> (en ${resetMins} min)`;
+  } else { // Pasadas las 10:00 PM (Cierre nocturno)
+    if (isFriday) {
+      resetMins = (1440 - totalMins) + 560;
+      nextClass = CLASS_SCHEDULES.find(c => c.id === 'c_sat');
+    } else {
+      resetMins = (1440 - totalMins) + 350;
+      nextClass = CLASS_SCHEDULES[0];
+    }
+    const h = Math.floor(resetMins / 60);
+    const m = resetMins % 60;
+    resetTimeLabel = weekendNextLabel;
+    statusBadgeText = `BOX CERRADO · Próxima: ${weekendClassLabel}`;
+    scheduleInfoHtml = isFriday
+      ? '<strong>Cierre de jornada</strong> · Próxima sesión: Sábado Comunitario 9:30 AM'
+      : '<strong>Cierre de jornada</strong> · Reanudamos mañana a las 6:00 AM';
+    countdownText = `⏱️ Próxima apertura de recepción: <strong>${weekendNextLabel}</strong> (en ${h}h ${m}m)`;
   }
 
   return {
     activeClass,
     nextClass,
     totalMins,
-    resetMins: resetMins !== null ? Math.max(0, resetMins) : null,
+    resetMins,
     resetTimeLabel,
+    statusBadgeText,
+    scheduleInfoHtml,
+    countdownText,
     isOperating: activeClass !== null
   };
 }
@@ -492,17 +610,26 @@ function initShiftStatus() {
 
   function update() {
     const now = new Date();
-    const options = { timeZone: 'America/Mexico_City', hour12: false, weekday: 'short', hour: 'numeric', minute: 'numeric' };
-    const formatter = new Intl.DateTimeFormat('es-MX', options);
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Mexico_City',
+      hour12: false,
+      weekday: 'short',
+      hour: 'numeric',
+      minute: 'numeric'
+    });
     const parts = formatter.formatToParts(now);
 
     let weekday = now.getDay();
     let hour = now.getHours();
     let minute = now.getMinutes();
 
+    const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
     for (const part of parts) {
       if (part.type === 'hour') hour = parseInt(part.value, 10);
       if (part.type === 'minute') minute = parseInt(part.value, 10);
+      if (part.type === 'weekday' && dayMap[part.value] !== undefined) {
+        weekday = dayMap[part.value];
+      }
     }
 
     const totalMins = hour * 60 + minute;
@@ -624,21 +751,41 @@ function updateClassScheduleBanner(info) {
   const nameEl = document.getElementById('currentActiveClassName');
   const countEl = document.getElementById('classResetCountdown');
   const nextEl = document.getElementById('nextResetTime');
+  const infoEl = document.getElementById('classScheduleInfo');
+  const badgeWrap = document.querySelector('.class-active-badge');
 
   if (nameEl) {
-    if (info.activeClass) {
+    if (info.statusBadgeText) {
+      nameEl.textContent = info.statusBadgeText;
+    } else if (info.activeClass) {
       nameEl.textContent = `CLASE ACTIVA: ${info.activeClass.label}`;
     } else {
       nameEl.textContent = `BOX EN PAUSA · Próxima: ${info.nextClass ? info.nextClass.label : '06:00 AM'}`;
     }
   }
 
-  if (nextEl) {
+  if (badgeWrap) {
+    if (info.isOperating) {
+      badgeWrap.classList.remove('badge-closed');
+      badgeWrap.classList.add('badge-active');
+    } else {
+      badgeWrap.classList.remove('badge-active');
+      badgeWrap.classList.add('badge-closed');
+    }
+  }
+
+  if (infoEl && info.scheduleInfoHtml) {
+    infoEl.innerHTML = info.scheduleInfoHtml;
+  }
+
+  if (nextEl && info.resetTimeLabel) {
     nextEl.textContent = info.resetTimeLabel;
   }
 
   if (countEl) {
-    if (info.resetMins !== null) {
+    if (info.countdownText) {
+      countEl.innerHTML = `<span>${info.countdownText}</span>`;
+    } else if (info.resetMins !== null) {
       countEl.innerHTML = `<span>⏱️ Auto-reinicio de aforo a las <strong>${info.resetTimeLabel}</strong> (en ${info.resetMins} min)</span>`;
     } else {
       countEl.innerHTML = `<span>⏱️ Próxima apertura de recepción: <strong>${info.resetTimeLabel}</strong></span>`;
@@ -657,7 +804,23 @@ function renderDailyClassSlots() {
   const info = getCurrentClassInfo();
   container.innerHTML = '';
 
-  const isSaturday = new Date().getDay() === 6;
+  const weekday = new Date().getDay();
+  const isSaturday = weekday === 6;
+  const isSunday = weekday === 0;
+
+  const dailySlotsTitle = document.querySelector('.daily-slots-title span');
+  const dailySlotsSubtext = document.querySelector('.daily-slots-subtext');
+  if (isSunday) {
+    if (dailySlotsTitle) dailySlotsTitle.textContent = '⚡ Horarios de Clase (Box Cerrado los Domingos)';
+    if (dailySlotsSubtext) dailySlotsSubtext.textContent = 'Los domingos son de descanso general. Reanudamos actividades el lunes a partir de las 06:00 AM.';
+  } else if (isSaturday) {
+    if (dailySlotsTitle) dailySlotsTitle.textContent = '⚡ Asistencia Sábado Comunitario (Sesión Única)';
+    if (dailySlotsSubtext) dailySlotsSubtext.textContent = 'Los sábados se realiza una sola clase comunitaria matutina (9:30 a 11:00 AM). No hay clases por la tarde ni los domingos.';
+  } else {
+    if (dailySlotsTitle) dailySlotsTitle.textContent = '⚡ Asistencia por Horarios de Clase (1 Hora)';
+    if (dailySlotsSubtext) dailySlotsSubtext.textContent = 'Asistencias acumuladas hoy por clase. El aforo activo se renueva 10 min antes del siguiente horario.';
+  }
+
   const targetSchedules = isSaturday
     ? CLASS_SCHEDULES.filter(cls => cls.id === 'c_sat')
     : CLASS_SCHEDULES.filter(cls => cls.id !== 'c_sat');
@@ -711,7 +874,11 @@ function populateCheckinClassSelect() {
   });
 
   if (!info.activeClass && info.nextClass) {
-    select.value = info.nextClass.id;
+    if (select.querySelector(`option[value="${info.nextClass.id}"]`)) {
+      select.value = info.nextClass.id;
+    } else if (select.options.length > 0) {
+      select.selectedIndex = 0;
+    }
   }
 }
 
