@@ -288,12 +288,16 @@
           <div class="table-controls">
             <input type="text" id="crmSearchInput" class="table-search-input" placeholder="Buscar por nombre o teléfono...">
             <select id="crmFilterSelect" class="table-filter-select">
-              <option value="all">Todos los estados</option>
+              <option value="all">Todos los estados y orígenes</option>
               <option value="pendiente">Solo Pendientes</option>
               <option value="confirmado">Solo Confirmados</option>
               <option value="asistio">Solo Asistieron</option>
               <option value="cortesia">Inscrito cortesía $0</option>
               <option value="inscrito">Convertidos a Inscrito ($400)</option>
+              <option value="Instagram">Origen: Instagram</option>
+              <option value="Google Maps">Origen: Google Maps</option>
+              <option value="Recomendación">Origen: Recomendación</option>
+              <option value="Publicidad">Origen: Publicidad</option>
             </select>
           </div>
 
@@ -303,6 +307,7 @@
                 <tr>
                   <th>ID</th>
                   <th>Prospecto & Fecha</th>
+                  <th>Origen</th>
                   <th>Turno de Interés</th>
                   <th>Estado</th>
                   <th>Acción Rápida</th>
@@ -347,7 +352,7 @@
           <div class="table-controls">
             <input type="text" id="athleteSearchInput" class="table-search-input" placeholder="Buscar atleta por nombre o teléfono...">
             <select id="athleteFilterSelect" class="table-filter-select">
-              <option value="all">Todos los planes, estados y pagos</option>
+              <option value="all">Todos los planes, estados, pagos y orígenes</option>
               <option value="Cortesía">Membresía Cortesía ($0)</option>
               <option value="Mensual">Plan Mensual ($790)</option>
               <option value="Semestre">Plan Semestre ($3,950)</option>
@@ -358,6 +363,10 @@
               <option value="Transferencia">Pago: Transferencia</option>
               <option value="Terminal">Pago: Terminal</option>
               <option value="Efectivo">Pago: Efectivo</option>
+              <option value="Instagram">Origen: Instagram</option>
+              <option value="Google Maps">Origen: Google Maps</option>
+              <option value="Recomendación">Origen: Recomendación</option>
+              <option value="Publicidad">Origen: Publicidad</option>
             </select>
           </div>
 
@@ -368,6 +377,7 @@
                   <th>ID</th>
                   <th>Atleta</th>
                   <th>Plan Contratado</th>
+                  <th>Origen</th>
                   <th>Fecha de Ingreso</th>
                   <th>Forma de Pago</th>
                   <th>Estatus</th>
@@ -466,6 +476,15 @@
           <input type="tel" id="prospectPhone" class="form-input" required placeholder="3312345678">
         </div>
         <div class="form-group">
+          <label class="form-label" for="prospectOrigin">Origen del Prospecto</label>
+          <select id="prospectOrigin" class="form-select">
+            <option value="Instagram">📸 Instagram</option>
+            <option value="Google Maps">📍 Google Maps</option>
+            <option value="Recomendación">🤝 Recomendación</option>
+            <option value="Publicidad">📢 Publicidad</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label class="form-label" for="prospectShift">Turno de Interés</label>
           <select id="prospectShift" class="form-select">
             <option value="Turno Matutino (6:00 a 11:00 AM)">Turno Matutino (6:00 a 11:00 AM)</option>
@@ -517,6 +536,15 @@
             <option value="Impulso Juvenil ($600)">Impulso Juvenil ($600)</option>
             <option value="Impulso Familiar (+$500)">Impulso Familiar (+$500)</option>
             <option value="Impulso Adultos Mayores (50%)">Impulso Adultos Mayores (50%)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="athleteOrigin">Origen / Canal de Captación</label>
+          <select id="athleteOrigin" class="form-select">
+            <option value="Instagram">📸 Instagram</option>
+            <option value="Google Maps">📍 Google Maps</option>
+            <option value="Recomendación">🤝 Recomendación</option>
+            <option value="Publicidad">📢 Publicidad</option>
           </select>
         </div>
         <div class="form-group">

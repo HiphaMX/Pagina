@@ -242,31 +242,66 @@ function initPinSecurity() {
 }
 
 /* ==========================================================================
-   2. DATOS SEMILLA (DEMO DATA INICIAL)
+   2. HELPER BADGE ORIGEN Y DATOS SEMILLA (DEMO DATA INICIAL)
    ========================================================================== */
+function getOriginBadge(origin = 'Instagram') {
+  let cls = 'instagram';
+  let icon = '📸';
+  const o = (origin || 'Instagram').toLowerCase();
+  if (o.includes('google') || o.includes('maps')) {
+    cls = 'google-maps';
+    icon = '📍';
+  } else if (o.includes('recomend') || o.includes('boca')) {
+    cls = 'recomendacion';
+    icon = '🤝';
+  } else if (o.includes('publicidad') || o.includes('ad')) {
+    cls = 'publicidad';
+    icon = '📢';
+  }
+  return `<span class="origin-badge ${cls}">${icon} ${origin || 'Instagram'}</span>`;
+}
+
+function normalizeProspectsData(prospects) {
+  let changed = false;
+  const origins = ['Instagram', 'Google Maps', 'Recomendación', 'Publicidad'];
+  prospects.forEach((p, idx) => {
+    if (!p.origin) {
+      p.origin = origins[idx % origins.length];
+      changed = true;
+    }
+  });
+  if (changed) {
+    localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
+  }
+  return prospects;
+}
+
 function initSeedData() {
   if (!localStorage.getItem(STORAGE_KEYS.PROSPECTS)) {
     const seedProspects = [
-      { id: 'PR-101', name: 'Rodrigo Castellanos', phone: '523312457890', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Intermedio', status: 'confirmado', date: '2026-11-26' },
-      { id: 'PR-102', name: 'Mariana Flores Solís', phone: '523321568943', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Principiante', status: 'pendiente', date: '2026-11-26' },
-      { id: 'PR-103', name: 'Carlos Eduardo Peña', phone: '523318904512', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Avanzado', status: 'asistio', date: '2026-11-25' },
-      { id: 'PR-104', name: 'Valeria Gómez Rivas', phone: '523314567823', shift: 'Sábado Comunitario (9:30 a 11:00 AM)', exp: 'Principiante', status: 'inscrito', date: '2026-11-24' },
-      { id: 'PR-105', name: 'Héctor Macías', phone: '523334561278', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Intermedio', status: 'confirmado', date: '2026-11-26' },
-      { id: 'PR-106', name: 'Daniela Montes', phone: '523329014567', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Principiante', status: 'inscrito', date: '2026-11-23' }
+      { id: 'PR-101', name: 'Rodrigo Castellanos', phone: '523312457890', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Intermedio', origin: 'Google Maps', status: 'confirmado', date: '2026-11-26' },
+      { id: 'PR-102', name: 'Mariana Flores Solís', phone: '523321568943', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Principiante', origin: 'Instagram', status: 'pendiente', date: '2026-11-26' },
+      { id: 'PR-103', name: 'Carlos Eduardo Peña', phone: '523318904512', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Avanzado', origin: 'Recomendación', status: 'asistio', date: '2026-11-25' },
+      { id: 'PR-104', name: 'Valeria Gómez Rivas', phone: '523314567823', shift: 'Sábado Comunitario (9:30 a 11:00 AM)', exp: 'Principiante', origin: 'Publicidad', status: 'inscrito', date: '2026-11-24' },
+      { id: 'PR-105', name: 'Héctor Macías', phone: '523334561278', shift: 'Turno Vespertino (4:00 a 10:00 PM)', exp: 'Intermedio', origin: 'Instagram', status: 'confirmado', date: '2026-11-26' },
+      { id: 'PR-106', name: 'Daniela Montes', phone: '523329014567', shift: 'Turno Matutino (6:00 a 11:00 AM)', exp: 'Principiante', origin: 'Google Maps', status: 'inscrito', date: '2026-11-23' }
     ];
     localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(seedProspects));
+  } else {
+    let currentProspects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
+    normalizeProspectsData(currentProspects);
   }
 
   if (!localStorage.getItem(STORAGE_KEYS.ATHLETES)) {
     const seedAthletes = [
-      { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', joinDate: '2026-08-01', paymentMethod: 'Transferencia', status: 'al_corriente' },
-      { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', joinDate: '2026-05-01', paymentMethod: 'Terminal', status: 'al_corriente' },
-      { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', joinDate: '2026-01-01', paymentMethod: 'Transferencia', status: 'al_corriente' },
-      { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', joinDate: '2026-09-01', paymentMethod: 'Efectivo', status: 'por_vencer' },
-      { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', joinDate: '2026-07-01', paymentMethod: 'Terminal', status: 'al_corriente' },
-      { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', joinDate: '2026-06-01', paymentMethod: 'Efectivo', status: 'recargo' },
-      { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', joinDate: '2026-04-01', paymentMethod: 'Transferencia', status: 'al_corriente' },
-      { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', joinDate: '2026-03-01', paymentMethod: 'Terminal', status: 'al_corriente' }
+      { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-08-01', paymentMethod: 'Transferencia', status: 'al_corriente' },
+      { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', origin: 'Google Maps', joinDate: '2026-05-01', paymentMethod: 'Terminal', status: 'al_corriente' },
+      { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', origin: 'Recomendación', joinDate: '2026-01-01', paymentMethod: 'Transferencia', status: 'al_corriente' },
+      { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', origin: 'Publicidad', joinDate: '2026-09-01', paymentMethod: 'Efectivo', status: 'por_vencer' },
+      { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-07-01', paymentMethod: 'Terminal', status: 'al_corriente' },
+      { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', origin: 'Google Maps', joinDate: '2026-06-01', paymentMethod: 'Efectivo', status: 'recargo' },
+      { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', origin: 'Recomendación', joinDate: '2026-04-01', paymentMethod: 'Transferencia', status: 'al_corriente' },
+      { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', origin: 'Publicidad', joinDate: '2026-03-01', paymentMethod: 'Terminal', status: 'al_corriente' }
     ];
     localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(seedAthletes));
   } else {
@@ -892,15 +927,19 @@ function renderCRM() {
   const filterVal = filterSelect ? filterSelect.value : 'all';
 
   const filtered = prospects.filter(p => {
-    const matchesSearch = p.name.toLowerCase().includes(searchTerm) || p.phone.includes(searchTerm);
-    const matchesFilter = filterVal === 'all' || p.status === filterVal;
+    const matchesSearch = p.name.toLowerCase().includes(searchTerm) ||
+                          p.phone.includes(searchTerm) ||
+                          (p.origin && p.origin.toLowerCase().includes(searchTerm));
+    const matchesFilter = filterVal === 'all' ||
+                          p.status === filterVal ||
+                          (p.origin && p.origin.toLowerCase() === filterVal.toLowerCase());
     return matchesSearch && matchesFilter;
   });
 
   tbody.innerHTML = '';
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron solicitudes de clase prueba.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron solicitudes de clase prueba.</td></tr>`;
     return;
   }
 
@@ -920,6 +959,7 @@ function renderCRM() {
         <div style="font-weight: 700; color: #fff;">${p.name}</div>
         <div style="font-size: 0.72rem; color: var(--text-dim);">${p.date} · Nivel: ${p.exp}</div>
       </td>
+      <td>${getOriginBadge(p.origin || 'Instagram')}</td>
       <td style="font-size: 0.78rem; color: var(--text-muted);">${p.shift}</td>
       <td>
         <select class="table-filter-select" onchange="updateProspectStatus('${p.id}', this.value)" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;">
@@ -958,9 +998,14 @@ function showToastNotification(text, icon = '✨') {
 
 function normalizeAthletesData(athletes) {
   let changed = false;
-  athletes.forEach(a => {
+  const origins = ['Instagram', 'Google Maps', 'Recomendación', 'Publicidad'];
+  athletes.forEach((a, idx) => {
     if (!a.joinDate) {
       a.joinDate = a.renewDate ? a.renewDate : '2026-10-01';
+      changed = true;
+    }
+    if (!a.origin) {
+      a.origin = origins[idx % origins.length] || 'Instagram';
       changed = true;
     }
     if (!a.paymentMethod) {
@@ -996,6 +1041,7 @@ window.updateProspectStatus = function(id, newStatus) {
   localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
 
   // Alta automática en Membresías Activas si se pasa a "Inscrito cortesía $0" o "★ Inscrito ($400)"
+  // Transfiriendo automáticamente el origen del prospecto al registro del socio
   if ((newStatus === 'cortesia' || newStatus === 'inscrito') && oldStatus !== newStatus) {
     let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
     athletes = normalizeAthletesData(athletes);
@@ -1019,13 +1065,14 @@ window.updateProspectStatus = function(id, newStatus) {
         name: prospect.name,
         phone: prospect.phone,
         plan: planName,
+        origin: prospect.origin || 'Instagram',
         joinDate: today,
         paymentMethod: payMethod,
         status: 'al_corriente'
       });
 
       localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
-      showToastNotification(`¡${prospect.name} dado de alta automáticamente en Membresías Activas (${planName})!`, '🎉');
+      showToastNotification(`¡${prospect.name} dado de alta automáticamente en Membresías Activas (${planName} · Origen: ${prospect.origin || 'Instagram'})!`, '🎉');
     } else {
       showToastNotification(`${prospect.name} ya cuenta con registro en Membresías Activas.`, 'ℹ️');
     }
@@ -1055,18 +1102,22 @@ function renderAthletes() {
   const filterVal = filterSelect ? filterSelect.value : 'all';
 
   const filtered = athletes.filter(a => {
-    const matchesSearch = a.name.toLowerCase().includes(searchTerm) || (a.phone || '').includes(searchTerm) || a.id.toLowerCase().includes(searchTerm);
+    const matchesSearch = a.name.toLowerCase().includes(searchTerm) ||
+                          (a.phone || '').includes(searchTerm) ||
+                          a.id.toLowerCase().includes(searchTerm) ||
+                          (a.origin && a.origin.toLowerCase().includes(searchTerm));
     const matchesFilter = filterVal === 'all' ||
       a.status === filterVal ||
       a.plan.includes(filterVal) ||
-      (a.paymentMethod && a.paymentMethod.toLowerCase() === filterVal.toLowerCase());
+      (a.paymentMethod && a.paymentMethod.toLowerCase() === filterVal.toLowerCase()) ||
+      (a.origin && a.origin.toLowerCase() === filterVal.toLowerCase());
     return matchesSearch && matchesFilter;
   });
 
   tbody.innerHTML = '';
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron atletas registrados.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-dim); padding: 2rem;">No se encontraron atletas registrados.</td></tr>`;
     return;
   }
 
@@ -1106,6 +1157,7 @@ function renderAthletes() {
         <div style="font-size: 0.7rem; color: var(--text-dim);">${a.phone || ''}</div>
       </td>
       <td style="font-weight: 600; color: var(--turq-light); font-size: 0.78rem;">${a.plan}</td>
+      <td>${getOriginBadge(a.origin || 'Instagram')}</td>
       <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted);">${joinDate}</td>
       <td>
         <span class="pay-badge ${payClass}">${payIcon} ${payMethod}</span>
@@ -1248,6 +1300,7 @@ function initModals() {
       e.preventDefault();
       const name = document.getElementById('prospectName').value.trim();
       const phone = document.getElementById('prospectPhone').value.trim();
+      const origin = document.getElementById('prospectOrigin') ? document.getElementById('prospectOrigin').value : 'Instagram';
       const shift = document.getElementById('prospectShift').value;
       const exp = document.getElementById('prospectExp').value;
 
@@ -1255,11 +1308,12 @@ function initModals() {
       const newId = `PR-${Math.floor(100 + Math.random() * 900)}`;
       const today = new Date().toISOString().split('T')[0];
 
-      prospects.unshift({ id: newId, name, phone, shift, exp, status: 'confirmado', date: today });
+      prospects.unshift({ id: newId, name, phone, origin, shift, exp, status: 'confirmado', date: today });
       localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
 
       formProspect.reset();
       modalProspect.classList.add('hidden');
+      showToastNotification(`Solicitud registrada para ${name} (Origen: ${origin})`, '📋');
       renderAll();
     });
   }
@@ -1285,6 +1339,7 @@ function initModals() {
       const name = document.getElementById('athleteName').value.trim();
       const phone = document.getElementById('athletePhone').value.trim();
       const plan = document.getElementById('athletePlan').value;
+      const origin = document.getElementById('athleteOrigin') ? document.getElementById('athleteOrigin').value : 'Instagram';
       const joinDate = document.getElementById('athleteJoinDate').value || new Date().toISOString().split('T')[0];
       const paymentMethod = document.getElementById('athletePaymentMethod').value;
       const status = document.getElementById('athleteStatus').value;
@@ -1298,6 +1353,7 @@ function initModals() {
         name,
         phone,
         plan,
+        origin,
         joinDate,
         paymentMethod,
         status
@@ -1307,7 +1363,7 @@ function initModals() {
 
       formAthlete.reset();
       modalAthlete.classList.add('hidden');
-      showToastNotification(`Membresía registrada para ${name} (${plan})`, '🎉');
+      showToastNotification(`Membresía registrada para ${name} (${plan} · Origen: ${origin})`, '🎉');
       renderAll();
     });
   }
@@ -1455,14 +1511,15 @@ function initEventListeners() {
     btnExportAthletes.addEventListener('click', () => {
       let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
       athletes = normalizeAthletesData(athletes);
-      let csv = 'ID,Nombre,Telefono,Plan,Fecha_Ingreso,Forma_Pago,Estado\n';
+      let csv = 'ID,Nombre,Telefono,Plan,Origen,Fecha_Ingreso,Forma_Pago,Estado\n';
       athletes.forEach(a => {
         const jDate = a.joinDate || a.renewDate || '2026-10-01';
         const pMethod = a.paymentMethod || 'Transferencia';
+        const aOrigin = a.origin || 'Instagram';
         let st = 'Al Corriente';
         if (a.status === 'recargo' || a.status === 'vencida') st = 'Con Recargo +$200';
         else if (a.status === 'por_vencer') st = 'Periodo Días 1-5';
-        csv += `"${a.id}","${a.name}","${a.phone}","${a.plan}","${jDate}","${pMethod}","${st}"\n`;
+        csv += `"${a.id}","${a.name}","${a.phone}","${a.plan}","${aOrigin}","${jDate}","${pMethod}","${st}"\n`;
       });
       downloadFile(csv, 'membresias_activas_tukipa.csv', 'text/csv');
     });
