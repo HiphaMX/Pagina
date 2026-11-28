@@ -1,6 +1,6 @@
 /**
  * TUKIPA FITNESS · DASHBOARD OPERATIVO Y ADMINISTRACIÓN DE BOX
- * Control de Aforo, CRM de Sesiones Muestra, Atletas, WOD y Mantenimiento
+ * Control de Asistencia, Clases Prueba, Membresías Activas y Bitácora de Incidencias
  */
 
 // Estado global y Claves de LocalStorage
@@ -9,7 +9,6 @@ const STORAGE_KEYS = {
   PROSPECTS: 'tukipa_dash_prospects',
   ATHLETES: 'tukipa_dash_athletes',
   ATTENDANCE: 'tukipa_dash_attendance',
-  WOD: 'tukipa_dash_wod',
   GEAR: 'tukipa_dash_gear'
 };
 
@@ -166,26 +165,14 @@ function initSeedData() {
     localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(seedAttendance));
   }
 
-  if (!localStorage.getItem(STORAGE_KEYS.WOD)) {
-    const seedWod = {
-      date: new Date().toISOString().split('T')[0],
-      title: 'TUKIPA METCON #42 · RESISTENCIA OLÍMPICA',
-      warmup: '• 3 Rondas de Movilidad Articular:\n- 10 Pasadas de PVC Dislocaciones\n- 15 Sentadillas Air Squats controladas\n- 8 Burpees al piso sin azotar\n- 200m Trote suave en pista',
-      strength: '• Halterofilia / Snatch Técnico:\n- 5 Sets de 3 Power Snatch desde cadera @ 65-70% 1RM\n- 3 Sets de 2 Overhead Squats con pausa de 2 seg en fondo\n*Regla Tukipa: Usa tapetes drop mats obligatorios si dejas caer la barra.',
-      metcon: '• AMRAP 16 Minutos (En parejas o individual):\n- 15 Calorías Assault AirBike\n- 12 Kettlebell Swings rusos (24kg / 16kg)\n- 9 Pull-ups estrictas o dominadas en Rig\n- 6 Box Jump Overs (24" / 20")\n\n*Versión Escalada: Ring Rows + Saltos al cajón con step down.',
-      cooldown: '• Vuelta a la calma & Movilidad:\n- 2 min Foam Roller en cuádriceps y dorsales\n- Estiramiento de muñecas y hombros en anillas suspendidas\n- Guardar mancuernas y regresar todo el equipo a su lugar.'
-    };
-    localStorage.setItem(STORAGE_KEYS.WOD, JSON.stringify(seedWod));
-  }
-
   if (!localStorage.getItem(STORAGE_KEYS.GEAR)) {
     const seedGear = [
-      { id: 'G-1', task: 'Revisión y alineación de Drop Mats en plataformas olímpicas', shift: 'Matutino', checked: true },
-      { id: 'G-2', task: 'Inspección de bujes y rodamientos de Barras Olímpicas (20kg / 15kg)', shift: 'Matutino', checked: true },
-      { id: 'G-3', task: 'Limpieza y relleno de recipientes de Magnesio en polvo', shift: 'General', checked: false },
-      { id: 'G-4', task: 'Verificación de cadenas y monitores PM5 en Remos Concept2', shift: 'Vespertino', checked: false },
-      { id: 'G-5', task: 'Limpieza con desinfectante en asas de Assault AirBikes y mancuernas', shift: 'Vespertino', checked: false },
-      { id: 'G-6', task: 'Asegurar orden en señalética de rack de pelotas medicinales', shift: 'Cierre', checked: false }
+      { id: 'INC-01', type: 'Mantenimiento', task: 'Revisión y alineación de Drop Mats en plataformas olímpicas', shift: 'Matutino', checked: true, date: '2026-11-26' },
+      { id: 'INC-02', type: 'Incidencia', task: 'Inspección de bujes y rodamientos de Barras Olímpicas (20kg / 15kg)', shift: 'Matutino', checked: true, date: '2026-11-26' },
+      { id: 'INC-03', type: 'Limpieza', task: 'Limpieza y relleno de recipientes de Magnesio en polvo', shift: 'General', checked: false, date: '2026-11-28' },
+      { id: 'INC-04', type: 'Mantenimiento', task: 'Verificación de cadenas y monitores PM5 en Remos Concept2', shift: 'Vespertino', checked: false, date: '2026-11-28' },
+      { id: 'INC-05', type: 'Limpieza', task: 'Desinfección de asas en Assault AirBikes y mancuernas', shift: 'Vespertino', checked: false, date: '2026-11-28' },
+      { id: 'INC-06', type: 'Incidencia', task: 'Asegurar orden y señalética en rack de pelotas medicinales', shift: 'Cierre', checked: false, date: '2026-11-28' }
     ];
     localStorage.setItem(STORAGE_KEYS.GEAR, JSON.stringify(seedGear));
   }
@@ -300,7 +287,6 @@ function renderAll() {
   renderAttendance();
   renderCRM();
   renderAthletes();
-  renderWOD();
   renderGearChecklist();
 }
 
@@ -308,6 +294,7 @@ function renderKPIs() {
   const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
   const prospects = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]');
   const attendance = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE) || '[]');
+  const gear = JSON.parse(localStorage.getItem(STORAGE_KEYS.GEAR) || '[]');
 
   // Atletas activos
   const activeCount = athletes.filter(a => a.status === 'al_corriente').length;
@@ -338,6 +325,11 @@ function renderKPIs() {
 
   const badgeAttendance = document.getElementById('badgeAttendanceCount');
   if (badgeAttendance) badgeAttendance.textContent = attendance.length;
+
+  // Contador de pendientes en Bitácora Incidencias y Mantenimiento
+  const badgeGear = document.getElementById('badgeGearCount');
+  const pendingGearCount = gear.filter(g => !g.checked).length;
+  if (badgeGear) badgeGear.textContent = pendingGearCount;
 }
 
 /* --- Control de Asistencia y Aforo --- */
@@ -560,48 +552,63 @@ function renderAthletes() {
   });
 }
 
-/* --- Pizarrón WOD Digital --- */
-function renderWOD() {
-  const wod = JSON.parse(localStorage.getItem(STORAGE_KEYS.WOD) || '{}');
-  const titleEl = document.getElementById('wodTitleDisplay');
-  const dateEl = document.getElementById('wodDateDisplay');
-  const warmupEl = document.getElementById('wodWarmupText');
-  const strengthEl = document.getElementById('wodStrengthText');
-  const metconEl = document.getElementById('wodMetconText');
-  const cooldownEl = document.getElementById('wodCooldownText');
-
-  if (titleEl && wod.title) titleEl.textContent = wod.title;
-  if (dateEl && wod.date) dateEl.textContent = `WOD Oficial · ${wod.date}`;
-  if (warmupEl && wod.warmup) warmupEl.textContent = wod.warmup;
-  if (strengthEl && wod.strength) strengthEl.textContent = wod.strength;
-  if (metconEl && wod.metcon) metconEl.textContent = wod.metcon;
-  if (cooldownEl && wod.cooldown) cooldownEl.textContent = wod.cooldown;
-}
-
-/* --- Bitácora de Equipo & Reglamento --- */
+/* --- Bitácora Incidencias y Mantenimiento --- */
 function renderGearChecklist() {
   const gearItems = JSON.parse(localStorage.getItem(STORAGE_KEYS.GEAR) || '[]');
   const container = document.getElementById('gearChecklistContainer');
   if (!container) return;
 
   container.innerHTML = '';
+
+  if (gearItems.length === 0) {
+    container.innerHTML = `
+      <div style="text-align: center; color: var(--text-dim); padding: 2.5rem; background: var(--bg-card); border: 1px dashed var(--border-subtle); border-radius: 0.75rem;">
+        No hay incidencias ni tareas de mantenimiento reportadas actualmente.
+      </div>
+    `;
+    return;
+  }
+
   gearItems.forEach(item => {
     const div = document.createElement('div');
     div.className = `gear-item ${item.checked ? 'completed' : ''}`;
+
+    let typeClass = 'incidencia';
+    let typeIcon = '⚠️';
+    const itemType = (item.type || 'Incidencia').toLowerCase();
+    if (itemType.includes('mantenimiento')) {
+      typeClass = 'mantenimiento';
+      typeIcon = '🔧';
+    } else if (itemType.includes('limpieza') || itemType.includes('higiene')) {
+      typeClass = 'limpieza';
+      typeIcon = '🧼';
+    }
+
+    const itemDate = item.date || 'Reciente';
+
     div.innerHTML = `
       <div class="gear-info">
-        <input type="checkbox" class="gear-checkbox" ${item.checked ? 'checked' : ''} onchange="toggleGearItem('${item.id}', this.checked)">
+        <input type="checkbox" class="gear-checkbox" ${item.checked ? 'checked' : ''} onchange="toggleGearItem('${item.id}', this.checked)" title="Marcar como atendido / pendiente">
         <div>
-          <div style="font-weight: 700; color: ${item.checked ? 'var(--turq-light)' : '#fff'}; font-size: 0.85rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.25rem;">
+            <span class="incident-badge ${typeClass}">${typeIcon} ${item.type || 'Incidencia'}</span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--text-dim);">${item.id}</span>
+          </div>
+          <div style="font-weight: 700; color: ${item.checked ? 'var(--turq-light)' : '#fff'}; font-size: 0.88rem; text-decoration: ${item.checked ? 'line-through' : 'none'};">
             ${item.task}
           </div>
-          <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.15rem;">
-            Turno de Verificación: <span style="color: var(--text-muted);">${item.shift}</span>
+          <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem; display: flex; align-items: center; gap: 0.75rem;">
+            <span>Turno / Prioridad: <strong style="color: var(--text-muted);">${item.shift}</strong></span>
+            <span>•</span>
+            <span>Fecha: <strong style="color: var(--text-muted);">${itemDate}</strong></span>
           </div>
         </div>
       </div>
-      <div>
-        <span class="status-badge ${item.checked ? 'confirmed' : 'pending'}">${item.checked ? 'Completado' : 'Pendiente'}</span>
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <span class="status-badge ${item.checked ? 'confirmed' : 'pending'}">${item.checked ? '✓ Atendido' : '⏳ Pendiente'}</span>
+        <button type="button" class="action-btn-sm" onclick="deleteGearItem('${item.id}')" title="Eliminar reporte" style="color: var(--text-dim); padding: 0.3rem 0.5rem;">
+          <span>✕</span>
+        </button>
       </div>
     `;
     container.appendChild(div);
@@ -615,7 +622,21 @@ window.toggleGearItem = function(id, isChecked) {
     gearItems[idx].checked = isChecked;
     localStorage.setItem(STORAGE_KEYS.GEAR, JSON.stringify(gearItems));
     renderGearChecklist();
+    renderKPIs();
+    if (isChecked) {
+      showToastNotification(`Incidencia/Mantenimiento marcado como atendido.`, '✅');
+    }
   }
+};
+
+window.deleteGearItem = function(id) {
+  if (!confirm('¿Deseas eliminar este reporte de la bitácora?')) return;
+  let gearItems = JSON.parse(localStorage.getItem(STORAGE_KEYS.GEAR) || '[]');
+  gearItems = gearItems.filter(g => g.id !== id);
+  localStorage.setItem(STORAGE_KEYS.GEAR, JSON.stringify(gearItems));
+  renderGearChecklist();
+  renderKPIs();
+  showToastNotification(`Reporte eliminado de la bitácora.`, '🗑️');
 };
 
 /* ==========================================================================
@@ -681,6 +702,43 @@ function initModals() {
 
       formAthlete.reset();
       modalAthlete.classList.add('hidden');
+      renderAll();
+    });
+  }
+
+  // Modal Reportar Incidencia o Mantenimiento
+  const btnOpenIncident = document.getElementById('btnOpenNewIncidentModal');
+  const modalIncident = document.getElementById('modalNewIncident');
+  const formIncident = document.getElementById('formNewIncident');
+
+  if (btnOpenIncident && modalIncident) {
+    btnOpenIncident.addEventListener('click', () => modalIncident.classList.remove('hidden'));
+  }
+
+  if (formIncident) {
+    formIncident.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = document.getElementById('incidentType').value;
+      const task = document.getElementById('incidentTask').value.trim();
+      const shift = document.getElementById('incidentShift').value;
+
+      const gearItems = JSON.parse(localStorage.getItem(STORAGE_KEYS.GEAR) || '[]');
+      const newId = `INC-${Date.now().toString().slice(-4)}`;
+      const today = new Date().toISOString().split('T')[0];
+
+      gearItems.unshift({
+        id: newId,
+        type: type,
+        task: task,
+        shift: shift,
+        checked: false,
+        date: today
+      });
+
+      localStorage.setItem(STORAGE_KEYS.GEAR, JSON.stringify(gearItems));
+      formIncident.reset();
+      modalIncident.classList.add('hidden');
+      showToastNotification(`Reporte registrado en Bitácora: "${task}"`, '🛠️');
       renderAll();
     });
   }

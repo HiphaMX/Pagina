@@ -981,6 +981,36 @@ body {
   cursor: pointer;
 }
 
+.incident-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.incident-badge.incidencia {
+  background: rgba(244, 63, 94, 0.15);
+  color: #fb7185;
+  border: 1px solid rgba(244, 63, 94, 0.3);
+}
+
+.incident-badge.mantenimiento {
+  background: rgba(0, 170, 173, 0.15);
+  color: var(--turq-light);
+  border: 1px solid rgba(0, 170, 173, 0.3);
+}
+
+.incident-badge.limpieza {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
 /* ==========================================================================
    MODALES DE ACCIÓN
    ========================================================================== */
