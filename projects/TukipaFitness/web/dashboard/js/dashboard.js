@@ -346,7 +346,7 @@ function extractPlanPrice(planStr) {
  */
 function computeAthleteStatus(athlete, targetDate = new Date()) {
   if (athlete.plan && (athlete.plan.includes('Cortesía') || athlete.plan.includes('Cortesia'))) {
-    return 'al_corriente';
+    if (athlete.enrollmentPaid) return 'al_corriente';
   }
 
   const currentYM = getCurrentYearMonth(targetDate);
@@ -356,12 +356,17 @@ function computeAthleteStatus(athlete, targetDate = new Date()) {
     return 'al_corriente';
   }
 
+  // Si fue registrado como nuevo socio pendiente de pago inicial
+  if (athlete.status === 'periodo_activo' && !athlete.lastPaidMonth) {
+    return 'periodo_activo';
+  }
+
   // Si fue registrado este mes y tiene status al_corriente
   if (athlete.status === 'al_corriente' && (!athlete.lastPaidMonth || athlete.lastPaidMonth === currentYM)) {
     return 'al_corriente';
   }
 
-  // Evaluación de los primeros 5 días hábiles del mes
+  // Evaluación de los primeros 5 días hábiles del mes para renovaciones
   if (isWithinFirst5BusinessDays(targetDate)) {
     return 'periodo_activo';
   } else {
@@ -546,14 +551,14 @@ function initSeedData() {
     const currentYM = getCurrentYearMonth();
     const prevYM = '2026-10';
     const seedAthletes = [
-      { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-08-01', paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 790 },
-      { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', origin: 'Google Maps', joinDate: '2026-05-01', paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 3950 },
-      { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', origin: 'Recomendación', joinDate: '2026-01-01', paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 7900 },
-      { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', origin: 'Publicidad', joinDate: '2026-09-01', paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM },
-      { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-07-01', paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 790 },
-      { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', origin: 'Google Maps', joinDate: '2026-06-01', paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM },
-      { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', origin: 'Recomendación', joinDate: '2026-04-01', paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 395 },
-      { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', origin: 'Publicidad', joinDate: '2026-03-01', paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 3950 }
+      { id: 'AT-01', name: 'Sofía Navarro Vega', phone: '523311223344', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-08-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 790 },
+      { id: 'AT-02', name: 'Alejandro Zúñiga', phone: '523322334455', plan: 'Plan Semestre ($3,950)', origin: 'Google Maps', joinDate: '2026-05-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 3950 },
+      { id: 'AT-03', name: 'Diego Martínez Ruiz', phone: '523333445566', plan: 'Plan Anualidad ($7,900)', origin: 'Recomendación', joinDate: '2026-01-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 7900 },
+      { id: 'AT-04', name: 'Mateo González Luna', phone: '523344556677', plan: 'Impulso Juvenil ($600)', origin: 'Publicidad', joinDate: '2026-09-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM },
+      { id: 'AT-05', name: 'Fernanda Ortiz', phone: '523355667788', plan: 'Plan Mensual ($790)', origin: 'Instagram', joinDate: '2026-07-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 790 },
+      { id: 'AT-06', name: 'Roberto Alatorre', phone: '523366778899', plan: 'Plan Mensual ($790)', origin: 'Google Maps', joinDate: '2026-06-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Efectivo', status: 'recargo', lastPaidMonth: prevYM },
+      { id: 'AT-07', name: 'Guillermo Tapia (60+)', phone: '523377889900', plan: 'Impulso Adultos Mayores (50%)', origin: 'Recomendación', joinDate: '2026-04-01', enrollmentFee: 0, enrollmentPaid: true, paymentMethod: 'Transferencia', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 395 },
+      { id: 'AT-08', name: 'Esteban Coronado', phone: '523388990011', plan: 'Plan Semestre ($3,950)', origin: 'Publicidad', joinDate: '2026-03-01', enrollmentFee: 400, enrollmentPaid: true, paymentMethod: 'Terminal', status: 'al_corriente', lastPaidMonth: currentYM, lastAmountPaid: 3950 }
     ];
     localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(seedAthletes));
   } else {
@@ -1335,6 +1340,23 @@ function normalizeAthletesData(athletes) {
       a.lastAmountPaid = extractPlanPrice(a.plan);
       changed = true;
     }
+    if (a.enrollmentFee === undefined) {
+      if (a.plan && (a.plan.includes('Cortesía') || a.plan.includes('Cortesia'))) {
+        a.enrollmentFee = 0;
+        a.enrollmentPaid = true;
+      } else if (a.status === 'al_corriente') {
+        a.enrollmentFee = 400;
+        a.enrollmentPaid = true;
+      } else {
+        a.enrollmentFee = 400;
+        a.enrollmentPaid = Boolean(a.lastPaidMonth);
+      }
+      changed = true;
+    }
+    if (a.enrollmentPaid === undefined) {
+      a.enrollmentPaid = a.status === 'al_corriente' || Boolean(a.lastPaidMonth);
+      changed = true;
+    }
     if (a.shift) {
       delete a.shift;
       changed = true;
@@ -1344,6 +1366,23 @@ function normalizeAthletesData(athletes) {
     localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
   }
   return athletes;
+}
+
+function getEnrollmentBadge(athlete) {
+  const isPaid = athlete.enrollmentPaid === true;
+  const fee = athlete.enrollmentFee !== undefined ? athlete.enrollmentFee : 400;
+
+  if (isPaid) {
+    if (fee === 0) {
+      return `<span class="enrollment-badge free" title="Inscripción de cortesía ($0)">🎁 $0 Cortesía</span>`;
+    }
+    return `<span class="enrollment-badge paid" title="Inscripción regular pagada ($${fee})">✓ $${fee} Pagada</span>`;
+  } else {
+    if (fee === 0) {
+      return `<span class="enrollment-badge pending-free" title="Inscripción de cortesía pendiente de cobro inicial">⏳ $0 Cortesía</span>`;
+    }
+    return `<span class="enrollment-badge pending" title="Inscripción regular ($${fee}) pendiente de cobro inicial">⏳ $${fee} Pendiente</span>`;
+  }
 }
 
 window.updateProspectStatus = function(id, newStatus) {
@@ -1357,7 +1396,7 @@ window.updateProspectStatus = function(id, newStatus) {
   localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(prospects));
 
   // Alta automática en Membresías Activas si se pasa a "cortesia" o "inscrito"
-  // Transfiriendo automáticamente el origen del prospecto al registro del socio
+  // El nuevo socio aparece con su membresía pendiente de pago y cuota de inscripción (400 o 0)
   if ((newStatus === 'cortesia' || newStatus === 'inscrito') && oldStatus !== newStatus) {
     let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
     athletes = normalizeAthletesData(athletes);
@@ -1373,8 +1412,9 @@ window.updateProspectStatus = function(id, newStatus) {
     if (!alreadyExists) {
       const newId = `AT-${String(athletes.length + 1).padStart(2, '0')}`;
       const today = new Date().toISOString().split('T')[0];
-      const planName = newStatus === 'cortesia' ? 'Membresía Cortesía ($0)' : 'Plan Mensual ($790)';
-      const payMethod = newStatus === 'cortesia' ? 'Cortesía' : 'Transferencia';
+      const isFree = newStatus === 'cortesia';
+      const planName = isFree ? 'Membresía Cortesía ($0)' : 'Plan Mensual ($790)';
+      const enrollmentFee = isFree ? 0 : 400;
 
       athletes.unshift({
         id: newId,
@@ -1383,12 +1423,15 @@ window.updateProspectStatus = function(id, newStatus) {
         plan: planName,
         origin: prospect.origin || 'Instagram',
         joinDate: today,
-        paymentMethod: payMethod,
-        status: 'al_corriente'
+        enrollmentFee: enrollmentFee,
+        enrollmentPaid: false, // Inicia pendiente para generar pago
+        paymentMethod: 'Transferencia',
+        status: 'periodo_activo', // Aparece como membresía pendiente de pago
+        lastPaidMonth: null
       });
 
       localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
-      showToastNotification(`¡${prospect.name} dado de alta automáticamente en Membresías Activas (${planName} · Origen: ${prospect.origin || 'Instagram'})!`, '🎉');
+      showToastNotification(`¡${prospect.name} dado de alta en Membresías Activas con membresía pendiente de pago (${planName} · Inscripción $${enrollmentFee})!`, '🎉');
     } else {
       showToastNotification(`${prospect.name} ya cuenta con registro en Membresías Activas.`, 'ℹ️');
     }
@@ -1436,6 +1479,9 @@ function renderAthletes() {
     const matchesFilter = filterVal === 'all' ||
       a.status === filterVal ||
       a.plan.includes(filterVal) ||
+      (filterVal === 'ins_400' && a.enrollmentPaid && a.enrollmentFee === 400) ||
+      (filterVal === 'ins_0' && a.enrollmentPaid && a.enrollmentFee === 0) ||
+      (filterVal === 'ins_pendiente' && !a.enrollmentPaid) ||
       (a.paymentMethod && a.paymentMethod.toLowerCase() === filterVal.toLowerCase()) ||
       (a.origin && a.origin.toLowerCase() === filterVal.toLowerCase());
     return matchesSearch && matchesFilter;
@@ -1461,35 +1507,21 @@ function renderAthletes() {
       badgeText = 'Recargo (+ $200)';
     }
 
-    let payClass = 'transferencia';
-    let payIcon = '📲';
-    const payMethod = a.paymentMethod || 'Transferencia';
-    if (payMethod.toLowerCase().includes('terminal') || payMethod.toLowerCase().includes('tarjeta')) {
-      payClass = 'terminal';
-      payIcon = '💳';
-    } else if (payMethod.toLowerCase().includes('efectivo')) {
-      payClass = 'efectivo';
-      payIcon = '💵';
-    } else if (payMethod.toLowerCase().includes('cortesía') || payMethod.toLowerCase().includes('cortesia')) {
-      payClass = 'cortesia';
-      payIcon = '🎁';
-    }
-
     const joinDate = a.joinDate || a.renewDate || '2026-10-01';
 
-    // Botón Registrar Pago en lugar de select manual
+    // Botón Generar Pago en lugar de select manual
     let paymentButtonHtml = '';
     if (a.status === 'al_corriente') {
       const amount = a.lastAmountPaid || extractPlanPrice(a.plan);
       paymentButtonHtml = `
         <button type="button" class="btn-register-payment paid" onclick="openPaymentModal('${a.id}')" title="Pago liquidado. Click para consultar recibo o actualizar.">
-          <span>✓ Pagado ($${amount})</span>
+          <span>✓ Pagado ($${amount.toLocaleString('es-MX')})</span>
         </button>
       `;
     } else {
       paymentButtonHtml = `
-        <button type="button" class="btn-register-payment" onclick="openPaymentModal('${a.id}')" title="Abrir validador de cobro y registrar pago">
-          <span>💳 Registrar Pago</span>
+        <button type="button" class="btn-register-payment" onclick="openPaymentModal('${a.id}')" title="Abrir validador de cobro y generar pago">
+          <span>💳 Generar Pago</span>
         </button>
       `;
     }
@@ -1504,7 +1536,7 @@ function renderAthletes() {
       <td>${getOriginBadge(a.origin || 'Instagram')}</td>
       <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted);">${joinDate}</td>
       <td>
-        <span class="pay-badge ${payClass}">${payIcon} ${payMethod}</span>
+        ${getEnrollmentBadge(a)}
       </td>
       <td>
         <span class="status-badge ${badgeClass}">${badgeText}</span>
@@ -1562,9 +1594,21 @@ window.openPaymentModal = function(athleteId) {
   const discountInput = document.getElementById('payDiscountAmount');
   const lateFeeCheckbox = document.getElementById('payApplyLateFee');
   const lateFeeBox = document.getElementById('payLateFeeBox');
+  const enrollSelect = document.getElementById('payEnrollmentFee');
 
   baseInput.value = basePrice;
   discountInput.value = 0;
+
+  // Pre-cargar cuota de inscripción según estatus del atleta
+  if (enrollSelect) {
+    if (athlete.enrollmentPaid) {
+      enrollSelect.value = 'none'; // Ya liquidada previamente
+    } else if (athlete.enrollmentFee === 0) {
+      enrollSelect.value = '0'; // Cortesía $0
+    } else {
+      enrollSelect.value = '400'; // Regular $400
+    }
+  }
 
   // Pre-marcar recargo de $200 si el atleta se encuentra en estatus 'recargo' (pasados 5 días hábiles)
   if (effectiveStatus === 'recargo') {
@@ -1589,16 +1633,22 @@ window.openPaymentModal = function(athleteId) {
     notesInput.value = athlete.lastPaymentNotes || '';
   }
 
-  // Recalcular total dinámicamente
+  // Recalcular total dinámicamente incluyendo cuota del plan + inscripción + recargo - descuento
   function recalculateTotal() {
     const base = parseFloat(baseInput.value) || 0;
     const discount = parseFloat(discountInput.value) || 0;
     const hasLateFee = lateFeeCheckbox.checked;
+
+    const enrollVal = enrollSelect ? enrollSelect.value : 'none';
+    let enrollFee = 0;
+    if (enrollVal === '400') enrollFee = 400;
+    else if (enrollVal === '0') enrollFee = 0;
+
     if (lateFeeBox) {
       if (hasLateFee) lateFeeBox.classList.add('active');
       else lateFeeBox.classList.remove('active');
     }
-    const total = Math.max(0, base + (hasLateFee ? 200 : 0) - discount);
+    const total = Math.max(0, base + enrollFee + (hasLateFee ? 200 : 0) - discount);
     const totalEl = document.getElementById('payTotalAmount');
     if (totalEl) {
       totalEl.innerHTML = `$${total.toLocaleString('es-MX', { minimumFractionDigits: 2 })} <span class="currency">MXN</span>`;
@@ -1609,6 +1659,7 @@ window.openPaymentModal = function(athleteId) {
   baseInput.oninput = recalculateTotal;
   discountInput.oninput = recalculateTotal;
   lateFeeCheckbox.onchange = recalculateTotal;
+  if (enrollSelect) enrollSelect.onchange = recalculateTotal;
 
   recalculateTotal();
 
@@ -1761,8 +1812,10 @@ function initModals() {
       const plan = document.getElementById('athletePlan').value;
       const origin = document.getElementById('athleteOrigin') ? document.getElementById('athleteOrigin').value : 'Instagram';
       const joinDate = document.getElementById('athleteJoinDate').value || new Date().toISOString().split('T')[0];
-      const paymentMethod = document.getElementById('athletePaymentMethod').value;
+      const feeInput = document.getElementById('athleteEnrollmentFee');
+      const enrollmentFee = feeInput ? parseInt(feeInput.value, 10) : 400;
       const status = document.getElementById('athleteStatus').value;
+      const isPaid = status === 'al_corriente';
 
       let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
       athletes = normalizeAthletesData(athletes);
@@ -1775,15 +1828,18 @@ function initModals() {
         plan,
         origin,
         joinDate,
-        paymentMethod,
-        status
+        enrollmentFee,
+        enrollmentPaid: isPaid,
+        paymentMethod: 'Transferencia',
+        status: status,
+        lastPaidMonth: isPaid ? getCurrentYearMonth() : null
       });
 
       localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
 
       formAthlete.reset();
       modalAthlete.classList.add('hidden');
-      showToastNotification(`Membresía registrada para ${name} (${plan} · Origen: ${origin})`, '🎉');
+      showToastNotification(`Membresía registrada para ${name} (${plan} · Inscripción $${enrollmentFee} · Origen: ${origin})`, '🎉');
       renderAll();
     });
   }
@@ -1799,7 +1855,13 @@ function initModals() {
       const base = parseFloat(document.getElementById('payBaseAmount').value) || 0;
       const discount = parseFloat(document.getElementById('payDiscountAmount').value) || 0;
       const hasLateFee = document.getElementById('payApplyLateFee').checked;
-      const total = Math.max(0, base + (hasLateFee ? 200 : 0) - discount);
+      const enrollSelect = document.getElementById('payEnrollmentFee');
+      const enrollVal = enrollSelect ? enrollSelect.value : 'none';
+      let enrollFee = 0;
+      if (enrollVal === '400') enrollFee = 400;
+      else if (enrollVal === '0') enrollFee = 0;
+
+      const total = Math.max(0, base + enrollFee + (hasLateFee ? 200 : 0) - discount);
       const method = document.getElementById('payPaymentMethod').value;
       const ref = document.getElementById('payReference').value.trim();
       const notes = document.getElementById('payNotes').value.trim();
@@ -1812,6 +1874,15 @@ function initModals() {
         athletes[idx].lastPaidMonth = currentYM;
         athletes[idx].lastPaidDate = new Date().toISOString().split('T')[0];
         athletes[idx].lastAmountPaid = total;
+        if (enrollVal === '400') {
+          athletes[idx].enrollmentFee = 400;
+          athletes[idx].enrollmentPaid = true;
+        } else if (enrollVal === '0') {
+          athletes[idx].enrollmentFee = 0;
+          athletes[idx].enrollmentPaid = true;
+        } else {
+          athletes[idx].enrollmentPaid = true;
+        }
         athletes[idx].paymentMethod = method;
         athletes[idx].lastPaymentRef = ref;
         athletes[idx].lastPaymentNotes = notes;
@@ -1820,7 +1891,7 @@ function initModals() {
         localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
 
         if (modalPayment) modalPayment.classList.add('hidden');
-        showToastNotification(`¡Pago de $${total.toLocaleString('es-MX')} registrado para ${athletes[idx].name}! Membresía al corriente.`, '✅');
+        showToastNotification(`¡Pago de $${total.toLocaleString('es-MX')} generado para ${athletes[idx].name}! Membresía al corriente.`, '✅');
         renderAll();
       }
     });

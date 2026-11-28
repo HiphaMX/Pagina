@@ -899,6 +899,45 @@ body {
   border-color: rgba(0, 170, 173, 0.35);
 }
 
+/* Badges de Cuota de Inscripción ($400 / $0) */
+.enrollment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 0.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.enrollment-badge.paid {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.12);
+}
+
+.enrollment-badge.free {
+  background: rgba(0, 170, 173, 0.14);
+  color: var(--turq-light);
+  border: 1px solid rgba(0, 170, 173, 0.35);
+}
+
+.enrollment-badge.pending {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+}
+
+.enrollment-badge.pending-free {
+  background: rgba(0, 170, 173, 0.1);
+  color: #a5f3fc;
+  border: 1px dashed rgba(0, 170, 173, 0.4);
+}
+
 /* Badges de Origen / Canal de Captación */
 .origin-badge {
   display: inline-flex;
