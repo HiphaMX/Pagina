@@ -337,4 +337,49 @@ def test_quotation_clients_directory_and_auto_sync():
     client.delete(f"/api/dashboard/quotations/{q_id}")
 
 
+def test_quotation_multipage_pdf_and_pypdf7_compat():
+    """Verifica generación multipágina sin warnings de pypdf (compatibilidad pypdf >= 7.0) y cabeceras anti-caché."""
+    import io
+    import warnings
+    from pypdf import PdfReader
+
+    many_items = [
+        {
+            "name": f"Servicio Corporativo #{i}",
+            "description": "Entregables detallados de diseño, desarrollo y consultoría estratégica mensual.",
+            "quantity": 1,
+            "unit_price": 1500.0,
+        }
+        for i in range(1, 15)
+    ]
+    payload = {
+        "client_name": "Centro de Urología Avanzada",
+        "client_contact": "Dalia",
+        "client_email": "contacto@urologia-avanzada.com.mx",
+        "client_phone": "4432276123",
+        "items": many_items,
+        "apply_tax": True,
+        "require_down_payment": False,
+        "down_payment_rate": 0.0,
+    }
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", DeprecationWarning)
+        res = client.post("/api/dashboard/quotations/generate-pdf", json=payload)
+
+    assert res.status_code == 200
+    assert res.headers["content-type"] == "application/pdf"
+    assert "no-store" in res.headers.get("cache-control", "")
+
+    pypdf_deprecations = [
+        w for w in caught
+        if issubclass(w.category, DeprecationWarning) and "replace_contents" in str(w.message)
+    ]
+    assert len(pypdf_deprecations) == 0, f"Se detectaron deprecations de pypdf: {pypdf_deprecations}"
+
+    reader = PdfReader(io.BytesIO(res.content))
+    assert len(reader.pages) >= 3  # Portada + al menos 2 páginas de detalle
+
+
+
 

@@ -380,6 +380,9 @@ def generate_quotation_pdf_stream(
         headers={
             "Content-Disposition": f'attachment; filename="{safe_filename}"',
             "X-Quotation-Folio": effective_folio,
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0",
         },
     )
 
@@ -422,7 +425,12 @@ def download_quotation_pdf_direct(
     return StreamingResponse(
         io.BytesIO(pdf_bytes),
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{safe_filename}"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="{safe_filename}"',
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        },
     )
 
 

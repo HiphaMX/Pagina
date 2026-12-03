@@ -432,25 +432,20 @@ def generate_quotation_pdf(
     dynamic_reader = PdfReader(io.BytesIO(dynamic_pdf_bytes))
     template_reader = PdfReader(TEMPLATE_PATH)
 
-    template_page1 = template_reader.pages[0]
-    template_page2 = template_reader.pages[1]
-
     writer = PdfWriter()
 
-    # Página 1 (Portada): template_page1 + dynamic_reader.pages[0]
-    cover_page = template_page1
+    # Página 1 (Portada): adjuntar primero al writer (requisito estricto en pypdf >= 7.0) y luego fusionar
+    cover_page = writer.add_page(template_reader.pages[0])
     cover_page.merge_page(dynamic_reader.pages[0])
-    writer.add_page(cover_page)
 
     # Página 2 y siguientes (Detalle):
     # La página 2 del template tiene el logo arriba a la derecha y las condiciones comerciales al pie.
     for i in range(1, len(dynamic_reader.pages)):
-        # Clonar la página 2 de la plantilla para cada página de desglose
-        detail_template = template_reader.pages[1]
-        # Creamos una copia fresca para evitar mutaciones si hay múltiples páginas
-        fresh_detail = PdfReader(TEMPLATE_PATH).pages[1]
-        fresh_detail.merge_page(dynamic_reader.pages[i])
-        writer.add_page(fresh_detail)
+        # Creamos una copia fresca para evitar mutaciones si hay múltiples páginas,
+        # la adjuntamos al writer primero y después fusionamos el overlay dinámico.
+        fresh_detail_template = PdfReader(TEMPLATE_PATH).pages[1]
+        detail_page = writer.add_page(fresh_detail_template)
+        detail_page.merge_page(dynamic_reader.pages[i])
 
     output_stream = io.BytesIO()
     writer.write(output_stream)

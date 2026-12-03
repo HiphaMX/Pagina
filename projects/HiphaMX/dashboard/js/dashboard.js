@@ -10927,15 +10927,34 @@ async function loadQuotationsHistory() {
 async function downloadSavedQuotationPdf(quotationId, folio) {
     try {
         const token = localStorage.getItem('dashboard_token');
-        const url = `/api/dashboard/quotations/direct-pdf/${quotationId}?token=${encodeURIComponent(token || '')}`;
+        const url = `/api/dashboard/quotations/direct-pdf/${quotationId}?token=${encodeURIComponent(token || '')}&_t=${Date.now()}`;
+        const res = await fetch(url, {
+            method: 'GET',
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+            cache: 'no-store'
+        });
+
+        if (!res.ok) {
+            if (res.status === 401 || res.status === 403) {
+                handleSessionExpired("Tu sesión ha expirado. Por favor ingresa nuevamente.");
+                return;
+            }
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.detail || 'Error en el servidor al generar el PDF.');
+        }
+
+        const blob = await res.blob();
+        const fileUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
+        a.href = fileUrl;
         a.download = `Cotizacion_${folio}.pdf`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(fileUrl), 2000);
     } catch (e) {
-        alert('No se pudo descargar el PDF.');
+        console.error('Error descargando PDF guardado:', e);
+        alert(e.message || 'No se pudo descargar el PDF.');
     }
 }
 
