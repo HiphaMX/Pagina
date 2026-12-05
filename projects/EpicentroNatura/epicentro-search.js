@@ -49,7 +49,7 @@
       whatsapp: "3336762545",
       website: "https://elchilechillon.mx",
       has_microsite: true,
-      photos: ["../Assets/chillon/Salsas/de_arbol.jpg"]
+      photos: ["/natura/Assets/chillon/Salsas/de_arbol.jpg"]
     },
     {
       id: "0a595ddc-4d7f-450b-81de-45d098c9e74e",
@@ -74,7 +74,7 @@
       whatsapp: "3336762545",
       website: "botica-silvestre",
       has_microsite: true,
-      photos: ["../Assets/botica/products/Mindii 01.webp"]
+      photos: ["/natura/Assets/botica/products/Mindii 01.webp"]
     },
     {
       id: "ac02b6c2-624e-407f-bcfc-7d736dbcbd83",
@@ -99,7 +99,7 @@
       whatsapp: "3336762545",
       website: "amdi",
       has_microsite: true,
-      photos: ["../Assets/amdi/01.webp"]
+      photos: ["/natura/Assets/amdi/portada.webp"]
     },
     {
       id: "18315325-717f-4072-86b0-cab5300e0d3f",
@@ -608,6 +608,7 @@
   }
 
   // Exportar utilidades globales para reutilización transparente
+  window.escapeHtml = escapeHtml;
   window.normalizeSearchText = normalizeSearchText;
   window.buildBusinessSearchCorpus = buildBusinessSearchCorpus;
   window.matchBusinessSearch = matchBusinessSearch;

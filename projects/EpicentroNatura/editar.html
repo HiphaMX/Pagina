@@ -157,6 +157,15 @@
             <!-- Inyectadas dinámicamente -->
           </div>
         </div>
+
+        <!-- ESLOGAN / SUBTÍTULO EN HERO -->
+        <div class="pt-3 border-t border-slate-100 space-y-1.5">
+          <label for="edit-tagline" class="text-xs font-black uppercase text-slate-800 tracking-wider block">
+            Subtítulo / Eslogan Corto en Cabecera (Opcional)
+          </label>
+          <input type="text" id="edit-tagline" placeholder="Ej. Comercio Vecino Oficial · Especialidades artesanales hechas al día" class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none font-medium">
+          <span class="text-[10px] text-slate-400 block">Aparece junto a tu insignia Verificado debajo del nombre de tu negocio en el escaparate.</span>
+        </div>
       </section>
 
       <!-- SECCIÓN 2: CATÁLOGO DE PRODUCTOS / SERVICIOS DESTACADOS (HASTA 10) -->
@@ -473,6 +482,18 @@
               <!-- Píldoras renderizadas en vivo -->
             </div>
           </div>
+
+          <!-- Textos opcionales de servicio en Hero y tarjeta Modalidad de Atención -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="edit-hero-service-info" class="block text-[11px] font-bold text-slate-700 mb-1">Texto de Servicio en Cabecera Hero (Opcional)</label>
+              <input type="text" id="edit-hero-service-info" placeholder="Ej. Envíos directos a domicilio en cotos de la zona (vacío = automático)" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label for="edit-modality-description" class="block text-[11px] font-bold text-slate-700 mb-1">Texto de Tarjeta "Modalidad de Atención" (Opcional)</label>
+              <input type="text" id="edit-modality-description" placeholder="Ej. Pedidos por WhatsApp o atención acordada previamente (vacío = automático)" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+          </div>
         </div>
 
         <!-- 3.2 HORARIO COMERCIAL -->
@@ -482,6 +503,7 @@
             <label class="text-xs font-black uppercase text-slate-800 tracking-wider">Horario Comercial *</label>
           </div>
           <input type="text" id="edit-schedule" placeholder="Ej. Lunes a Domingo · 10:00 a 20:00 hrs" class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none font-medium">
+          <input type="text" id="edit-schedule-note" placeholder="Nota adicional de horario (opcional, ej. Pedidos por WhatsApp activos todo el día)" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-600">
           <span class="text-[10px] text-slate-400 block">Calcula en vivo si apareces como <strong>Abierto</strong> o <strong>Cerrado</strong> en el directorio. Usa formato <em>Días · Horas</em>.</span>
         </div>
 
@@ -612,12 +634,46 @@
             </div>
 
             <div class="sm:col-span-2">
-              <label class="block text-xs font-bold text-slate-700 mb-1">Sitio Web Oficial / Tienda Web o Red Social</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Sitio Web Oficial / Tienda Web</label>
               <div class="relative">
                 <i data-lucide="globe" class="w-4 h-4 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input type="url" id="edit-website" name="website" placeholder="https://mi-negocio.com o perfil de Instagram" class="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <input type="url" id="edit-website" name="website" placeholder="https://mi-negocio.com" class="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
               </div>
               <span class="text-[10px] text-slate-400 mt-0.5 block">Enlace que se mostrará en el botón "Sitio Web" del Hero de tu escaparate comercial.</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Instagram (Opcional)</label>
+              <div class="relative">
+                <i data-lucide="instagram" class="w-4 h-4 text-pink-600 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="edit-instagram" placeholder="@tunegocio o https://instagram.com/..." class="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Facebook (Opcional)</label>
+              <div class="relative">
+                <i data-lucide="facebook" class="w-4 h-4 text-blue-600 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="edit-facebook" placeholder="https://facebook.com/tunegocio" class="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Enlace de Google Maps (Opcional)</label>
+              <div class="relative">
+                <i data-lucide="map" class="w-4 h-4 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="url" id="edit-maps-url" placeholder="https://maps.app.goo.gl/..." class="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <span class="text-[10px] text-slate-400 mt-0.5 block">Activa el botón "Cómo llegar" en tu escaparate.</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Mensaje Prellenado de WhatsApp (Opcional)</label>
+              <div class="relative">
+                <i data-lucide="message-square" class="w-4 h-4 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="edit-wa-message" placeholder="Ej. Hola, vi su escaparate en Epizentro Natura y quiero hacer un pedido." class="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <span class="text-[10px] text-slate-400 mt-0.5 block">Mensaje que aparece al tocar el botón principal de WhatsApp.</span>
             </div>
           </div>
         </div>
@@ -702,6 +758,20 @@
         if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
       }
 
+      function getLiveShowcaseUrl(biz) {
+        const bizSlug = ((biz && (biz.slug || biz.id)) || "").toLowerCase();
+        if (window.location.protocol === "file:") {
+          if (bizSlug === "chile-chillon" || bizSlug === "elchilechillon" || bizSlug === "reg-chile-chillon") return "chile-chillon.html";
+          if (bizSlug === "botica-silvestre" || bizSlug === "boticasilvestre" || bizSlug === "reg-botica-silvestre") return "botica-silvestre.html";
+          if (bizSlug === "amdi" || bizSlug === "amdi-interior" || bizSlug === "reg-amdi") return "amdi.html";
+          return `negocio.html?id=${biz ? biz.id : ''}`;
+        }
+        if (bizSlug === "chile-chillon" || bizSlug === "elchilechillon" || bizSlug === "reg-chile-chillon") return "/natura/chile-chillon.html";
+        if (bizSlug === "botica-silvestre" || bizSlug === "boticasilvestre" || bizSlug === "reg-botica-silvestre") return "/natura/botica-silvestre.html";
+        if (bizSlug === "amdi" || bizSlug === "amdi-interior" || bizSlug === "reg-amdi") return "/natura/amdi.html";
+        return `/natura/${bizSlug}`;
+      }
+
       // 3. Renderizar vista de edición
       function renderEditor() {
         document.getElementById("loading-state").classList.add("hidden");
@@ -712,10 +782,7 @@
         document.getElementById("biz-title").textContent = currentBiz.business_name || "Tu Negocio";
         document.getElementById("biz-coto-text").textContent = currentBiz.coto_address || "Natura Bosque";
 
-        const bizSlug = currentBiz.slug || currentBiz.id;
-        const liveUrl = (window.location.protocol === "file:")
-          ? `negocio.html?id=${currentBiz.id}`
-          : `/natura/${bizSlug}`;
+        const liveUrl = getLiveShowcaseUrl(currentBiz);
         document.getElementById("btn-view-live").href = liveUrl;
         document.getElementById("btn-floating-view").href = liveUrl;
 
@@ -815,13 +882,37 @@
           document.getElementById("edit-coverage-zone").value = currentBiz.coverage_zone || md.coverage_zone || "";
         }
 
-        // Canales Directos
+        // Canales Directos y Textos Editables del Escaparate
         document.getElementById("edit-wa").value = currentBiz.whatsapp || "";
         if (document.getElementById("edit-phone")) {
           document.getElementById("edit-phone").value = currentBiz.phone || "";
         }
         if (document.getElementById("edit-website")) {
           document.getElementById("edit-website").value = currentBiz.website || (md && md.website_url) || "";
+        }
+        if (document.getElementById("edit-tagline")) {
+          document.getElementById("edit-tagline").value = (md && md.tagline) || "";
+        }
+        if (document.getElementById("edit-hero-service-info")) {
+          document.getElementById("edit-hero-service-info").value = (md && md.hero_service_info) || "";
+        }
+        if (document.getElementById("edit-modality-description")) {
+          document.getElementById("edit-modality-description").value = (md && md.modality_description) || "";
+        }
+        if (document.getElementById("edit-schedule-note")) {
+          document.getElementById("edit-schedule-note").value = (md && md.schedule_note) || "";
+        }
+        if (document.getElementById("edit-instagram")) {
+          document.getElementById("edit-instagram").value = (md && md.instagram) || "";
+        }
+        if (document.getElementById("edit-facebook")) {
+          document.getElementById("edit-facebook").value = (md && md.facebook) || "";
+        }
+        if (document.getElementById("edit-maps-url")) {
+          document.getElementById("edit-maps-url").value = (md && md.maps_url) || "";
+        }
+        if (document.getElementById("edit-wa-message")) {
+          document.getElementById("edit-wa-message").value = (md && md.whatsapp_message) || "";
         }
 
         const catSlug = (currentBiz.category_slug || "").toLowerCase();
@@ -1029,13 +1120,19 @@
             </div>
 
             <!-- Foto de producto con fondo blanco puro garantizado (estándar Hipha) -->
-            <div class="relative w-20 h-20 rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center p-1 group">
-              <img id="prod-img-${idx}" src="${p.photo || 'Assets/ICO.svg'}" alt="${p.name || 'Producto'}" class="w-full h-full object-contain bg-white">
-              <input type="file" id="prod-file-${idx}" accept="image/*" class="hidden" onchange="handleProductPhotoUpload(${idx}, event)">
-              <button type="button" onclick="document.getElementById('prod-file-${idx}').click()" title="Cambiar foto" class="absolute inset-0 bg-black/50 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-bold">
-                <i data-lucide="camera" class="w-4 h-4 mb-0.5"></i>
-                <span>Cambiar</span>
-              </button>
+            <div class="flex flex-col items-center gap-1.5 shrink-0">
+              <div class="relative w-20 h-20 rounded-xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center p-1 group">
+                <img id="prod-img-${idx}" src="${p.photo || 'Assets/ICO.svg'}" alt="${escapeHtml(p.name || 'Producto')}" class="w-full h-full ${(p.fit === 'cover' || p.photo_fit === 'cover') ? 'object-cover' : 'object-contain bg-white'}">
+                <input type="file" id="prod-file-${idx}" accept="image/*" class="hidden" onchange="handleProductPhotoUpload(${idx}, event)">
+                <button type="button" onclick="document.getElementById('prod-file-${idx}').click()" title="Subir foto" class="absolute inset-0 bg-black/50 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-bold cursor-pointer">
+                  <i data-lucide="camera" class="w-4 h-4 mb-0.5"></i>
+                  <span>Cambiar</span>
+                </button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="promptProductPhotoUrl(${idx})" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-[9.5px] font-bold text-slate-600 cursor-pointer" title="Pegar URL de foto">URL</button>
+                <button type="button" onclick="toggleProductFit(${idx})" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-[9.5px] font-bold text-slate-600 cursor-pointer" title="Alternar encuadre: producto completo sobre fondo blanco vs foto llena">${(p.fit === 'cover' || p.photo_fit === 'cover') ? 'Llenar' : 'Blanco'}</button>
+              </div>
             </div>
 
             <!-- Campos del producto -->
@@ -1131,6 +1228,25 @@
           showToast("Error al subir foto", "error");
         }
         e.target.value = "";
+      };
+
+      window.promptProductPhotoUrl = function(idx) {
+        if (!productsList[idx]) return;
+        const url = prompt("Pega la URL pública de la fotografía del producto:", productsList[idx].photo || "");
+        if (url && (url.trim().startsWith("http") || url.trim().startsWith("/") || url.trim().startsWith("Assets/"))) {
+          productsList[idx].photo = url.trim();
+          renderProducts();
+          showToast("URL de foto actualizada", "success");
+        }
+      };
+
+      window.toggleProductFit = function(idx) {
+        if (!productsList[idx]) return;
+        const nextFit = (productsList[idx].fit === "cover" || productsList[idx].photo_fit === "cover") ? "contain" : "cover";
+        productsList[idx].fit = nextFit;
+        productsList[idx].photo_fit = nextFit;
+        renderProducts();
+        showToast(nextFit === "contain" ? "Encuadre: Producto completo sobre fondo blanco" : "Encuadre: Fotografía completa", "info");
       };
 
       window.removeProduct = function(idx) {
@@ -1265,12 +1381,24 @@
                         </button>
                       </div>
 
-                      <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2">
-                          <span class="font-bold text-slate-900">${escapeHtml(item.name)}</span>
-                          <span class="font-mono text-emerald-700 font-extrabold text-[11px]">${formatMoney(item.price)}</span>
+                      <div class="min-w-0 flex-1 grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center">
+                        <div class="sm:col-span-5">
+                          <input type="text" value="${escapeHtml(item.name || '')}" oninput="updateMenuItemField(${secIdx}, ${itemIdx}, 'name', this.value)" placeholder="Nombre del renglón" class="w-full px-2 py-1 text-xs font-bold text-slate-900 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:ring-1 focus:ring-emerald-500 focus:outline-none">
                         </div>
-                        ${item.description ? `<p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(item.description)}</p>` : ''}
+                        <div class="sm:col-span-3 flex items-center gap-1">
+                          ${isQuotePrice(item.price) ? `
+                            <span class="flex-1 px-2 py-1 text-[10.5px] font-bold rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-center font-mono">Cotizar</span>
+                          ` : `
+                            <input type="number" step="0.5" value="${parseFloat(item.price || 0)}" oninput="updateMenuItemField(${secIdx}, ${itemIdx}, 'price', this.value)" class="w-full px-2 py-1 text-xs font-mono font-bold text-emerald-700 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+                          `}
+                          <label class="inline-flex items-center gap-0.5 cursor-pointer shrink-0" title="Marcar como A Cotizar">
+                            <input type="checkbox" ${isQuotePrice(item.price) ? 'checked' : ''} onchange="toggleMenuItemQuote(${secIdx}, ${itemIdx}, this.checked)" class="w-3.5 h-3.5 text-emerald-600 rounded border-slate-300">
+                            <span class="text-[9.5px] font-bold text-emerald-700">Cotiz.</span>
+                          </label>
+                        </div>
+                        <div class="sm:col-span-4">
+                          <input type="text" value="${escapeHtml(item.description || '')}" oninput="updateMenuItemField(${secIdx}, ${itemIdx}, 'description', this.value)" placeholder="Descripción opcional" class="w-full px-2 py-1 text-[11px] text-slate-600 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:ring-1 focus:ring-emerald-500 focus:outline-none">
+                        </div>
                       </div>
                       <button type="button" onclick="removeMenuItem(${secIdx}, ${itemIdx})" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 cursor-pointer" title="Eliminar renglón">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -1285,8 +1413,8 @@
                 <div class="sm:col-span-5">
                   <input type="text" id="sec-${secIdx}-new-name" placeholder="Nombre (ej. 1 Litro Salsa Macha)" onkeydown="if(event.key==='Enter'){event.preventDefault();addMenuItem(${secIdx});}" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-200 text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                 </div>
-                <div class="sm:col-span-3">
-                  <input type="number" step="0.5" id="sec-${secIdx}-new-price" placeholder="Precio ($ MXN)" onkeydown="if(event.key==='Enter'){event.preventDefault();addMenuItem(${secIdx});}" class="w-full px-2.5 py-1.5 text-xs font-bold font-mono rounded-lg bg-white border border-slate-200 text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <div class="sm:col-span-3 flex items-center gap-1.5">
+                  <input type="number" step="0.5" id="sec-${secIdx}-new-price" placeholder="Precio o 0=Cotizar" onkeydown="if(event.key==='Enter'){event.preventDefault();addMenuItem(${secIdx});}" class="w-full px-2.5 py-1.5 text-xs font-bold font-mono rounded-lg bg-white border border-slate-200 text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                 </div>
                 <div class="sm:col-span-4">
                   <input type="text" id="sec-${secIdx}-new-desc" placeholder="Desc. breve o ingredientes" onkeydown="if(event.key==='Enter'){event.preventDefault();addMenuItem(${secIdx});}" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-white border border-slate-200 text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
@@ -1393,6 +1521,22 @@
 
         renderMenuSections();
         showToast("Renglón añadido al menú", "info");
+      };
+
+      window.updateMenuItemField = function(secIdx, itemIdx, field, val) {
+        if (!menuSections[secIdx] || !menuSections[secIdx].items || !menuSections[secIdx].items[itemIdx]) return;
+        if (field === "price") {
+          const num = parseFloat(val || 0);
+          menuSections[secIdx].items[itemIdx].price = isNaN(num) ? 0 : num;
+        } else {
+          menuSections[secIdx].items[itemIdx][field] = val;
+        }
+      };
+
+      window.toggleMenuItemQuote = function(secIdx, itemIdx, isQuote) {
+        if (!menuSections[secIdx] || !menuSections[secIdx].items || !menuSections[secIdx].items[itemIdx]) return;
+        menuSections[secIdx].items[itemIdx].price = isQuote ? "Cotizar" : 100;
+        renderMenuSections();
       };
 
       window.removeMenuItem = function(secIdx, itemIdx) {
@@ -1715,6 +1859,14 @@
         const paymentMethodVal = document.getElementById("edit-payment-method") ? document.getElementById("edit-payment-method").value.trim() || null : null;
         const coverageZoneVal = document.getElementById("edit-coverage-zone") ? document.getElementById("edit-coverage-zone").value.trim() || null : null;
         const websiteVal = document.getElementById("edit-website") ? document.getElementById("edit-website").value.trim() || null : null;
+        const taglineVal = document.getElementById("edit-tagline") ? document.getElementById("edit-tagline").value.trim() || null : null;
+        const heroServiceInfoVal = document.getElementById("edit-hero-service-info") ? document.getElementById("edit-hero-service-info").value.trim() || null : null;
+        const modalityDescVal = document.getElementById("edit-modality-description") ? document.getElementById("edit-modality-description").value.trim() || null : null;
+        const scheduleNoteVal = document.getElementById("edit-schedule-note") ? document.getElementById("edit-schedule-note").value.trim() || null : null;
+        const instagramVal = document.getElementById("edit-instagram") ? document.getElementById("edit-instagram").value.trim() || null : null;
+        const facebookVal = document.getElementById("edit-facebook") ? document.getElementById("edit-facebook").value.trim() || null : null;
+        const mapsUrlVal = document.getElementById("edit-maps-url") ? document.getElementById("edit-maps-url").value.trim() || null : null;
+        const waMessageVal = document.getElementById("edit-wa-message") ? document.getElementById("edit-wa-message").value.trim() || null : null;
 
         const payload = {
           cover_photo: currentCover,
@@ -1742,6 +1894,14 @@
             website_url: websiteVal,
             payment_methods: paymentMethodVal,
             coverage_zone: coverageZoneVal,
+            tagline: taglineVal,
+            hero_service_info: heroServiceInfoVal,
+            modality_description: modalityDescVal,
+            schedule_note: scheduleNoteVal,
+            instagram: instagramVal,
+            facebook: facebookVal,
+            maps_url: mapsUrlVal,
+            whatsapp_message: waMessageVal,
             featured_section: {
               ...existingFeat,
               title: featTitle,
@@ -1778,6 +1938,7 @@
             currentBiz.schedule = payload.schedule;
             currentBiz.whatsapp = payload.whatsapp;
             currentBiz.phone = payload.phone;
+            currentBiz.website = payload.website;
             currentBiz.coto_address = payload.coto_address;
             currentBiz.description = payload.description;
             currentBiz.space_label = payload.space_label;
@@ -1790,32 +1951,14 @@
             currentBiz.payment_method = payload.payment_method;
             currentBiz.coverage_zone = payload.coverage_zone;
             currentBiz.microsite_data = payload.microsite_data;
+            const cotoHeaderEl = document.getElementById("biz-coto-text");
+            if (cotoHeaderEl) cotoHeaderEl.textContent = payload.coto_address || "Natura Bosque";
             updateModalityPreview();
           }
 
-          let liveUrl = "";
-          const bizSlug = ((currentBiz && (currentBiz.slug || currentBiz.id)) || "").toLowerCase();
-          if (window.location.protocol === "file:") {
-            if (bizSlug === "chile-chillon" || bizSlug === "elchilechillon" || bizSlug === "reg-chile-chillon") {
-              liveUrl = "chile-chillon.html";
-            } else if (bizSlug === "botica-silvestre" || bizSlug === "boticasilvestre" || bizSlug === "reg-botica-silvestre") {
-              liveUrl = "botica-silvestre.html";
-            } else if (bizSlug === "amdi" || bizSlug === "amdi-interior" || bizSlug === "reg-amdi") {
-              liveUrl = "amdi.html";
-            } else {
-              liveUrl = `negocio.html?id=${currentBiz ? currentBiz.id : ''}`;
-            }
-          } else {
-            if (bizSlug === "chile-chillon" || bizSlug === "elchilechillon" || bizSlug === "reg-chile-chillon") {
-              liveUrl = "/natura/chile-chillon.html";
-            } else if (bizSlug === "botica-silvestre" || bizSlug === "boticasilvestre" || bizSlug === "reg-botica-silvestre") {
-              liveUrl = "/natura/botica-silvestre.html";
-            } else if (bizSlug === "amdi" || bizSlug === "amdi-interior" || bizSlug === "reg-amdi") {
-              liveUrl = "/natura/amdi.html";
-            } else {
-              liveUrl = `/natura/${bizSlug}`;
-            }
-          }
+          const liveUrl = getLiveShowcaseUrl(currentBiz);
+          if (document.getElementById("btn-view-live")) document.getElementById("btn-view-live").href = liveUrl;
+          if (document.getElementById("btn-floating-view")) document.getElementById("btn-floating-view").href = liveUrl;
 
           showToast(`<span>✓ ¡Cambios guardados con éxito!</span> <a href="${liveUrl}" target="_blank" class="underline font-black text-amber-300 hover:text-white ml-2 inline-flex items-center gap-1">Ver Escaparate en Vivo ↗</a>`, "success", 6000);
         } catch (err) {

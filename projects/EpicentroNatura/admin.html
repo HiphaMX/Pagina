@@ -258,7 +258,8 @@
       if (window.lucide && lucide.createIcons) lucide.createIcons();
 
       try {
-        const res = await fetch("/api/epicentro/admin/registrations", {
+        const res = await fetch(`/api/epicentro/admin/registrations?_t=${Date.now()}`, {
+          cache: "no-store",
           headers: { "X-Admin-Token": tokenVal }
         });
 
@@ -337,7 +338,8 @@
       const isAlreadyUnlocked = !document.getElementById("admin-dashboard-view").classList.contains("hidden");
 
       try {
-        const res = await fetch("/api/epicentro/admin/registrations", {
+        const res = await fetch(`/api/epicentro/admin/registrations?_t=${Date.now()}`, {
+          cache: "no-store",
           headers: { "X-Admin-Token": token }
         });
 
@@ -1192,7 +1194,7 @@ Esta acción no se puede deshacer.`)) return;
 
       if (btnViewLive) {
         const hasEscaparate = reg.payment_status !== "free_basic" && reg.payment_status !== "basic_approved";
-        btnViewLive.href = hasEscaparate ? `/natura/negocio?id=${encodeURIComponent(reg.slug || reg.id)}` : `/natura/directorio`;
+        btnViewLive.href = hasEscaparate ? `/natura/${encodeURIComponent(reg.slug || reg.id)}` : `/natura/categoria?cat=${encodeURIComponent(reg.category_slug || "all")}`;
       }
 
       // 3. Cupón de Cortesía Redimido
@@ -1453,39 +1455,23 @@ Esta acción no se puede deshacer.`)) return;
       }
       if (!existingMdata) existingMdata = {};
 
-      const webInput = document.getElementById("edit-website");
-      const webVal = webInput ? webInput.value.trim() : (existingReg ? existingReg.website : null);
-      if (webVal) existingMdata.website_url = webVal;
-
+      // Enviar ÚNICAMENTE campos de gobernanza administrativa para jamás pisar cambios hechos por el comerciante vía Magic Link
       const payload = {
         business_name: document.getElementById("edit-business-name").value.trim(),
         category_slug: catSelect.value,
         category_label: catLabel,
         subcategory_label: subcatLabel || null,
         subcategory_slug: subcatSlug,
-        coto_address: existingReg ? existingReg.coto_address : null,
-        schedule: existingReg ? existingReg.schedule : null,
         owner_name: document.getElementById("edit-owner-name").value.trim(),
         phone: document.getElementById("edit-phone").value.trim(),
         whatsapp: document.getElementById("edit-whatsapp").value.trim(),
         email: document.getElementById("edit-email").value.trim(),
-        website: webVal || null,
-        preferred_contact_methods: existingReg ? existingReg.preferred_contact_methods : null,
-        description: existingReg ? existingReg.description : null,
-        cover_photo: existingReg ? existingReg.cover_photo : null,
-        microsite_data: existingMdata,
-        photos: existingReg ? existingReg.photos : null,
         status: document.getElementById("edit-status").value,
         payment_status: document.getElementById("edit-payment-status").value,
         kam_name: document.getElementById("edit-kam-name").value.trim() || null,
         payment_method: document.getElementById("edit-payment-method").value.trim() || null,
         payment_amount: parseFloat(document.getElementById("edit-payment-amount").value) || 0.0,
         is_verified_badge: document.getElementById("edit-is-verified-badge").checked,
-        delivery_available: existingReg && existingReg.delivery_available !== undefined ? existingReg.delivery_available : true,
-        delivery_badge: existingReg ? existingReg.delivery_badge : null,
-        coto_only_delivery: existingReg && existingReg.coto_only_delivery !== undefined ? existingReg.coto_only_delivery : false,
-        pickup_available: existingReg && existingReg.pickup_available !== undefined ? existingReg.pickup_available : true,
-        pickup_badge: existingReg ? existingReg.pickup_badge : null,
         moderation_notes: document.getElementById("edit-moderation-notes").value.trim() || null,
         phone_verified: document.getElementById("edit-phone-verified") ? document.getElementById("edit-phone-verified").checked : (existingReg ? !!existingReg.phone_verified : false),
         whatsapp_verified: document.getElementById("edit-phone-verified") ? document.getElementById("edit-phone-verified").checked : (existingReg ? !!existingReg.whatsapp_verified : false)
@@ -1558,12 +1544,44 @@ Esta acción no se puede deshacer.`)) return;
     // --- GESTIÓN DE CUPONES DE CORTESÍA (30 CÓDIGOS OFICIALES) ---
     let couponsCache = null;
 
+    function copyAdminMagicLink(editToken, businessName) {
+      if (!editToken) {
+        alert("Este comercio aún no tiene un Magic Link asignado.");
+        return;
+      }
+      const url = `${window.location.origin}/natura/editar?token=${encodeURIComponent(editToken)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showAdminToast(`Magic Link de "${businessName || 'comercio'}" copiado al portapapeles`);
+        }).catch(() => {
+          prompt(`Copia el Magic Link de ${businessName || 'comercio'}:`, url);
+        });
+      } else {
+        prompt(`Copia el Magic Link de ${businessName || 'comercio'}:`, url);
+      }
+    }
+
+    function showAdminToast(msg) {
+      let t = document.getElementById("admin-toast");
+      if (!t) {
+        t = document.createElement("div");
+        t.id = "admin-toast";
+        t.className = "fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow-xl transition-opacity duration-300";
+        document.body.appendChild(t);
+      }
+      t.textContent = "✓ " + msg;
+      t.style.opacity = "1";
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.opacity = "0"; }, 3000);
+    }
+
     async function loadCouponsData(openModalAfter = false) {
       const token = getToken();
       if (!token) return;
 
       try {
-        const res = await fetch("/api/epicentro/admin/coupons", {
+        const res = await fetch(`/api/epicentro/admin/coupons?_t=${Date.now()}`, {
+          cache: "no-store",
           headers: { "X-Admin-Token": token }
         });
         if (!res.ok) return;

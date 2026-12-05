@@ -306,7 +306,8 @@ async def mercadopago_webhook(request: Request, store: str = "botica", db: Sessi
                                     )
                                     reg = db.query(EpicentroRegistration).filter(EpicentroRegistration.id == str(reg_id)).first()
                                     if reg:
-                                        reg.payment_status = "approved"
+                                        is_basic_plan = (reg.payment_amount is not None and reg.payment_amount <= 200.0) or (total is not None and float(total) <= 200.0)
+                                        reg.payment_status = "basic_approved" if is_basic_plan else "approved"
                                         reg.mercadopago_payment_id = str(payment_id)
                                         reg.is_verified_badge = True
                                         reg.status = "active"

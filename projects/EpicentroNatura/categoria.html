@@ -1559,8 +1559,22 @@
                 type_slug: biz.business_type || "local-establecido",
                 business_type: biz.business_type || "local-establecido",
                 space_label: biz.space_label || (biz.business_type === "local-establecido" ? "Punto de venta fijo" : "A domicilio en coto / Con previa cita"),
-                community_slug: "natura-bosque-residencial",
-                community_name: "Natura Bosque Residencial",
+                community_slug: (() => {
+                  const addr = (biz.coto_address || "").toLowerCase();
+                  if (addr.includes("robles")) return "los-robles";
+                  if (addr.includes("fortin") || addr.includes("fortín")) return "el-fortin";
+                  if (addr.includes("luna")) return "luna-bosque";
+                  if (addr.includes("mariano")) return "mariano-otero";
+                  return "natura-bosque-residencial";
+                })(),
+                community_name: (() => {
+                  const addr = (biz.coto_address || "").toLowerCase();
+                  if (addr.includes("robles")) return "Los Robles";
+                  if (addr.includes("fortin") || addr.includes("fortín")) return "El Fortín";
+                  if (addr.includes("luna")) return "Luna Bosque";
+                  if (addr.includes("mariano")) return "Mariano Otero";
+                  return "Natura Bosque Residencial";
+                })(),
                 delivery_available: !!biz.delivery_available,
                 coto_only_delivery: !!biz.coto_only_delivery,
                 pickup_available: pickupAvailable,
@@ -1596,6 +1610,8 @@
                 ALL_BUSINESSES[existingIdx] = {
                   ...existing,
                   ...bizObj,
+                  community_slug: existing.community_slug || bizObj.community_slug,
+                  community_name: existing.community_name || bizObj.community_name,
                   address: (existing.address && existing.address.includes(biz.coto_address)) ? existing.address : (bizObj.address || existing.address),
                   coto: existing.coto || bizObj.coto,
                   business_type: biz.business_type || existing.business_type || bizObj.business_type,

@@ -1799,13 +1799,7 @@
       showHeroSlide(0);
       lucide.createIcons();
 
-      // Detección de retorno de pago Mercado Pago
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get("payment") === "success") {
-        setTimeout(() => {
-          alert("🎉 ¡Activación Confirmada!\n\nTu pago en Mercado Pago fue confirmado con éxito. Tu negocio cuenta con el Sello Vecino Verificado Natura y tu presencia oficial en Epizentro está activa.");
-        }, 500);
-      }
+      // Retorno de pago Mercado Pago manejado por epicentro-register.js (modal Paso 3 con Magic Link y folio)
 
       // Cargar dinámicamente comercios aprobados y activos desde el backend (sin cache del navegador)
       fetch(`/api/epicentro/businesses/active?_t=${Date.now()}`, { cache: "no-store" })
@@ -1888,8 +1882,22 @@
                 type_slug: biz.business_type || "local-establecido",
                 business_type: biz.business_type || "local-establecido",
                 space_label: biz.space_label || (biz.business_type === "local-establecido" ? "Punto de venta fijo" : "A domicilio en coto / Con previa cita"),
-                community_slug: "natura-bosque-residencial",
-                community_name: "Natura Bosque Residencial",
+                community_slug: (() => {
+                  const addr = (biz.coto_address || "").toLowerCase();
+                  if (addr.includes("robles")) return "los-robles";
+                  if (addr.includes("fortin") || addr.includes("fortín")) return "el-fortin";
+                  if (addr.includes("luna")) return "luna-bosque";
+                  if (addr.includes("mariano")) return "mariano-otero";
+                  return "natura-bosque-residencial";
+                })(),
+                community_name: (() => {
+                  const addr = (biz.coto_address || "").toLowerCase();
+                  if (addr.includes("robles")) return "Los Robles";
+                  if (addr.includes("fortin") || addr.includes("fortín")) return "El Fortín";
+                  if (addr.includes("luna")) return "Luna Bosque";
+                  if (addr.includes("mariano")) return "Mariano Otero";
+                  return "Natura Bosque Residencial";
+                })(),
                 delivery_available: !!biz.delivery_available,
                 coto_only_delivery: !!biz.coto_only_delivery,
                 pickup_available: pickupAvailable,
@@ -1925,6 +1933,8 @@
                 ALL_BUSINESSES[existingIdx] = {
                   ...existing,
                   ...bizObj,
+                  community_slug: existing.community_slug || bizObj.community_slug,
+                  community_name: existing.community_name || bizObj.community_name,
                   business_type: biz.business_type || existing.business_type || bizObj.business_type,
                   space_label: biz.space_label || existing.space_label || bizObj.space_label,
                   delivery_badge: biz.delivery_badge || existing.delivery_badge || bizObj.delivery_badge,

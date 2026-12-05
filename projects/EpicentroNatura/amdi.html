@@ -368,17 +368,23 @@
         if (locEl) locEl.textContent = reg.coto_address;
       }
 
-      // 3. Actualizar Horario
+      // 3. Actualizar Horario (Hero + Sección Operativa)
       const heroSched = reg.schedule || (mdata && mdata.schedule);
       if (heroSched) {
         const schedEl = document.getElementById("hero-schedule-info");
         if (schedEl) schedEl.textContent = heroSched.toLowerCase().startsWith("horario") ? heroSched : `Horario: ${heroSched}`;
+        const schedDescEl = document.getElementById("section-schedule-desc");
+        if (schedDescEl) {
+          const noteText = (mdata && mdata.schedule_note) ? mdata.schedule_note : "Atención personalizada y citas por WhatsApp";
+          schedDescEl.textContent = `${heroSched} (${noteText}).`;
+        }
       }
 
       // 4. Actualizar botones directos de contacto en Hero
       const heroWaBtn = document.getElementById("hero-whatsapp-btn");
       if (heroWaBtn) {
-        heroWaBtn.href = `https://wa.me/52${cleanWa}?text=${encodeURIComponent(`Hola ${bizName}, vi su página en Epizentro Natura y me gustaría cotizar un proyecto`)}`;
+        const customWaMsg = (mdata && mdata.whatsapp_message) ? String(mdata.whatsapp_message).trim() : "";
+        heroWaBtn.href = `https://wa.me/52${cleanWa}?text=${encodeURIComponent(customWaMsg || `Hola ${bizName}, vi su página en Epizentro Natura y me gustaría cotizar un proyecto`)}`;
       }
       if (reg.phone) {
         const phoneBtn = document.getElementById("hero-phone-btn");
@@ -471,7 +477,7 @@
           grid.innerHTML = feat.products.map(prod => {
             const prodTag = prod.tag || prod.badge || (prod.name.toLowerCase().includes("plano") || prod.name.toLowerCase().includes("render") ? "Diseño & Planos" : "Asesoría Profesional");
             const isContain = prod.fit === "contain" || prod.photo_fit === "contain";
-            const photoSrc = (prod.photo && !prod.photo.includes("unsplash.com")) ? prod.photo : "Assets/amdi/producto_1.webp";
+            const photoSrc = prod.photo || "Assets/amdi/producto_1.webp";
             const isQuote = isQuotePrice(prod.price);
             const ctaBtnText = isQuote ? "Cotizar por WhatsApp" : "Agendar por WhatsApp";
             const ctaMsg = isQuote
@@ -557,6 +563,14 @@
       const payEl = document.getElementById("section-payment-text");
       if (payEl && payText && payEl.textContent !== payText) {
         payEl.textContent = payText;
+      }
+      if (mdata && mdata.hero_service_info) {
+        const sEl = document.getElementById("hero-service-info");
+        if (sEl) sEl.textContent = mdata.hero_service_info;
+      }
+      if (mdata && mdata.modality_description) {
+        const mEl = document.getElementById("section-modalidad-text");
+        if (mEl) mEl.textContent = mdata.modality_description;
       }
 
       if (window.lucide && lucide.createIcons) lucide.createIcons();

@@ -88,33 +88,3 @@ class EpicentroBlacklist(Base):
     business_name = Column(String(150), nullable=True)
     reason = Column(Text, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-
-    @property
-    def delivery_badge(self) -> Optional[str]:
-        name_l = (self.business_name or "").lower()
-        if "amdi" in name_l:
-            return "Visitas en cotos"
-        if "jessica" in name_l:
-            return "Cita en domicilio"
-        if "valencia" in name_l:
-            return "Servicio a domicilio"
-        if self.coto_only_delivery:
-            return "Solo entregas en su coto"
-        if self.delivery_available:
-            return "Servicio a domicilio"
-        return None
-
-    @property
-    def pickup_badge(self) -> Optional[str]:
-        name_l = (self.business_name or "").lower()
-        if "amdi" in name_l:
-            return "Cita previa"
-        if "jessica" in name_l:
-            return "Atención coordinada"
-        if "valencia" in name_l:
-            return "Atención en coto"
-        if self.category_slug in ("servicios-profesionales", "servicios-hogar"):
-            return "Previa cita"
-        if self.coto_only_delivery:
-            return "Recoger en caseta"
-        return "Recoger en local"

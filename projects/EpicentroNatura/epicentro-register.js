@@ -100,9 +100,22 @@
   let currentRegId = null;
   let currentRegSlug = null;
   let currentBusinessName = "";
+  let currentBusinessWhatsApp = "";
   let currentSelectedPlan = "microsite"; // "microsite" ($499/año) o "basic" ($99/año)
   let currentEditToken = "";
   let currentPreviewData = null;
+
+  function showInlineError(containerId, message) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    if (!message) {
+      el.classList.add("hidden");
+      el.textContent = "";
+      return;
+    }
+    el.textContent = message;
+    el.classList.remove("hidden");
+  }
 
   // --- SINCRONIZACIÓN DE SUBCATEGORÍAS ---
   function syncSubcategoriesDropdown() {
@@ -124,30 +137,44 @@
 
   // --- SELECCIÓN DE PLAN ---
   function selectRegistrationPlan(plan) {
-    currentSelectedPlan = (plan === "basic" || plan === "free_basic" || plan === "directorio") ? "basic" : "microsite";
+    currentSelectedPlan = (plan === "basic" || plan === "free_basic" || plan === "directorio" || plan === "esencial") ? "basic" : "microsite";
     const btnMicro = document.getElementById("plan-btn-microsite");
     const btnBasic = document.getElementById("plan-btn-basic");
     const payBtnText = document.getElementById("btn-pay-mp-text");
+    const payHint = document.getElementById("plan-payment-hint");
+    const planSummary = document.getElementById("plan-features-summary");
 
     if (currentSelectedPlan === "microsite") {
       if (btnMicro) {
-        btnMicro.className = "p-3 rounded-2xl text-left transition-all bg-white shadow-xs border-2 border-emerald-600 flex items-center justify-between cursor-pointer";
+        btnMicro.className = "p-3.5 rounded-2xl text-left transition-all bg-emerald-50/60 shadow-sm border-2 border-emerald-600 flex items-center justify-between cursor-pointer ring-2 ring-emerald-500/15";
       }
       if (btnBasic) {
-        btnBasic.className = "p-3 rounded-2xl text-left transition-all hover:bg-white/70 border-2 border-transparent flex items-center justify-between opacity-80 hover:opacity-100 cursor-pointer";
+        btnBasic.className = "p-3.5 rounded-2xl text-left transition-all bg-white hover:bg-slate-50 border-2 border-slate-200 flex items-center justify-between opacity-85 hover:opacity-100 cursor-pointer";
       }
       if (payBtnText) {
-        payBtnText.textContent = "Pagar Página Escaparate Individual ($499 MXN / año)";
+        payBtnText.textContent = "Activar Página Escaparate ($499 MXN / año)";
+      }
+      if (payHint) {
+        payHint.textContent = "🔒 Pago seguro con Mercado Pago (Tarjeta, SPEI o Saldo). Activación inmediata + Magic Link para editar tu escaparate y subir hasta 10 fotos.";
+      }
+      if (planSummary) {
+        planSummary.innerHTML = `<span class="font-bold text-emerald-900">Incluye Página Escaparate:</span> URL propia en Epizentro, hasta 10 productos con foto, menú sin foto, horarios, redes, portada y pedidos directos a WhatsApp.`;
       }
     } else {
       if (btnMicro) {
-        btnMicro.className = "p-3 rounded-2xl text-left transition-all hover:bg-white/70 border-2 border-transparent flex items-center justify-between opacity-80 hover:opacity-100 cursor-pointer";
+        btnMicro.className = "p-3.5 rounded-2xl text-left transition-all bg-white hover:bg-slate-50 border-2 border-slate-200 flex items-center justify-between opacity-85 hover:opacity-100 cursor-pointer";
       }
       if (btnBasic) {
-        btnBasic.className = "p-3 rounded-2xl text-left transition-all bg-white shadow-xs border-2 border-slate-900 flex items-center justify-between cursor-pointer";
+        btnBasic.className = "p-3.5 rounded-2xl text-left transition-all bg-slate-50 shadow-sm border-2 border-slate-900 flex items-center justify-between cursor-pointer ring-2 ring-slate-900/10";
       }
       if (payBtnText) {
-        payBtnText.textContent = "Pagar Plan Esencial ($99 MXN / año)";
+        payBtnText.textContent = "Activar Plan Esencial ($99 MXN / año)";
+      }
+      if (payHint) {
+        payHint.textContent = "🔒 Pago seguro con Mercado Pago (Tarjeta, SPEI o Saldo). Publicación inmediata en el directorio con botón de llamada y WhatsApp directo.";
+      }
+      if (planSummary) {
+        planSummary.innerHTML = `<span class="font-bold text-slate-900">Incluye Plan Esencial:</span> Ficha verificada en tu categoría del directorio, horario en vivo, modalidades y botones de WhatsApp y llamada (sin página escaparate ni catálogo de fotos).`;
       }
     }
   }
@@ -243,39 +270,34 @@
                 <input type="text" id="reg-address" required placeholder="Ej. Coto Ceiba / Mariano Otero" class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-800 mb-1">WhatsApp de Pedidos y Clientes *</label>
-                <input type="tel" id="reg-wa" required placeholder="33 1234 5678" class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <label class="block text-xs font-bold text-slate-800 mb-1">WhatsApp de Pedidos (10 dígitos) *</label>
+                <input type="tel" id="reg-wa" required inputmode="numeric" minlength="10" placeholder="33 1234 5678" class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
               </div>
             </div>
 
-            <!-- Desplegable Opcional de Titular y Correo -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Correo Electrónico <span class="text-emerald-700 font-semibold">(para tu Magic Link)</span></label>
+                <input type="email" id="reg-email" placeholder="tu@correo.com" class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Nombre del Responsable <span class="text-slate-400 font-normal">(Opcional)</span></label>
+                <input type="text" id="reg-owner" placeholder="Ej. Carlos Méndez" class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- Banner inline de error Paso 1 -->
+            <div id="reg-step1-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
+
             <div class="pt-1">
-              <button type="button" onclick="toggleOptionalFields()" class="text-xs text-slate-500 hover:text-emerald-700 font-semibold flex items-center gap-1.5 cursor-pointer">
-                <span id="optional-fields-label">+ Datos adicionales (Opcional: Titular y correo)</span>
-                <i id="optional-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform"></i>
-              </button>
-
-              <div id="optional-fields-container" class="hidden mt-2 p-3 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Nombre del Responsable</label>
-                  <input type="text" id="reg-owner" placeholder="Ej. Carlos Méndez" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none">
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Correo Electrónico</label>
-                  <input type="email" id="reg-email" placeholder="tu@correo.com" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none">
-                </div>
-              </div>
-            </div>
-
-            <div class="pt-2">
               <button type="submit" id="btn-submit-step1" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-600/30 transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
-                <span>Generar Vista Previa de mi Ficha</span>
+                <span>Ver Vista Previa y Elegir Plan</span>
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
               </button>
             </div>
 
-            <p class="text-[11px] text-center text-slate-400">
-              ⚡ Te mostraremos cómo se verá tu ficha antes de cualquier cobro. Podrás subir tus fotos y catálogo después de activar.
+            <p class="text-[11px] text-center text-slate-500">
+              ⚡ Sin cargos todavía. Verás cómo luce tu negocio y elegirás entre <strong>Plan Esencial ($99/año)</strong> o <strong>Página Escaparate ($499/año)</strong>.
             </p>
           </form>
         </div>
@@ -334,53 +356,60 @@
           </div>
 
           <!-- SELECTOR DE PLAN -->
-          <div class="space-y-2">
-            <span class="text-xs font-bold text-slate-800 block">Elige tu modalidad de activación:</span>
+          <div class="space-y-2.5">
+            <span class="text-xs font-bold text-slate-800 block">Elige tu modalidad de activación anual:</span>
             
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="button" id="plan-btn-microsite" onclick="selectRegistrationPlan('microsite')" class="p-3 rounded-2xl text-left transition-all bg-white shadow-xs border-2 border-emerald-600 flex items-center justify-between cursor-pointer">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" id="plan-btn-microsite" onclick="selectRegistrationPlan('microsite')" class="p-3.5 rounded-2xl text-left transition-all bg-emerald-50/60 shadow-sm border-2 border-emerald-600 flex items-center justify-between cursor-pointer ring-2 ring-emerald-500/15">
                 <div>
-                  <span class="text-xs font-black text-slate-900 block flex items-center gap-1">
+                  <span class="text-xs font-black text-slate-900 flex items-center gap-1">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600"></i>
                     Página Escaparate
                   </span>
-                  <span class="text-[10px] text-slate-500">Hasta 10 fotos, precios y pedidos</span>
+                  <span class="text-[10px] text-slate-600 block mt-0.5">Catálogo, 10 fotos y Magic Link</span>
                 </div>
-                <span class="px-2 py-1 text-[11px] font-black uppercase rounded-lg bg-emerald-100 text-emerald-800 font-mono">$499/año</span>
+                <span class="px-2 py-1 text-[11px] font-black uppercase rounded-lg bg-emerald-100 text-emerald-800 font-mono shrink-0">$499/año</span>
               </button>
 
-              <button type="button" id="plan-btn-basic" onclick="selectRegistrationPlan('basic')" class="p-3 rounded-2xl text-left transition-all hover:bg-white/70 border-2 border-transparent flex items-center justify-between opacity-80 hover:opacity-100 cursor-pointer">
+              <button type="button" id="plan-btn-basic" onclick="selectRegistrationPlan('basic')" class="p-3.5 rounded-2xl text-left transition-all bg-white hover:bg-slate-50 border-2 border-slate-200 flex items-center justify-between opacity-85 hover:opacity-100 cursor-pointer">
                 <div>
-                  <span class="text-xs font-bold text-slate-700 block flex items-center gap-1">
-                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-400"></i>
+                  <span class="text-xs font-bold text-slate-800 flex items-center gap-1">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-500"></i>
                     Plan Esencial
                   </span>
-                  <span class="text-[10px] text-slate-500">Directorio con llamadas y WhatsApp</span>
+                  <span class="text-[10px] text-slate-500 block mt-0.5">Directorio + llamadas y WhatsApp</span>
                 </div>
-                <span class="px-2 py-1 text-[11px] font-black uppercase rounded-lg bg-slate-200 text-slate-800 font-mono">$99/año</span>
+                <span class="px-2 py-1 text-[11px] font-black uppercase rounded-lg bg-slate-200 text-slate-800 font-mono shrink-0">$99/año</span>
               </button>
+            </div>
+
+            <div id="plan-features-summary" class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 leading-relaxed">
+              <span class="font-bold text-emerald-900">Incluye Página Escaparate:</span> URL propia en Epizentro, hasta 10 productos con foto, menú sin foto, horarios, redes, portada y pedidos directos a WhatsApp.
             </div>
           </div>
 
           <!-- TÉRMINOS Y CONDICIONES CHECKBOX -->
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
             <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer select-none">
-              <input type="checkbox" id="reg-terms-check" checked class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 shrink-0">
+              <input type="checkbox" id="reg-terms-check" onchange="showInlineError('reg-step2-error', '')" class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 shrink-0">
               <span class="leading-relaxed">
-                He leído y acepto los <a href="/terminos" target="_blank" class="font-bold text-emerald-700 hover:underline">Términos y Condiciones</a> y Normas Comunitarias de Epizentro.
+                He leído y acepto los <a href="/natura/terminos" target="_blank" class="font-bold text-emerald-700 hover:underline">Términos y Condiciones</a> y Normas Comunitarias de Epizentro Natura.
               </span>
             </label>
           </div>
+
+          <!-- Banner inline de error Paso 2 -->
+          <div id="reg-step2-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
 
           <!-- BOTÓN DE COBRO MERCADO PAGO -->
           <div class="space-y-2 pt-1">
             <button type="button" id="btn-pay-mp" onclick="triggerMercadoPagoPayment()" class="w-full py-4 px-4 rounded-xl bg-[#009ee3] hover:bg-[#0082ba] text-white font-extrabold text-xs sm:text-sm shadow-md transition-all active:scale-98 flex items-center justify-center gap-2 cursor-pointer">
               <i data-lucide="shield-check" class="w-4 h-4"></i>
-              <span id="btn-pay-mp-text">Pagar Página Escaparate Individual ($499 MXN / año)</span>
+              <span id="btn-pay-mp-text">Activar Página Escaparate ($499 MXN / año)</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
-            <p class="text-[10px] text-center text-slate-400">
-              🔒 Pago seguro con Mercado Pago (Tarjeta, SPEI, Saldo). Activación inmediata y entrega de enlace para subir fotos.
+            <p id="plan-payment-hint" class="text-[10.5px] text-center text-slate-500 leading-relaxed">
+              🔒 Pago seguro con Mercado Pago (Tarjeta, SPEI o Saldo). Activación inmediata + Magic Link para editar tu escaparate y subir hasta 10 fotos.
             </p>
           </div>
 
@@ -525,10 +554,10 @@
   // --- ENVÍO DEL MICRO-REGISTRO (PASO 1) ---
   async function submitMicroRegister(e) {
     if (e && e.preventDefault) e.preventDefault();
+    showInlineError("reg-step1-error", "");
 
     const hp = document.getElementById("reg-honeypot") ? document.getElementById("reg-honeypot").value : "";
     if (hp && hp.trim()) {
-      alert("Solicitud procesada correctamente.");
       closeRegisterModal();
       return;
     }
@@ -542,6 +571,7 @@
     const subLabel = (subSelect && subSelect.selectedIndex >= 0) ? subSelect.options[subSelect.selectedIndex].text : "Pizzas y Pastas";
     const address = document.getElementById("reg-address").value.trim();
     const wa = document.getElementById("reg-wa").value.trim();
+    const waDigits = wa.replace(/\D/g, "");
 
     const ownerInput = document.getElementById("reg-owner");
     const emailInput = document.getElementById("reg-email");
@@ -549,29 +579,37 @@
     const email = (emailInput && emailInput.value.trim()) ? emailInput.value.trim() : null;
 
     if (!name || !address || !wa) {
-      alert("Por favor completa los campos requeridos: Nombre, Ubicación y WhatsApp.");
+      showInlineError("reg-step1-error", "Por favor completa los campos requeridos: Nombre, Ubicación y WhatsApp.");
+      return;
+    }
+    if (waDigits.length < 10) {
+      showInlineError("reg-step1-error", "Ingresa un número de WhatsApp válido de al menos 10 dígitos (ej. 33 1234 5678).");
+      const waEl = document.getElementById("reg-wa");
+      if (waEl) waEl.focus();
       return;
     }
 
     currentBusinessName = name;
+    currentBusinessWhatsApp = waDigits;
 
     const btn = document.getElementById("btn-submit-step1");
     let origHtml = "";
     if (btn) {
       origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Generando Ficha en Vivo...</span>`;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Generando Vista Previa...</span>`;
       if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
     }
 
     const payload = {
+      registration_id: (currentRegId && !String(currentRegId).startsWith("mock-")) ? currentRegId : null,
       business_name: name,
       category_slug: catSlug,
       category_label: catLabel,
       subcategory_slug: subSlug,
       subcategory_label: subLabel,
       coto_address: address,
-      whatsapp: wa,
+      whatsapp: waDigits,
       owner_name: owner,
       email: email,
       plan_type: currentSelectedPlan,
@@ -587,13 +625,14 @@
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.detail || "Error al procesar el micro-registro.");
+        throw new Error(errData.detail || "No pudimos procesar tu registro en este momento. Intenta nuevamente.");
       }
 
       const data = await res.json();
       currentRegId = data.registration_id;
       currentRegSlug = data.slug || "";
       currentEditToken = data.edit_token || "";
+      currentBusinessWhatsApp = (data.whatsapp || waDigits).replace(/\D/g, "");
       currentPreviewData = data;
 
       try {
@@ -603,22 +642,13 @@
 
       // Actualizar tarjeta Live Preview
       renderLivePreviewCard(data);
+      selectRegistrationPlan(currentSelectedPlan);
+      showInlineError("reg-step2-error", "");
 
       setWizardStep(2);
     } catch (err) {
-      console.warn("Aviso en initiate:", err);
-      // Fallback local visual
-      currentRegId = "mock-" + Date.now();
-      currentEditToken = "mock-token-" + Date.now();
-      const fallbackData = {
-        business_name: name,
-        category_label: catLabel,
-        coto_address: address,
-        whatsapp: wa,
-        cover_photo: CURATED_COVERS_FALLBACK[catSlug] || CURATED_COVERS_FALLBACK["comida-delivery"]
-      };
-      renderLivePreviewCard(fallbackData);
-      setWizardStep(2);
+      console.error("Error en initiate:", err);
+      showInlineError("reg-step1-error", err.message || "Error de conexión al registrar tu negocio. Verifica tu internet e intenta nuevamente.");
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -644,9 +674,11 @@
 
   // --- ACTIVACIÓN CON MERCADO PAGO ---
   async function triggerMercadoPagoPayment() {
+    showInlineError("reg-step2-error", "");
     const termsCheck = document.getElementById("reg-terms-check");
     if (termsCheck && !termsCheck.checked) {
-      alert("Para continuar y publicar tu negocio, debes aceptar los Términos y Condiciones y Normas Comunitarias de Epizentro Natura.");
+      showInlineError("reg-step2-error", "Marca la casilla de Términos y Condiciones para activar tu negocio.");
+      termsCheck.focus();
       return;
     }
 
@@ -663,7 +695,10 @@
       const res = await fetch("/api/epicentro/register/create-payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ registration_id: currentRegId })
+        body: JSON.stringify({
+          registration_id: currentRegId,
+          plan_type: currentSelectedPlan
+        })
       });
 
       const data = await res.json().catch(() => ({}));
@@ -684,7 +719,7 @@
       window.location.href = checkoutUrl;
     } catch (err) {
       console.error(err);
-      alert("Aviso de Mercado Pago: " + (err.message || "Intenta nuevamente."));
+      showInlineError("reg-step2-error", "Aviso de Mercado Pago: " + (err.message || "Intenta nuevamente."));
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = origHtml;
@@ -730,7 +765,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           registration_id: currentRegId,
-          coupon_code: codeVal
+          coupon_code: codeVal,
+          plan_type: currentSelectedPlan
         })
       });
 
@@ -745,10 +781,13 @@
       }
 
       currentEditToken = data.edit_token || currentEditToken;
+      if (data.slug) currentRegSlug = data.slug;
+      if (data.business_name) currentBusinessName = data.business_name;
+      if (data.whatsapp) currentBusinessWhatsApp = String(data.whatsapp).replace(/\D/g, "");
 
       setTimeout(() => {
         showSuccessScreen(data.folio || `NATURA-VERIFIED-${codeVal}`, data.edit_token || currentEditToken);
-      }, 700);
+      }, 600);
     } catch (err) {
       if (feedback) {
         feedback.className = "text-[11px] font-bold text-rose-600 block";
@@ -896,12 +935,91 @@
   window.triggerMercadoPagoPayment = triggerMercadoPagoPayment;
   window.handleApplyCoupon = handleApplyCoupon;
   window.setWizardStep = setWizardStep;
+  window.showInlineError = showInlineError;
+
+  // --- MANEJO DE RETORNO DESDE MERCADO PAGO ---
+  async function handlePaymentReturn(paymentState, regIdParam) {
+    const regId = regIdParam || sessionStorage.getItem("last_epicentro_reg_id") || localStorage.getItem("last_epicentro_reg_id");
+    const modal = mountRegisterModal();
+    if (!modal) return;
+
+    if (paymentState === "success" && regId) {
+      try {
+        const res = await fetch(`/api/epicentro/register/status/${encodeURIComponent(regId)}?_t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const st = await res.json();
+          currentRegId = st.registration_id || regId;
+          currentRegSlug = st.slug || "";
+          currentBusinessName = st.business_name || "tu negocio";
+          currentBusinessWhatsApp = (st.whatsapp || "").replace(/\D/g, "");
+          currentEditToken = st.edit_token || sessionStorage.getItem("last_epicentro_edit_token") || "";
+          currentSelectedPlan = st.plan_type || "microsite";
+
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+          document.body.style.overflow = "hidden";
+          showSuccessScreen(st.folio || "NATURA-VERIFIED-MP", currentEditToken);
+          // Limpiar parámetros de URL para evitar re-disparo en recarga
+          try { window.history.replaceState({}, document.title, window.location.pathname); } catch(e){}
+          return;
+        }
+      } catch (e) {
+        console.warn("No se pudo consultar estatus post-pago:", e);
+      }
+    }
+
+    if (paymentState === "pending" || paymentState === "failure") {
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      const s1 = document.getElementById("reg-step-1");
+      const s2 = document.getElementById("reg-step-2");
+      const s3 = document.getElementById("reg-step-3");
+      if (s1) s1.classList.add("hidden");
+      if (s2) s2.classList.add("hidden");
+      if (s3) {
+        s3.classList.remove("hidden");
+        const isPending = paymentState === "pending";
+        const titleEl = document.getElementById("success-title");
+        const descEl = document.getElementById("success-desc");
+        const folioEl = document.getElementById("success-folio");
+        if (titleEl) titleEl.textContent = isPending ? "Pago en proceso de confirmación" : "El pago no se completó";
+        if (descEl) {
+          descEl.innerHTML = isPending
+            ? "Tu pago en Mercado Pago está pendiente (por ejemplo, transferencia SPEI o pago en efectivo). En cuanto se acredite, tu negocio se activará automáticamente."
+            : "No se realizó ningún cargo. Puedes volver a intentarlo ahora mismo o escribirnos por WhatsApp si necesitas ayuda.";
+        }
+        if (folioEl) folioEl.textContent = isPending ? "PENDIENTE-MP" : "REINTENTO-DISPONIBLE";
+        if (regId) {
+          currentRegId = regId;
+          const btnPublic = document.getElementById("btn-to-public-showcase");
+          if (btnPublic && !isPending) {
+            btnPublic.href = "#";
+            btnPublic.onclick = function(ev) {
+              ev.preventDefault();
+              btnPublic.onclick = null;
+              setWizardStep(2);
+            };
+            btnPublic.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4"></i><span>Reintentar Pago en Mercado Pago</span>`;
+          }
+        }
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+      }
+      try { window.history.replaceState({}, document.title, window.location.pathname); } catch(e){}
+    }
+  }
 
   // Auto-mount and URL query handling
   function initRegister() {
     mountRegisterModal();
 
     const urlParams = new URLSearchParams(window.location.search);
+    const paymentState = urlParams.get("payment");
+    if (paymentState === "success" || paymentState === "pending" || paymentState === "failure") {
+      handlePaymentReturn(paymentState, urlParams.get("reg_id"));
+      return;
+    }
+
     if (urlParams.get("open_register") === "1" || urlParams.get("registro") === "1") {
       const cat = urlParams.get("cat");
       setTimeout(() => openRegisterModal(cat), 200);

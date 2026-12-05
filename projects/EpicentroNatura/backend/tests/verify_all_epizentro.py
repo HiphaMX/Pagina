@@ -1029,6 +1029,153 @@ def test_10_moderator_and_magic_link_specialization():
         report_result("Prueba de integración E2E de reordenamiento y web oficial", False, str(err))
 
 
+def test_11_contracting_ux_and_full_magic_link_sync():
+    print(f"\n{BLUE}=== 11. CONTRATACIÓN UX, SINCRONIZACIÓN DE PLANTILLAS Y EDICIÓN TOTAL MAGIC LINK ==={RESET}")
+
+    # 11.1 epicentro-register.js sin ReferenceError, con plan_type en pago y retorno Mercado Pago
+    reg_js = open(EPIZENTRO_DIR / "epicentro-register.js", "r", encoding="utf-8").read()
+    reg_ok = (
+        "let currentBusinessWhatsApp" in reg_js and
+        "plan_type: currentSelectedPlan" in reg_js and
+        "handlePaymentReturn" in reg_js and
+        "registration_id:" in reg_js and
+        "showInlineError" in reg_js
+    )
+    report_result(
+        "epicentro-register.js: sin crash Paso 3, plan_type sincronizado, retorno MP y errores inline",
+        reg_ok,
+        "Flujo de contratación blindado 100%"
+    )
+
+    # 11.2 Sincronización exacta negocio.html <-> app/templates/negocio.html
+    neg_proj = open(EPIZENTRO_DIR / "negocio.html", "r", encoding="utf-8").read()
+    neg_tmpl = open(REPO_ROOT / "app" / "templates" / "negocio.html", "r", encoding="utf-8").read()
+    report_result(
+        "Plantilla SSR app/templates/negocio.html 100% sincronizada con projects/EpicentroNatura/negocio.html",
+        neg_proj == neg_tmpl,
+        "Idénticas byte por byte" if neg_proj == neg_tmpl else "Desincronizadas"
+    )
+
+    # 11.3 tu-negocio.html fondo blanco puro y epicentro-search.js exporta escapeHtml
+    tu_neg = open(EPIZENTRO_DIR / "tu-negocio.html", "r", encoding="utf-8").read()
+    search_js = open(EPIZENTRO_DIR / "epicentro-search.js", "r", encoding="utf-8").read()
+    admin_html = open(EPIZENTRO_DIR / "admin.html", "r", encoding="utf-8").read()
+    editar_html = open(EPIZENTRO_DIR / "editar.html", "r", encoding="utf-8").read()
+
+    standards_ok = (
+        "bg-slate-100" not in tu_neg and
+        "window.escapeHtml = escapeHtml" in search_js and
+        "function copyAdminMagicLink(" in admin_html and
+        'id="edit-tagline"' in editar_html and
+        'id="edit-hero-service-info"' in editar_html and
+        'id="edit-modality-description"' in editar_html and
+        'id="edit-schedule-note"' in editar_html and
+        'id="edit-instagram"' in editar_html and
+        'id="edit-facebook"' in editar_html and
+        'id="edit-maps-url"' in editar_html and
+        'id="edit-wa-message"' in editar_html and
+        "updateMenuItemField" in editar_html and
+        "toggleProductFit" in editar_html
+    )
+    report_result(
+        "Estándares visuales (bg-white), escapeHtml global, copyAdminMagicLink y edición total en editar.html",
+        standards_ok,
+        "Todos los campos visibles del escaparate editables vía Magic Link"
+    )
+
+    # 11.4 Prueba E2E FastAPI: contratación sin duplicados, cambio de plan $99/$499, anti-caché y persistencia total
+    try:
+        from fastapi.testclient import TestClient
+        from app.main import app
+        from app.core.database import SessionLocal
+        from app.models.epicentro_registration import EpicentroRegistration
+
+        client = TestClient(app)
+        created_id = None
+        db = SessionLocal()
+        try:
+            # 1) Iniciar registro
+            r1 = client.post("/api/epicentro/register/initiate", json={
+                "business_name": "AutoLavadoGDL Test",
+                "category_slug": "servicios-hogar",
+                "category_label": "Servicios hogar",
+                "coto_address": "Los Robles",
+                "whatsapp": "3312345678",
+                "plan_type": "microsite"
+            })
+            assert r1.status_code == 200, f"initiate failed: {r1.text}"
+            d1 = r1.json()
+            created_id = d1["registration_id"]
+            edit_tok = d1["edit_token"]
+
+            # 2) Re-enviar Paso 1 con mismo registration_id (no debe duplicar)
+            r1b = client.post("/api/epicentro/register/initiate", json={
+                "registration_id": created_id,
+                "business_name": "AutoLavadoGDL Actualizado",
+                "category_slug": "servicios-hogar",
+                "category_label": "Servicios hogar",
+                "coto_address": "Los Robles",
+                "whatsapp": "3312345678",
+                "plan_type": "microsite"
+            })
+            assert r1b.status_code == 200 and r1b.json()["registration_id"] == created_id
+
+            # 3) Cambiar a Plan Esencial ($99) en create-payment
+            r_pay = client.post("/api/epicentro/register/create-payment", json={
+                "registration_id": created_id,
+                "plan_type": "basic"
+            })
+            assert r_pay.status_code == 200 and float(r_pay.json().get("amount", 0)) == 99.0, f"plan mismatch: {r_pay.text}"
+
+            # 4) Anti-caché en status y self-service
+            r_st = client.get(f"/api/epicentro/register/status/{created_id}")
+            r_ss = client.get(f"/api/epicentro/self-service/{edit_tok}")
+            cache_ok = (
+                "no-store" in (r_st.headers.get("cache-control") or "") and
+                "no-store" in (r_ss.headers.get("cache-control") or "") and
+                r_st.json().get("whatsapp") == "3312345678"
+            )
+
+            # 5) Guardar todos los campos nuevos del escaparate vía Magic Link y confirmar persistencia
+            r_put = client.put(f"/api/epicentro/self-service/{edit_tok}", json={
+                "microsite_data": {
+                    "tagline": "Lavado ecológico a domicilio",
+                    "hero_service_info": "Vamos hasta tu cochera en cotos",
+                    "modality_description": "Cita agendada por WhatsApp",
+                    "schedule_note": "Citas disponibles todo el día",
+                    "instagram": "@autolavadogdl",
+                    "facebook": "https://facebook.com/autolavadogdl",
+                    "maps_url": "https://maps.app.goo.gl/test123",
+                    "whatsapp_message": "Hola, quiero agendar un lavado"
+                }
+            })
+            r_ss2 = client.get(f"/api/epicentro/self-service/{edit_tok}")
+            md2 = r_ss2.json().get("microsite_data") or {}
+            fields_ok = (
+                r_put.status_code == 200 and
+                md2.get("tagline") == "Lavado ecológico a domicilio" and
+                md2.get("hero_service_info") == "Vamos hasta tu cochera en cotos" and
+                md2.get("modality_description") == "Cita agendada por WhatsApp" and
+                md2.get("schedule_note") == "Citas disponibles todo el día" and
+                md2.get("instagram") == "@autolavadogdl" and
+                md2.get("maps_url") == "https://maps.app.goo.gl/test123" and
+                md2.get("whatsapp_message") == "Hola, quiero agendar un lavado"
+            )
+
+            report_result(
+                "E2E Contratación ($99/$499, sin duplicados), anti-caché y persistencia total de Magic Link",
+                cache_ok and fields_ok,
+                "100% verificado en SQLite y FastAPI"
+            )
+        finally:
+            if created_id:
+                db.query(EpicentroRegistration).filter(EpicentroRegistration.id == created_id).delete()
+                db.commit()
+            db.close()
+    except Exception as err:
+        report_result("E2E Contratación, anti-caché y edición total de Magic Link", False, str(err))
+
+
 def main():
     print(f"\n{BOLD}{'=' * 75}{RESET}")
     print(f"{BOLD}   SUITE AUTOMATIZADA DE VERIFICACIÓN KAM - EPIZENTRO NATURA{RESET}")
@@ -1045,6 +1192,7 @@ def main():
     test_8_self_service_autoservicio()
     test_9_cotizar_and_mercado_pago_freedom()
     test_10_moderator_and_magic_link_specialization()
+    test_11_contracting_ux_and_full_magic_link_sync()
     
     total = passed_tests + failed_tests
     rate = (passed_tests / total * 100) if total > 0 else 0

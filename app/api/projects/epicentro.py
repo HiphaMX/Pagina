@@ -237,6 +237,7 @@ class EpizentroContactForm(BaseModel):
 
 
 class RegisterInitiateRequest(BaseModel):
+    registration_id: Optional[str] = None
     business_name: str
     category_slug: str
     category_label: Optional[str] = None
@@ -346,11 +347,13 @@ class VerifyWhatsappRequest(BaseModel):
 
 class CreatePaymentRequest(BaseModel):
     registration_id: str
+    plan_type: Optional[str] = None  # "microsite" ($499/año) o "basic" ($99/año)
 
 
 class ApplyCouponRequest(BaseModel):
     registration_id: str
     coupon_code: str
+    plan_type: Optional[str] = None
 
 
 class ModerationActionRequest(BaseModel):
@@ -600,12 +603,15 @@ def check_is_bot_submission(payload: RegisterInitiateRequest) -> tuple[bool, str
         return True, "Honeypot activado"
 
     # 2. Detección de cadenas aleatorias generadas por bots (ej. kBcUCFsnARtUHydKUAf, dSJNhaNKBCVDTTkLwb)
+    # Solo dispara si es una cadena larga sin espacios con >= 5 cambios de mayúscula/minúscula (evita falsos positivos como AutoLavadoGDL)
     for field_val, field_name in [(payload.business_name, "nombre del negocio"), (payload.owner_name, "propietario")]:
         clean = (field_val or "").strip()
-        if len(clean) >= 12 and " " not in clean:
-            upper_cnt = sum(1 for c in clean if c.isupper())
-            lower_cnt = sum(1 for c in clean if c.islower())
-            if upper_cnt >= 3 and lower_cnt >= 3:
+        if len(clean) >= 16 and " " not in clean:
+            transitions = sum(
+                1 for i in range(1, len(clean))
+                if clean[i].isalpha() and clean[i - 1].isalpha() and (clean[i].isupper() != clean[i - 1].isupper())
+            )
+            if transitions >= 6:
                 return True, f"Patrón aleatorio en {field_name} ('{clean}')"
 
     # 3. Detección de Gmail Dot-Trick spam (ej. r.a.dem.am.uyu.y.92@gmail.com)
@@ -614,11 +620,6 @@ def check_is_bot_submission(payload: RegisterInitiateRequest) -> tuple[bool, str
         local_part, domain = email_clean.split("@", 1)
         if domain == "gmail.com" and local_part.count(".") >= 3:
             return True, f"Gmail dot-trick masivo ('{email_clean}')"
-
-    # 4. Longitud de teléfono mínima (10 dígitos en México)
-    phone_digits = re.sub(r'\D', '', payload.phone or payload.whatsapp or "")
-    if len(phone_digits) < 10:
-        return True, f"Teléfono con dígitos insuficientes ('{payload.phone or payload.whatsapp}')"
 
     return False, ""
 
@@ -652,7 +653,15 @@ async def initiate_registration(
     """
     ensure_epicentro_schema(db)
 
-    # 1. Filtro Heurístico Anti-Bot Multicapa (Sinkhole silencioso)
+    # 1. Validación explícita de teléfono/WhatsApp (10 dígitos en México) antes del filtro anti-bot
+    phone_digits = re.sub(r'\D', '', payload.whatsapp or payload.phone or "")
+    if len(phone_digits) < 10:
+        raise HTTPException(
+            status_code=400,
+            detail="Por favor ingresa un número de WhatsApp válido de al menos 10 dígitos."
+        )
+
+    # 1b. Filtro Heurístico Anti-Bot Multicapa (Sinkhole silencioso)
     is_bot, bot_reason = check_is_bot_submission(payload)
     if is_bot:
         logger.warning(f"[ANTI-BOT EPICENTRO] Registro bloqueado: {bot_reason} ({payload.business_name} / {payload.email})")
@@ -696,54 +705,92 @@ async def initiate_registration(
     # Portada asignada: la provista o la curada oficial por giro
     selected_cover = (payload.cover_photo.strip() if payload.cover_photo else None) or CURATED_COVERS_BY_CATEGORY.get(payload.category_slug, DEFAULT_CURATED_COVER)
 
-    # Crear registro con estado pending_verification (NO publicado en /businesses/active)
-    new_reg = EpicentroRegistration(
-        business_name=payload.business_name.strip(),
-        slug=generate_business_slug(payload.business_name, db),
-        category_slug=payload.category_slug.strip(),
-        category_label=payload.category_label,
-        subcategory_slug=payload.subcategory_slug,
-        subcategory_label=payload.subcategory_label,
-        coto_address=payload.coto_address.strip(),
-        business_type=payload.business_type,
-        space_label=payload.space_label,
-        owner_name=clean_owner,
-        email=clean_email,
-        phone=clean_phone,
-        whatsapp=payload.whatsapp.strip(),
-        preferred_contact_methods=payload.preferred_contact_methods.strip() if payload.preferred_contact_methods else "whatsapp,llamada",
-        schedule=payload.schedule.strip() if payload.schedule else "Lunes a Sábado · 09:00 a 19:00 hrs",
-        photos=None if is_basic else (
-            json.dumps(payload.photos) if isinstance(payload.photos, list)
-            else (payload.photos.strip() if payload.photos else None)
-        ),
-        cover_photo=selected_cover,
-        microsite_data=None if is_basic else (
-            json.dumps(payload.microsite_data) if isinstance(payload.microsite_data, (dict, list))
-            else (payload.microsite_data.strip() if payload.microsite_data else None)
-        ),
-        kam_name=payload.kam_name.strip() if payload.kam_name else None,
-        payment_method="mercadopago_subscription" if not payload.payment_method else payload.payment_method.strip(),
-        delivery_available=payload.delivery_available,
-        coto_only_delivery=payload.coto_only_delivery,
-        website=payload.website.strip() if payload.website else None,
-        description=payload.description or f"Comercio de {payload.category_label or payload.category_slug} en {payload.coto_address}.",
-        email_otp=None,
-        email_otp_expires_at=None,
-        email_verified=True,
-        whatsapp_code=wa_code,
-        whatsapp_verified=True,
-        edit_token=edit_token,
-        edit_token_expires_at=datetime.now(timezone.utc) + timedelta(days=90),
-        payment_status=initial_payment_status,
-        payment_amount=initial_payment_amount,
-        status="pending_verification",
-        moderation_notes=initial_moderation_notes
-    )
+    # Si viene registration_id de un borrador pending_verification (usuario regresó a Paso 1 a corregir datos), actualizarlo en vez de duplicar
+    existing_draft = None
+    if payload.registration_id:
+        existing_draft = db.query(EpicentroRegistration).filter(
+            EpicentroRegistration.id == payload.registration_id,
+            EpicentroRegistration.status == "pending_verification"
+        ).first()
 
-    db.add(new_reg)
-    db.commit()
-    db.refresh(new_reg)
+    if existing_draft:
+        existing_draft.business_name = payload.business_name.strip()
+        existing_draft.slug = generate_business_slug(payload.business_name, db, current_id=existing_draft.id)
+        existing_draft.category_slug = payload.category_slug.strip()
+        existing_draft.category_label = payload.category_label
+        existing_draft.subcategory_slug = payload.subcategory_slug
+        existing_draft.subcategory_label = payload.subcategory_label
+        existing_draft.coto_address = payload.coto_address.strip()
+        existing_draft.business_type = payload.business_type
+        existing_draft.space_label = payload.space_label
+        existing_draft.owner_name = clean_owner
+        if payload.email and payload.email.strip():
+            existing_draft.email = payload.email.lower().strip()
+        existing_draft.phone = clean_phone
+        existing_draft.whatsapp = payload.whatsapp.strip()
+        existing_draft.cover_photo = selected_cover
+        existing_draft.payment_status = initial_payment_status
+        existing_draft.payment_amount = initial_payment_amount
+        existing_draft.moderation_notes = initial_moderation_notes
+        if payload.description:
+            existing_draft.description = payload.description
+        if not existing_draft.edit_token:
+            existing_draft.edit_token = edit_token
+            existing_draft.edit_token_expires_at = datetime.now(timezone.utc) + timedelta(days=90)
+        db.commit()
+        db.refresh(existing_draft)
+        new_reg = existing_draft
+        wa_code = new_reg.whatsapp_code or wa_code
+        edit_token = new_reg.edit_token
+    else:
+        # Crear registro con estado pending_verification (NO publicado en /businesses/active)
+        new_reg = EpicentroRegistration(
+            business_name=payload.business_name.strip(),
+            slug=generate_business_slug(payload.business_name, db),
+            category_slug=payload.category_slug.strip(),
+            category_label=payload.category_label,
+            subcategory_slug=payload.subcategory_slug,
+            subcategory_label=payload.subcategory_label,
+            coto_address=payload.coto_address.strip(),
+            business_type=payload.business_type,
+            space_label=payload.space_label,
+            owner_name=clean_owner,
+            email=clean_email,
+            phone=clean_phone,
+            whatsapp=payload.whatsapp.strip(),
+            preferred_contact_methods=payload.preferred_contact_methods.strip() if payload.preferred_contact_methods else "whatsapp,llamada",
+            schedule=payload.schedule.strip() if payload.schedule else "Lunes a Sábado · 09:00 a 19:00 hrs",
+            photos=None if is_basic else (
+                json.dumps(payload.photos) if isinstance(payload.photos, list)
+                else (payload.photos.strip() if payload.photos else None)
+            ),
+            cover_photo=selected_cover,
+            microsite_data=None if is_basic else (
+                json.dumps(payload.microsite_data) if isinstance(payload.microsite_data, (dict, list))
+                else (payload.microsite_data.strip() if payload.microsite_data else None)
+            ),
+            kam_name=payload.kam_name.strip() if payload.kam_name else None,
+            payment_method="mercadopago_subscription" if not payload.payment_method else payload.payment_method.strip(),
+            delivery_available=payload.delivery_available,
+            coto_only_delivery=payload.coto_only_delivery,
+            website=payload.website.strip() if payload.website else None,
+            description=payload.description or f"Comercio de {payload.category_label or payload.category_slug} en {payload.coto_address}.",
+            email_otp=None,
+            email_otp_expires_at=None,
+            email_verified=True,
+            whatsapp_code=wa_code,
+            whatsapp_verified=True,
+            edit_token=edit_token,
+            edit_token_expires_at=datetime.now(timezone.utc) + timedelta(days=90),
+            payment_status=initial_payment_status,
+            payment_amount=initial_payment_amount,
+            status="pending_verification",
+            moderation_notes=initial_moderation_notes
+        )
+
+        db.add(new_reg)
+        db.commit()
+        db.refresh(new_reg)
 
     # Construir deep link para WhatsApp oficial de Hipha/Epicentro
     agency_phone = "523336762545"
@@ -844,6 +891,18 @@ def create_verification_payment(payload: CreatePaymentRequest, db: Session = Dep
             detail="Debes completar la validación de WhatsApp antes de realizar el pago."
         )
 
+    # Sincronizar el plan elegido en Paso 2 (Plan Esencial $99 vs Página Escaparate $499) antes de cobrar
+    if payload.plan_type:
+        plan_clean = payload.plan_type.strip().lower()
+        if plan_clean in ("basic", "free_basic", "directorio", "esencial"):
+            reg.payment_amount = 99.0
+            reg.payment_status = "pending_basic_payment"
+        else:
+            reg.payment_amount = 499.0
+            reg.payment_status = "pending"
+        db.commit()
+        db.refresh(reg)
+
     mp_sdk = None
     try:
         mp_sdk = get_sdk_for_store("botica")
@@ -882,7 +941,7 @@ def create_verification_payment(payload: CreatePaymentRequest, db: Session = Dep
                 },
                 "back_urls": {
                     "success": f"{site_domain}/natura/?payment=success&reg_id={reg.id}",
-                    "failure": f"{site_domain}/natura/tu-negocio?payment=failure&reg_id={reg.id}",
+                    "failure": f"{site_domain}/natura/?payment=failure&reg_id={reg.id}",
                     "pending": f"{site_domain}/natura/?payment=pending&reg_id={reg.id}"
                 },
                 "auto_return": "approved",
@@ -1092,21 +1151,27 @@ async def apply_verification_coupon(payload: ApplyCouponRequest, db: Session = D
         "folio": folio,
         "registration_id": reg.id,
         "business_name": reg.business_name,
+        "whatsapp": reg.whatsapp,
         "is_verified_badge": reg.is_verified_badge,
         "status": reg.status,
         "coupon_code": code,
         "edit_token": reg.edit_token,
         "edit_url": f"/natura/editar?token={reg.edit_token}",
-        "slug": reg.slug
+        "slug": reg.slug,
+        "plan_type": "basic" if (payload.plan_type in ("basic", "free_basic", "directorio", "esencial")) else "microsite"
     }
 
 
 @router.get("/admin/coupons")
 def list_admin_coupons(
+    response: Response,
     is_authenticated: bool = Depends(verify_admin),
     db: Session = Depends(get_db)
 ):
     """Lista todos los cupones de cortesía y su estatus de uso para control interno."""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
     seed_courtesy_coupons(db)
     coupons = db.query(EpicentroCoupon).order_by(EpicentroCoupon.created_at.asc(), EpicentroCoupon.code.asc()).all()
     total = len(coupons)
@@ -1138,11 +1203,15 @@ def list_admin_coupons(
 
 @router.get("/admin/registrations")
 def list_registrations_for_moderation(
+    response: Response,
     status_filter: Optional[str] = None,
     is_authenticated: bool = Depends(verify_admin),
     db: Session = Depends(get_db)
 ):
     """Bandeja de moderación para revisar altas vecinales, pagos y estatus."""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
     ensure_epicentro_schema(db)
     seed_official_showcases(db)
     q = db.query(EpicentroRegistration)
@@ -1426,8 +1495,11 @@ async def report_kam_payment(
 
 
 @router.get("/register/status/{registration_id}")
-def get_registration_status(registration_id: str, db: Session = Depends(get_db)):
+def get_registration_status(registration_id: str, response: Response, db: Session = Depends(get_db)):
     """Retorna el estatus en tiempo real de una solicitud de registro para validación y pantalla exitosa."""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
     ensure_epicentro_schema(db)
     reg = db.query(EpicentroRegistration).filter(EpicentroRegistration.id == registration_id).first()
     if not reg:
@@ -1443,15 +1515,22 @@ def get_registration_status(registration_id: str, db: Session = Depends(get_db))
     else:
         folio = f"NATURA-REG-{folio_suffix}"
 
+    plan_type = "basic" if (reg.payment_status in ("basic_approved", "pending_basic_payment", "free_basic") or (reg.payment_amount and reg.payment_amount <= 200.0)) else "microsite"
+
     return {
         "success": True,
         "registration_id": reg.id,
         "slug": reg.slug,
         "business_name": reg.business_name,
+        "whatsapp": reg.whatsapp,
+        "coto_address": reg.coto_address,
+        "category_slug": reg.category_slug,
+        "category_label": reg.category_label,
         "status": reg.status,
         "payment_status": reg.payment_status,
         "payment_method": reg.payment_method,
         "payment_amount": reg.payment_amount,
+        "plan_type": plan_type,
         "is_verified_badge": bool(reg.is_verified_badge),
         "whatsapp_verified": bool(reg.whatsapp_verified),
         "folio": folio,
@@ -1464,11 +1543,14 @@ def get_registration_status(registration_id: str, db: Session = Depends(get_db))
 # --- ENDPOINTS DE AUTOSERVICIO (SELF-SERVICE POR TOKEN PRIVADO) ---
 
 @router.get("/self-service/{token}")
-def get_self_service_business(token: str, db: Session = Depends(get_db)):
+def get_self_service_business(token: str, response: Response, db: Session = Depends(get_db)):
     """
     Retorna los datos de un comercio para su edición en el portal de autoservicio
     validando su token privado. Solo negocios con token válido pueden acceder.
     """
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
     ensure_epicentro_schema(db)
     token_clean = token.strip()
     reg = db.query(EpicentroRegistration).filter(EpicentroRegistration.edit_token == token_clean).first()
@@ -1571,7 +1653,18 @@ def update_self_service_business(
         elif isinstance(payload.photos, str):
             reg.photos = payload.photos.strip()
 
-    # Actualizar microsite_data (productos destacados, secciones de menú sin foto, precios, etc.)
+    # Actualizar microsite_data (productos destacados, secciones de menú sin foto, precios, textos de escaparate, etc.)
+    # Fusionar con el microsite_data existente para jamás perder llaves previas
+    existing_md = {}
+    if reg.microsite_data:
+        try:
+            parsed_existing = json.loads(reg.microsite_data) if isinstance(reg.microsite_data, str) else reg.microsite_data
+            if isinstance(parsed_existing, dict):
+                existing_md = dict(parsed_existing)
+        except Exception:
+            existing_md = {}
+
+    md_changed = False
     if payload.microsite_data is not None:
         md = payload.microsite_data
         if isinstance(md, str):
@@ -1580,36 +1673,29 @@ def update_self_service_business(
             except Exception:
                 pass
         if isinstance(md, dict):
-            feat = md.get("featured_section", {})
-            if isinstance(feat, dict):
-                # Sanitizar textos accidentales cruzados respetando la prioridad de personalización del comerciante
-                is_service = (reg.category_slug in ["servicios-profesionales", "servicios-hogar", "educacion"]) or ("inmob" in (reg.subcategory_slug or "").lower())
-                is_food_or_cafe = (reg.category_slug in ["comida", "abarrotes"]) or any(k in (reg.business_name or "").lower() for k in ["coffee", "café", "bar", "restaurante"])
-                
-                if is_service and "ingredientes" in (feat.get("description") or "").lower():
-                    feat["description"] = payload.description or ""
-                if is_service and ("lotes" in (feat.get("subtitle") or "").lower() or "artesanales" in (feat.get("subtitle") or "").lower()):
-                    feat["subtitle"] = "VENTA & RENTA RESIDENCIAL DE ALTA GAMA" if "inmob" in (reg.subcategory_slug or "").lower() else "SERVICIOS DESTACADOS"
-                if is_service and "selección destacada" in (feat.get("title") or "").lower():
-                    feat["title"] = "Propiedades Destacadas en Cotos" if "inmob" in (reg.subcategory_slug or "").lower() else "Servicios Destacados"
-                
-                # Si es un comercio de alimentos/café y traía residual de "propiedades", limpiar
-                if is_food_or_cafe and "propiedades" in (feat.get("title") or "").lower():
-                    feat["title"] = "Especialidades de Café & Bebidas" if ("coffee" in (reg.business_name or "").lower() or "café" in (reg.business_name or "").lower()) else "Catálogo de Productos"
-                if is_food_or_cafe and ("residencial" in (feat.get("subtitle") or "").lower() or "lotes" in (feat.get("subtitle") or "").lower()):
-                    feat["subtitle"] = "CAFETERÍA DE ESPECIALIDAD" if ("coffee" in (reg.business_name or "").lower() or "café" in (reg.business_name or "").lower()) else "CATÁLOGO ACTIVO"
-                    
-                md["featured_section"] = feat
-
-            if payload.payment_method is not None:
-                md["payment_methods"] = payload.payment_method.strip() if payload.payment_method else None
-            if payload.coverage_zone is not None:
-                md["coverage_zone"] = payload.coverage_zone.strip() if payload.coverage_zone else None
-            reg.microsite_data = json.dumps(md)
+            merged_md = {**existing_md, **md}
+            # Preservar llaves internas de featured_section si se envía parcialmente
+            if isinstance(existing_md.get("featured_section"), dict) and isinstance(md.get("featured_section"), dict):
+                merged_md["featured_section"] = {**existing_md["featured_section"], **md["featured_section"]}
+            existing_md = merged_md
+            md_changed = True
         elif isinstance(payload.microsite_data, list):
             reg.microsite_data = json.dumps(payload.microsite_data)
         elif isinstance(payload.microsite_data, str):
             reg.microsite_data = payload.microsite_data.strip()
+
+    if payload.payment_method is not None:
+        existing_md["payment_methods"] = payload.payment_method.strip() if payload.payment_method else None
+        md_changed = True
+    if payload.coverage_zone is not None:
+        existing_md["coverage_zone"] = payload.coverage_zone.strip() if payload.coverage_zone else None
+        md_changed = True
+    if payload.website is not None:
+        existing_md["website_url"] = payload.website.strip() if payload.website else None
+        md_changed = True
+
+    if md_changed:
+        reg.microsite_data = json.dumps(existing_md)
 
     if payload.description is not None:
         reg.description = payload.description.strip()
@@ -1888,7 +1974,7 @@ def seed_official_showcases(db: Session):
             if not botica.is_verified_badge:
                 botica.is_verified_badge = True
                 updated = True
-            if botica.status != "active":
+            if not botica.status:
                 botica.status = "active"
                 updated = True
             if updated:
@@ -2008,32 +2094,10 @@ def seed_official_showcases(db: Session):
             if not chillon.is_verified_badge:
                 chillon.is_verified_badge = True
                 updated = True
-            if chillon.status != "active":
+            if not chillon.status:
                 chillon.status = "active"
                 updated = True
-            if chillon.payment_status != "waived":
-                chillon.payment_status = "waived"
-                updated = True
-            if not chillon.website:
-                chillon.website = "https://elchilechillon.mx"
-                updated = True
-            if not chillon.cover_photo:
-                chillon.cover_photo = CHILLON_DATA["cover_photo"]
-                updated = True
-            if not chillon.microsite_data:
-                chillon.microsite_data = json.dumps(CHILLON_DATA)
-                updated = True
-            if not chillon.edit_token:
-                chillon.edit_token = "chile-chillon-natura-vip"
-                chillon.edit_token_expires_at = datetime.now(timezone.utc) + timedelta(days=365)
-                updated = True
-            if not chillon.is_verified_badge:
-                chillon.is_verified_badge = True
-                updated = True
-            if chillon.status != "active":
-                chillon.status = "active"
-                updated = True
-            if chillon.payment_status != "waived":
+            if not chillon.payment_status:
                 chillon.payment_status = "waived"
                 updated = True
             if updated:
@@ -2137,7 +2201,7 @@ def seed_official_showcases(db: Session):
             if not amdi.is_verified_badge:
                 amdi.is_verified_badge = True
                 updated = True
-            if amdi.status != "active":
+            if not amdi.status:
                 amdi.status = "active"
                 updated = True
             if updated:
@@ -2266,10 +2330,10 @@ def seed_official_showcases(db: Session):
             if not jessica.is_verified_badge:
                 jessica.is_verified_badge = True
                 updated = True
-            if jessica.payment_status != "waived":
+            if not jessica.payment_status:
                 jessica.payment_status = "waived"
                 updated = True
-            if jessica.status != "active":
+            if not jessica.status:
                 jessica.status = "active"
                 updated = True
             if not jessica.edit_token:
@@ -2319,13 +2383,13 @@ def seed_official_showcases(db: Session):
             db.refresh(valencia)
         else:
             updated = False
-            if valencia.payment_status != "basic_approved":
+            if not valencia.payment_status:
                 valencia.payment_status = "basic_approved"
                 updated = True
-            if valencia.payment_amount != 99.0:
+            if valencia.payment_amount is None:
                 valencia.payment_amount = 99.0
                 updated = True
-            if valencia.website != "https://valenciaservicios.mx":
+            if not valencia.website:
                 valencia.website = "https://valenciaservicios.mx"
                 updated = True
             if not valencia.slug:
@@ -2344,20 +2408,17 @@ def seed_official_showcases(db: Session):
             if not valencia.space_label:
                 valencia.space_label = "A domicilio en cotos"
                 updated = True
-            if valencia.business_type != "sin-punto-venta":
+            if not valencia.business_type:
                 valencia.business_type = "sin-punto-venta"
                 updated = True
-            if not valencia.delivery_available:
+            if valencia.delivery_available is None:
                 valencia.delivery_available = True
                 updated = True
-            if valencia.delivery_badge != "Servicio a domicilio en cotos":
+            if not valencia.delivery_badge:
                 valencia.delivery_badge = "Servicio a domicilio en cotos"
                 updated = True
-            if valencia.pickup_available != False:
+            if valencia.pickup_available is None:
                 valencia.pickup_available = False
-                updated = True
-            if valencia.pickup_badge is not None:
-                valencia.pickup_badge = None
                 updated = True
             if not valencia.phone:
                 valencia.phone = "3315848420"
@@ -2368,7 +2429,7 @@ def seed_official_showcases(db: Session):
             if not valencia.is_verified_badge:
                 valencia.is_verified_badge = True
                 updated = True
-            if valencia.status != "active":
+            if not valencia.status:
                 valencia.status = "active"
                 updated = True
             if updated:
@@ -2485,14 +2546,20 @@ def get_business_microsite(slug_or_id: str, response: Response, db: Session = De
     if not reg:
         raise HTTPException(status_code=404, detail="Comercio no encontrado")
 
-    # Si reg.payment_method contiene un código de suscripción del sistema, priorizar los métodos de pago de cara al cliente de microsite_data
+    # Si reg.payment_method contiene un código de suscripción del sistema, priorizar los métodos de pago de cara al cliente de microsite_data y jamás exponer códigos internos al público
+    SUBSCRIPTION_SYSTEM_CODES = ("mercadopago_subscription", "mercadopago", "kam_direct", "courtesy_hipha", "free_basic")
+    customer_pm = None
     if reg.microsite_data:
         try:
             md = json.loads(reg.microsite_data) if isinstance(reg.microsite_data, str) else reg.microsite_data
             if md and md.get("payment_methods"):
-                reg.payment_method = md["payment_methods"]
+                customer_pm = md["payment_methods"]
         except Exception:
             pass
+    if customer_pm:
+        reg.payment_method = customer_pm
+    elif reg.payment_method and reg.payment_method.strip().lower() in SUBSCRIPTION_SYSTEM_CODES:
+        reg.payment_method = None
 
     return reg
 
@@ -3001,7 +3068,9 @@ def render_cultura_article(slug: str, request: Request, db: Session = Depends(ge
     return HTMLResponse(
         content=rendered,
         headers={
-            "Cache-Control": "public, max-age=0, must-revalidate",
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0",
             "Access-Control-Allow-Origin": "*"
         }
     )
@@ -3218,7 +3287,9 @@ def render_escaparate_page(slug: Optional[str] = None, request: Request = None, 
         return HTMLResponse(
             content=html_raw,
             headers={
-                "Cache-Control": "public, max-age=0, must-revalidate",
+                "Cache-Control": "no-cache, no-store, must-revalidate",
+                "Pragma": "no-cache",
+                "Expires": "0",
                 "Access-Control-Allow-Origin": "*"
             }
         )
@@ -3261,7 +3332,9 @@ def render_escaparate_page(slug: Optional[str] = None, request: Request = None, 
     return HTMLResponse(
         content=rendered,
         headers={
-            "Cache-Control": "public, max-age=0, must-revalidate",
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0",
             "Access-Control-Allow-Origin": "*"
         }
     )

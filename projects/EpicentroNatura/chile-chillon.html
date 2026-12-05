@@ -774,11 +774,8 @@
         }
 
         if (Array.isArray(feat.products) && feat.products.length > 0 && featGrid) {
-          const currentProdSig = Array.from(featGrid.querySelectorAll("h3")).map(h => h.textContent.trim()).join("|");
-          const newProdSig = feat.products.map(p => (p.name || "").trim()).join("|");
           if (varietyCountEl) varietyCountEl.textContent = `${feat.products.length} Variedades Activas`;
-          if (currentProdSig !== newProdSig) {
-            featGrid.innerHTML = feat.products.map(prod => {
+          featGrid.innerHTML = feat.products.map(prod => {
               const prodTag = prod.tag || prod.badge || "Salsa picante";
               const isCover = prod.fit === "cover" || prod.photo_fit === "cover";
               const isQuote = isQuotePrice(prod.price);
@@ -815,7 +812,6 @@
           `;
             }).join("");
             if (window.lucide && lucide.createIcons) lucide.createIcons();
-          }
         }
       }
 
@@ -860,7 +856,7 @@
         }
       }
 
-      // 7. Actualizar Cobertura y Métodos de Pago si fueron modificados
+      // 7. Actualizar Cobertura, Modalidad, Servicio, Horario y Métodos de Pago si fueron modificados
       const coverageVal = reg.coverage_zone || (mdata && mdata.coverage_zone);
       if (coverageVal) {
         const cobEl = document.getElementById("section-cobertura-text");
@@ -868,12 +864,30 @@
           cobEl.textContent = coverageVal;
         }
       }
-      const paymentVal = reg.payment_method || (mdata && mdata.payment_methods);
+      const rawPay = (mdata && mdata.payment_methods) || reg.payment_method || "";
+      const paymentVal = rawPay && !/^(mercadopago(_subscription)?|kam_direct|courtesy_hipha|free_basic)$/i.test(String(rawPay).trim()) ? rawPay : "";
       if (paymentVal) {
         const payEl = document.getElementById("section-payment-text");
         if (payEl && payEl.textContent.trim() !== paymentVal.trim()) {
           payEl.textContent = paymentVal;
         }
+      }
+      if (mdata && mdata.hero_service_info) {
+        const sEl = document.getElementById("hero-service-info");
+        if (sEl) sEl.textContent = mdata.hero_service_info;
+      }
+      if (mdata && mdata.modality_description) {
+        const mEl = document.getElementById("section-modalidad-text");
+        if (mEl) mEl.textContent = mdata.modality_description;
+      }
+      if (mdata && mdata.schedule_note) {
+        const sdEl = document.getElementById("section-schedule-desc");
+        const schedBase = reg.schedule || (mdata && mdata.schedule) || "Lunes a Domingo · 10:00 a 20:00 hrs";
+        if (sdEl) sdEl.textContent = `${schedBase} (${mdata.schedule_note}).`;
+      }
+      if (mdata && mdata.whatsapp_message) {
+        const waBtn = document.getElementById("hero-whatsapp-btn");
+        if (waBtn) waBtn.href = `https://wa.me/52${cleanWa}?text=${encodeURIComponent(mdata.whatsapp_message)}`;
       }
 
       if (window.lucide && lucide.createIcons) lucide.createIcons();

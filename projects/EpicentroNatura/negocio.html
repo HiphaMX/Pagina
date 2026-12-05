@@ -151,11 +151,12 @@
         <div class="space-y-2">
           <h1 id="hero-title" class="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight font-brand-title min-h-[1.2em]"></h1>
           <div class="flex flex-wrap items-center gap-2" id="hero-badges-container">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold tracking-wide">
+            <span id="hero-verified-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold tracking-wide">
               <i data-lucide="badge-check" class="w-3 h-3 text-emerald-400"></i>
               <span>Verificado</span>
             </span>
             <div id="hero-modality-badges" class="flex flex-wrap items-center gap-1.5"></div>
+            <span id="hero-tagline" class="hidden text-xs text-slate-300 font-medium"></span>
           </div>
         </div>
 
@@ -196,6 +197,18 @@
             <a id="hero-website-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center justify-center gap-1.5 px-3 sm:px-4 py-3 sm:py-3.5 rounded-2xl bg-emerald-950/60 hover:bg-emerald-900 text-emerald-300 font-bold text-xs sm:text-sm border border-emerald-500/30 transition-all active:scale-95 whitespace-nowrap">
               <i data-lucide="globe" class="w-4 h-4 text-emerald-400"></i>
               <span>Sitio web</span>
+            </a>
+            <a id="hero-maps-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center justify-center gap-1.5 px-3 sm:px-4 py-3 sm:py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm border border-white/15 transition-all active:scale-95 whitespace-nowrap">
+              <i data-lucide="map" class="w-4 h-4 text-emerald-400"></i>
+              <span>Cómo llegar</span>
+            </a>
+            <a id="hero-instagram-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center justify-center gap-1.5 px-3 py-3 sm:py-3.5 rounded-2xl bg-white/10 hover:bg-pink-500/20 text-pink-200 font-bold text-xs sm:text-sm border border-white/15 transition-all active:scale-95 whitespace-nowrap" title="Instagram">
+              <i data-lucide="instagram" class="w-4 h-4 text-pink-400"></i>
+              <span class="hidden sm:inline">Instagram</span>
+            </a>
+            <a id="hero-facebook-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center justify-center gap-1.5 px-3 py-3 sm:py-3.5 rounded-2xl bg-white/10 hover:bg-blue-500/20 text-blue-200 font-bold text-xs sm:text-sm border border-white/15 transition-all active:scale-95 whitespace-nowrap" title="Facebook">
+              <i data-lucide="facebook" class="w-4 h-4 text-blue-400"></i>
+              <span class="hidden sm:inline">Facebook</span>
             </a>
           </div>
         </div>
@@ -334,7 +347,7 @@
       <div class="flex items-center gap-4 text-slate-400 text-xs">
         <a href="index.html" class="hover:text-white transition-colors">Directorio Comercial</a>
         <a id="footer-cat-link" href="index.html" class="hover:text-white transition-colors">Categorías</a>
-        <a href="/terminos" class="hover:text-emerald-400 transition-colors">Términos y Condiciones</a>
+        <a href="/natura/terminos" class="hover:text-emerald-400 transition-colors">Términos y Condiciones</a>
       </div>
     </div>
   </footer>
@@ -492,7 +505,23 @@
         } catch (e) {}
       }
 
-      // 3. Descripción y Redes Sociales
+      // 3. Descripción, Eslogan y Redes Sociales
+      const verifiedEl = document.getElementById("hero-verified-badge");
+      if (verifiedEl) {
+        verifiedEl.classList.toggle("hidden", reg.is_verified_badge === false);
+      }
+      const taglineEl = document.getElementById("hero-tagline");
+      if (taglineEl) {
+        const tagVal = mdata && mdata.tagline ? String(mdata.tagline).trim() : "";
+        if (tagVal) {
+          taglineEl.textContent = "· " + tagVal;
+          taglineEl.classList.remove("hidden");
+        } else {
+          taglineEl.textContent = "";
+          taglineEl.classList.add("hidden");
+        }
+      }
+
       const descEl = document.getElementById("hero-business-description");
       const defaultDesc = reg.description || 
         (mdata && mdata.featured_section && mdata.featured_section.description) || 
@@ -566,26 +595,31 @@
         bizType === "servicio"
       );
 
+      const isDelivAvailableGlobal = reg.delivery_available !== false && reg.delivery_available !== 0;
       const locText = document.getElementById("hero-location-text");
       if (locText && reg.coto_address) {
-        if (reg.coto_only_delivery) {
+        if (reg.coto_only_delivery && isDelivAvailableGlobal) {
           locText.textContent = `${reg.coto_address} (Entregas solo en coto · Recoger en caseta)`;
         } else if (isServiceCategory) {
           locText.textContent = `${reg.coto_address} (Atención y citas en cotos de la zona)`;
+        } else if (!isDelivAvailableGlobal) {
+          locText.textContent = reg.coto_address;
         } else {
           locText.textContent = `${reg.coto_address} (Envíos y atención en cotos de la zona)`;
         }
       }
 
       const scheduleStr = reg.schedule || (mdata && mdata.schedule) || "Lunes a Sábado · 09:00 a 19:00 hrs";
+      const customScheduleNote = mdata && mdata.schedule_note ? String(mdata.schedule_note).trim() : "";
       const schedInfo = document.getElementById("hero-schedule-info");
       const schedDesc = document.getElementById("section-schedule-desc");
       const schedHours = document.getElementById("hero-schedule-hours");
       if (schedInfo) schedInfo.textContent = `Horario: ${scheduleStr}`;
       if (schedDesc) {
-        schedDesc.textContent = isServiceCategory
-          ? `${scheduleStr} (Citas y consultas por WhatsApp activas todo el día).`
-          : `${scheduleStr} (Pedidos por WhatsApp activos todo el día).`;
+        const noteText = customScheduleNote || (isServiceCategory
+          ? "Citas y consultas por WhatsApp activas todo el día"
+          : "Pedidos por WhatsApp activos todo el día");
+        schedDesc.textContent = `${scheduleStr} (${noteText}).`;
       }
       if (schedHours) {
         const parts = scheduleStr.split("·");
@@ -594,10 +628,14 @@
 
       const serviceInfoEl = document.getElementById("hero-service-info");
       const serviceIconRow = document.getElementById("hero-service-info-row");
+      const customHeroService = mdata && mdata.hero_service_info ? String(mdata.hero_service_info).trim() : "";
       if (serviceInfoEl) {
-        const isDelivAvailable = reg.delivery_available !== false && reg.delivery_available !== 0;
+        const isDelivAvailable = isDelivAvailableGlobal;
         let chosenIcon = "truck";
-        if (isServiceCategory) {
+        if (customHeroService) {
+          serviceInfoEl.textContent = customHeroService;
+          chosenIcon = isServiceCategory ? "calendar-check" : (isDelivAvailable ? "truck" : "store");
+        } else if (isServiceCategory) {
           serviceInfoEl.textContent = "Posibilidad de concretar una cita en tu domicilio o ubicación convenida.";
           chosenIcon = "calendar-check";
         } else if (!isDelivAvailable) {
@@ -606,12 +644,9 @@
         } else if (reg.coto_only_delivery) {
           serviceInfoEl.textContent = `🏡 Entregas a domicilio exclusivamente dentro de ${reg.coto_address || "su coto"} · Vecinos de otros cotos recogen en caseta`;
           chosenIcon = "home";
-        } else if (reg.service_type === "delivery" || reg.delivery_available) {
+        } else if (reg.delivery_available) {
           serviceInfoEl.textContent = "Envíos directos a domicilio en cotos de la zona";
           chosenIcon = "truck";
-        } else if (reg.service_type === "pickup") {
-          serviceInfoEl.textContent = "Punto de recolección y venta en la zona";
-          chosenIcon = "store";
         } else {
           serviceInfoEl.textContent = "Consumo y atención en local establecido (Sin servicio a domicilio)";
           chosenIcon = "store";
@@ -634,7 +669,7 @@
       if (secCobEl) {
         if (customCob) {
           secCobEl.textContent = customCob;
-        } else if (reg.coto_only_delivery) {
+        } else if (reg.coto_only_delivery && isDelivAvailableGlobal) {
           secCobEl.textContent = `Entregas directas a domicilio únicamente dentro de ${reg.coto_address || "su coto"}. Vecinos de otros cotos o fraccionamientos pueden hacer pedido para recoger en caseta de acceso.`;
         } else if (isServiceCategory) {
           secCobEl.textContent = "Atención, asesoría y citas en Natura Bosque Residencial, Los Robles, El Fortín y cotos de la zona Mariano Otero.";
@@ -642,15 +677,18 @@
       }
 
       const secPayEl = document.getElementById("section-payment-text");
-      const customPay = reg.payment_method || (mdata && mdata.payment_methods);
+      const rawPay = (mdata && mdata.payment_methods) || reg.payment_method || "";
+      const customPay = rawPay && !/^(mercadopago(_subscription)?|kam_direct|courtesy_hipha|free_basic)$/i.test(String(rawPay).trim()) ? rawPay : "";
       if (secPayEl && customPay) {
         secPayEl.textContent = customPay;
       }
 
       const secModEl = document.getElementById("section-modalidad-text");
+      const customModalityDesc = mdata && mdata.modality_description ? String(mdata.modality_description).trim() : "";
       if (secModEl) {
-        const isDelivAvailable = reg.delivery_available !== false && reg.delivery_available !== 0;
-        if (!isDelivAvailable) {
+        if (customModalityDesc) {
+          secModEl.textContent = customModalityDesc;
+        } else if (!isDelivAvailableGlobal) {
           secModEl.textContent = "Atención y consumo directamente en nuestro local establecido. No contamos con servicio a domicilio.";
         } else if (reg.coto_only_delivery) {
           secModEl.textContent = "Entregas en coto local o recolección programada en caseta de entrada mediante pedido por WhatsApp.";
@@ -662,7 +700,8 @@
       // 7. Botones de acción directa
       const waBtn = document.getElementById("hero-whatsapp-btn");
       if (waBtn) {
-        const waMsg = encodeURIComponent(`Hola ${bName}, vi su página en Epizentro Natura y me gustaría solicitar información / hacer un pedido.`);
+        const customWaMsg = mdata && mdata.whatsapp_message ? String(mdata.whatsapp_message).trim() : "";
+        const waMsg = encodeURIComponent(customWaMsg || `Hola ${bName}, vi su página en Epizentro Natura y me gustaría solicitar información / hacer un pedido.`);
         waBtn.href = `https://wa.me/52${cleanWa}?text=${waMsg}`;
       }
       const phoneBtn = document.getElementById("hero-phone-btn");
@@ -677,10 +716,55 @@
         siteUrl = String(reg.website).trim();
       }
       const webBtn = document.getElementById("hero-website-btn");
-      if (webBtn && siteUrl) {
-        webBtn.href = siteUrl.startsWith("http") ? siteUrl : "https://" + siteUrl;
-        webBtn.classList.remove("hidden");
-        webBtn.classList.add("inline-flex");
+      if (webBtn) {
+        if (siteUrl) {
+          webBtn.href = siteUrl.startsWith("http") ? siteUrl : "https://" + siteUrl;
+          webBtn.classList.remove("hidden");
+          webBtn.classList.add("inline-flex");
+        } else {
+          webBtn.classList.add("hidden");
+          webBtn.classList.remove("inline-flex");
+        }
+      }
+
+      const mapsBtn = document.getElementById("hero-maps-btn");
+      const mapsUrl = mdata && mdata.maps_url ? String(mdata.maps_url).trim() : "";
+      if (mapsBtn) {
+        if (mapsUrl) {
+          mapsBtn.href = mapsUrl.startsWith("http") ? mapsUrl : "https://" + mapsUrl;
+          mapsBtn.classList.remove("hidden");
+          mapsBtn.classList.add("inline-flex");
+        } else {
+          mapsBtn.classList.add("hidden");
+          mapsBtn.classList.remove("inline-flex");
+        }
+      }
+
+      const igBtn = document.getElementById("hero-instagram-btn");
+      const igVal = mdata && mdata.instagram ? String(mdata.instagram).trim() : "";
+      if (igBtn) {
+        if (igVal) {
+          const igHref = igVal.startsWith("http") ? igVal : `https://instagram.com/${igVal.replace(/^@/, "")}`;
+          igBtn.href = igHref;
+          igBtn.classList.remove("hidden");
+          igBtn.classList.add("inline-flex");
+        } else {
+          igBtn.classList.add("hidden");
+          igBtn.classList.remove("inline-flex");
+        }
+      }
+
+      const fbBtn = document.getElementById("hero-facebook-btn");
+      const fbVal = mdata && mdata.facebook ? String(mdata.facebook).trim() : "";
+      if (fbBtn) {
+        if (fbVal) {
+          fbBtn.href = fbVal.startsWith("http") ? fbVal : "https://" + fbVal;
+          fbBtn.classList.remove("hidden");
+          fbBtn.classList.add("inline-flex");
+        } else {
+          fbBtn.classList.add("hidden");
+          fbBtn.classList.remove("inline-flex");
+        }
       }
 
       // 8. Catálogo Destacado (Productos con Fotos con contenedor de fondo blanco puro)
@@ -698,22 +782,9 @@
         : [];
 
       if (featSection) {
-        let stitle = (featSection.title || "").trim();
-        let ssubtitle = (featSection.subtitle || "").trim();
-        let sdesc = (featSection.description || "").trim();
-
-        const isRealEstate = (reg.subcategory_slug || "").includes("inmobiliario") || (reg.category_slug || "").includes("inmobiliario");
-        const isFoodOrCafe = reg.category_slug === "comida" || reg.category_slug === "abarrotes" || (reg.business_name || "").toLowerCase().includes("coffee") || (reg.business_name || "").toLowerCase().includes("café");
-
-        if (!isRealEstate && stitle.toLowerCase().includes("propiedades")) {
-          stitle = isFoodOrCafe ? "Especialidades de Café & Bebidas" : "Catálogo de Productos & Servicios";
-        }
-        if (!stitle) {
-          stitle = isFoodOrCafe ? "Especialidades de Café & Bebidas" : "Catálogo de Productos & Servicios";
-        }
-        if (!ssubtitle) {
-          ssubtitle = isFoodOrCafe ? "CAFETERÍA DE ESPECIALIDAD" : "CATÁLOGO ACTIVO";
-        }
+        const stitle = (featSection.title || "").trim() || "Catálogo de Productos & Servicios";
+        const ssubtitle = (featSection.subtitle || "").trim() || "CATÁLOGO ACTIVO";
+        const sdesc = (featSection.description !== undefined && featSection.description !== null) ? String(featSection.description).trim() : "";
 
         if (featTitle) featTitle.textContent = stitle;
         if (featSubtitle) featSubtitle.textContent = ssubtitle;
