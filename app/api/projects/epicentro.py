@@ -2456,7 +2456,7 @@ def list_active_verified_businesses(response: Response, db: Session = Depends(ge
     results = (
         db.query(EpicentroRegistration)
         .filter(EpicentroRegistration.status == "active")
-        .order_by(EpicentroRegistration.created_at.desc())
+        .order_by(func.lower(EpicentroRegistration.business_name).asc())
         .all()
     )
     return results

@@ -1914,6 +1914,9 @@
         window.history.replaceState({}, "", url);
       }
 
+      // Orden alfabético A-Z por nombre del negocio (español)
+      filtered.sort((a, b) => (a.name || "").trim().localeCompare((b.name || "").trim(), "es", { sensitivity: "base" }));
+
       const countEl = document.getElementById("cat-badge-count");
       if (countEl) countEl.textContent = `${filtered.length} negocio${filtered.length === 1 ? "" : "s"}`;
       updateStructuredData(filtered);

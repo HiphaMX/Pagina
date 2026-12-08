@@ -1344,7 +1344,7 @@
         // Km 0
 
         return matchText && matchCoto && matchCat && matchType;
-      });
+      }).sort((a, b) => (a.name || "").trim().localeCompare((b.name || "").trim(), "es", { sensitivity: "base" }));
 
       if (filtered.length === 0) {
         grid.innerHTML = `
