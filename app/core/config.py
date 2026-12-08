@@ -155,7 +155,7 @@ class Settings(BaseSettings):
     IEER_CC_EMAIL: str = "hola@hipha.mx"
     IEER_RECAPTCHA_SECRET_KEY: str = ""
 
-    # EPIZENTRO Specific SMTP settings (Pendiente de credenciales dedicadas)
+    # EPIZENTRO Specific SMTP settings (Configurado por definición con SMTP de la agencia Hipha vía _prepare_project_email)
     EPIZENTRO_SMTP_HOST: str = ""
     EPIZENTRO_SMTP_PORT: Union[int, str] = 587
     EPIZENTRO_SMTP_USER: str = ""

@@ -90,7 +90,7 @@
       }
     },
     {
-      "src": "/(llms\\.txt|robots\\.txt|favicon\\.ico|favicon\\.svg)",
+      "src": "/(llms\\.txt|robots\\.txt|sitemap\\.xml|favicon\\.ico|favicon\\.svg)",
       "has": [
         {
           "type": "host",

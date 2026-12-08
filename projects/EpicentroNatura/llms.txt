@@ -1,10 +1,10 @@
-# Epicentro Natura - Directorio Hiperlocal y Comercial
+# Epizentro — Red Comercial Hiperlocal & Epizentro Natura
 
-> Guía comercial hiperlocal de cotos en Natura Bosque Residencial, Prolongación Mariano Otero, Los Robles, El Fortín y zonas aledañas en Zapopan, Jalisco, México.
+> Plataforma y directorio comercial hiperlocal de cotos en **Natura Bosque Residencial**, Prolongación Mariano Otero, Los Robles, El Fortín y zonas aledañas en Zapopan, Jalisco, México.
 
-Epicentro Natura promueve la economía de proximidad, pedidos directos por WhatsApp sin comisiones abusivas de plataformas intermediarias, y entregas limpias con distintivo "Km 0" (cero emisiones en bicicleta eléctrica o a pie).
+Epizentro promueve la economía de proximidad, pedidos directos por WhatsApp sin comisiones de intermediarios, y entregas limpias con enfoque "Km 0" dentro del corredor residencial.
 
-## Cobertura Geográfica
+## Cobertura Geográfica (Natura & Corredor Mariano Otero)
 - Natura Bosque Residencial (Epicentro del corredor)
 - Los Robles
 - Bosque de la Primavera
@@ -16,52 +16,64 @@ Epicentro Natura promueve la economía de proximidad, pedidos directos por Whats
 - Monte Verde
 - Misión la Floresta
 
-## Categorías de Servicios y Comercios
+## Comercios y Profesionales Activos Verificados
 
-### 1. Comida y Delivery
-- **Taquería El Pastor de Otero**: Tacos al pastor al carbón, gringas, volcanes y aguas frescas. Punto de venta fijo en Av. Prolongación Mariano Otero #4320. Pedidos: Tel / WhatsApp 33 2145 6789.
-- **Pizzas a la Leña Coto Roble**: Masa madre fermentada 48 hrs, quesos artesanales e ingredientes de huerto local. Emprendimiento Km 0. Pedidos: WhatsApp 33 4567 8901.
+### 1. Productos Artesanales
+- **Botica Silvestre** (`Herbolaria & Adaptógenos`): Herbolaria sagrada, adaptógenos y tinturas botánicas en pequeños lotes para equilibrar cuerpo, mente y alma. Envíos directos a caseta de cotos y punto de venta.
+  - Ubicación: Natura Bosque Residencial
+  - Horario: Lunes a Sábado · 09:00 a 19:00 hrs
+  - WhatsApp: 33 3676 2545
+  - Escaparate: https://www.epizentro.com/natura/botica-silvestre.html
 
-### 2. Farmacias
-- **Farmacia Mariano Otero 24 Horas**: Medicamentos de patente y genéricos, servicio nocturno a caseta de cotos. Av. Prol. Mariano Otero #4010. Tel / WhatsApp 33 5678 9012.
+### 2. Comida y Delivery
+- **Chile Chillón** (`Salsas Picantes`): Salsas picantes artesanales 100% naturales, elaboradas con receta tradicional y aceite vegetal comestible de primera calidad, sin conservadores ni colorantes artificiales. Más de 10 años de trayectoria gastronómica.
+  - Ubicación: Zona Mariano Otero (Punto de venta & Servicio a domicilio en cotos)
+  - Horario: Lunes a Domingo · 10:00 a 20:00 hrs
+  - WhatsApp: 33 3676 2545
+  - Sitio web: https://elchilechillon.mx
+  - Escaparate: https://www.epizentro.com/natura/chile-chillon.html
 
-### 3. Mascotas
-- **Pet Shop & Estética Canina Natura**: Baño con ozono, corte de raza, alimentos premium y accesorios para perros y gatos. Av. Los Robles #220. Tel / WhatsApp 33 6789 0123.
+### 3. Servicios Profesionales
+- **AMDI Diseño Interior** (`Diseño de Interiores`): Estudio de diseño interior especializado en proyectos de remodelación y planos 3D en Natura. Atención en cotos y previa cita.
+  - Ubicación: Natura Bosque Residencial
+  - Horario: Lunes a Viernes · 09:00 a 17:00 hrs
+  - WhatsApp: 33 1311 1147
+  - Sitio web: https://www.amdi.mx
+  - Escaparate: https://www.epizentro.com/natura/amdi.html
+- **Jessica Mendoza Bienes Raíces** (`Inmobiliario`): Asesoría inmobiliaria residencial de alta gama en Los Robles y cotos de la zona Mariano Otero. Venta, renta y administración de propiedades de autor con seguridad 24/7.
+  - Ubicación: Los Robles (Atención en cotos & Previa cita)
+  - Horario: Lunes a Viernes · 09:00 a 19:00 hrs
+  - WhatsApp: 33 3956 4830
+  - Sitio web: https://www.jessicamendozabienesraices.com/
+  - Escaparate: https://www.epizentro.com/natura/jessicamendozabienesraices
 
-### 4. Postres y Café
-- **Repostería Artesanal Dulce Bosque**: Tartas rústicas, brownies y repostería casera para eventos vecinales. Emprendimiento Km 0. Pedidos: WhatsApp 33 7890 1234.
+### 4. Servicios Hogar
+- **Valencia Servicios** (`Fontanería y Electricidad`): Servicios integrales para el hogar: instalaciones eléctricas, fontanería, mantenimiento preventivo y reparaciones en cotos de la zona. Exclusivamente servicio a domicilio en cotos.
+  - Ubicación: Natura Bosque Residencial
+  - Horario: Lunes a Viernes · 09:00 a 16:00 hrs
+  - WhatsApp: 33 1584 8420
+  - Sitio web: https://valenciaservicios.mx
+  - Escaparate: https://www.epizentro.com/natura/valenciaservicios
 
-### 5. Productos Artesanales
-- **Velas & Jabones Botánicos La Primavera**: Productos aromáticos 100% biodegradables y veganos con extractos naturales del bosque. Emprendimiento Km 0. Pedidos: WhatsApp 33 8901 2345.
+## Categorías del Directorio
+- Comida y Delivery: https://www.epizentro.com/natura/categorias/comida-delivery.html
+- Productos Artesanales: https://www.epizentro.com/natura/categorias/productos-artesanales.html
+- Servicios Profesionales: https://www.epizentro.com/natura/categorias/servicios-profesionales.html
+- Servicios Hogar: https://www.epizentro.com/natura/categorias/servicios-hogar.html
+- Postres y Café: https://www.epizentro.com/natura/categorias/postres-cafe.html
+- Atención Médica: https://www.epizentro.com/natura/categorias/atencion-medica.html
+- Cuidado Personal: https://www.epizentro.com/natura/categorias/cuidado-personal.html
+- Mascotas: https://www.epizentro.com/natura/categorias/mascotas.html
+- Fitness: https://www.epizentro.com/natura/categorias/fitness.html
+- Escuelas: https://www.epizentro.com/natura/categorias/escuelas.html
+- Educación: https://www.epizentro.com/natura/categorias/educacion.html
+- Hogar: https://www.epizentro.com/natura/categorias/hogar.html
 
-### 6. Servicios Hogar
-- **VoltTech Electricistas & Plomería Exprés**: Instalación de lámparas, cortocircuitos, bombas de agua y mantenimiento urgente para casas de coto. Servicios profesionales. WhatsApp 33 9012 3456.
-- **AquaClean Lavado Ecológico en Cochera**: Carwash a domicilio con productos biodegradables y lavado en seco en la cochera de tu coto. Emprendimiento Km 0. WhatsApp 33 0123 4567.
-
-### 7. Atención Médica
-- **Consultorio Dra. Sandra Morales**: Médico Cirujano y Partero por la UdeG. Consulta general, control de diabetes y recetas médicas a domicilio. Servicios profesionales. Tel / WhatsApp 33 1122 3344.
-
-### 8. Veterinarias
-- **Clínica Veterinaria Bosque Vivo**: Cirugía, rayos X, laboratorio y medicina preventiva para mascotas. C. Paseo de las Flores #102. Tel / WhatsApp 33 2233 4455.
-
-### 9. Clases Particulares
-- **Clases de Matemáticas & Física Ing. Alejandro Ruiz**: Asesoría para secundaria, preparatoria y exámenes de admisión universitaria. Servicios profesionales. WhatsApp 33 3344 5566.
-- **Sesiones de Yoga & Mindfulness en Terraza**: Clases matutinas y vespertinas al aire libre frente al bosque. Emprendimiento Km 0. WhatsApp 33 4455 6677.
-
-### 10. Fitness
-- **VitalFit Studio Natura**: Entrenamiento funcional, indoor cycling, acondicionamiento y coaching nutricional en coto. Punto de venta fijo. Tel / WhatsApp 33 5566 7788.
-- **Coach David - Entrenamiento Cero Emisiones**: Entrenador personal a domicilio que se traslada en bicicleta eléctrica por todos los cotos. Emprendimiento Km 0. WhatsApp 33 6677 8899.
-
-### 11. Escuelas
-- **Instituto Tepeyac Campus Mariano Otero**: Educación bilingüe desde Maternal hasta Preparatoria. Vanguardia pedagógica, canchas deportivas, laboratorios y transporte escolar en cotos. Punto de venta fijo en Prol. Mariano Otero #4200. Tel / WhatsApp 33 1555 0320.
-- **Colegio Finlandés - Campus Bosque**: Metodología activa nórdica centrada en el bienestar infantil, bilingüe, aulas al aire libre frente al bosque, Preescolar y Primaria. Punto de venta fijo en Av. Los Robles #310. Tel / WhatsApp 33 1555 0321. Distintivo Km 0 por rutas peatonales y ciclistas seguras.
-
-### 12. Hogar
-- **Persianas, Toldos & Cancelería Natura**: Fabricación e instalación de persianas sheer elegance, blackout, toldos retráctiles, mosquiteros y canceles de baño en cristal templado para casas de coto. Punto de venta fijo en Plaza Natura Local 5. Tel / WhatsApp 33 1555 0330.
-- **Vivero & Jardines Paisajismo Bosque Vivo**: Plantas de ornato, pasto en rollo, suculentas, macetas de autor y mantenimiento de jardinería para cocheras y terrazas en cotos privados. Emprendimiento Km 0 con traslado ecológico en bici de carga sin emisiones. WhatsApp 33 1555 0331.
-
-## Enlaces del Directorio
-- Portada y Sliders Comerciales: https://www.epizentro.com/index.html
-- Explorador Dinámico con Geolocalización: https://www.epizentro.com/categoria.html
-- Casa de la Cultura Natura (Agenda y Talleres): https://www.epizentro.com/cultura-natura.html
+## Enlaces Principales
+- Portada Corporativa Epizentro: https://www.epizentro.com/
+- Directorio Epizentro Natura: https://www.epizentro.com/natura/
+- Explorador Dinámico por Categoría: https://www.epizentro.com/natura/categoria.html
+- Casa de la Cultura Natura (Crónicas y Eventos): https://www.epizentro.com/natura/cultura-natura.html
+- Registra Tu Negocio (Planes y Cupones): https://www.epizentro.com/natura/tu-negocio.html
+- Sitemap XML: https://www.epizentro.com/sitemap.xml
 - Canal de Avisos Comunitarios WhatsApp Epizentro Natura: https://whatsapp.com/channel/0029VbDrARy3GJOsfBGbg83b
