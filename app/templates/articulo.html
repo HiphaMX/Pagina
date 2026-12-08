@@ -165,7 +165,7 @@
     "datePublished": "2026-11-13",
     "author": [{
       "@type": "Person",
-      "name": "Editorial Cultura Natura"
+      "name": "Cultura Natura"
     }],
     "publisher": {
       "@type": "Organization",
@@ -266,10 +266,10 @@
             </div>
             <div>
               <div id="art-author-name" class="text-sm font-extrabold text-slate-900">
-                Editorial Cultura Natura
+                Cultura Natura
               </div>
               <div id="art-author-role" class="text-xs text-slate-500 font-medium">
-                Cronista Comunitario · Epizentro
+                F. Delgadillo - Editor Epizentro
               </div>
             </div>
           </div>
@@ -406,8 +406,8 @@
           document.getElementById('art-summary').textContent = data.summary || '';
           document.getElementById('art-category-text').textContent = (data.category || 'PUBLICACIÓN').toUpperCase();
           document.getElementById('breadcrumb-category').textContent = (data.category || 'Publicación');
-          document.getElementById('art-author-name').textContent = data.author_name || 'Editorial Cultura Natura';
-          document.getElementById('art-author-role').textContent = data.author_role || 'Cronista Comunitario · Epizentro';
+          document.getElementById('art-author-name').textContent = data.author_name || 'Cultura Natura';
+          document.getElementById('art-author-role').textContent = data.author_role || 'F. Delgadillo - Editor Epizentro';
           
           if (data.cover_image_url) {
             const img = document.getElementById('art-cover-img');

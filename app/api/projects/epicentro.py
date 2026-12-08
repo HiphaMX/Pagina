@@ -2592,15 +2592,15 @@ CULTURA_EDITORS = {
     "editor_1": {
         "id": "editor_1",
         "pin": (os.getenv("CULTURA_EDITOR_1_PIN") or "natura2026").strip(),
-        "name": "Editorial Cultura Natura",
-        "role": "Cronista Comunitario · Epizentro",
+        "name": "Cultura Natura",
+        "role": "F. Delgadillo - Editor Epizentro",
         "avatar": "/projects/EpicentroNatura/Assets/Epizentro2.svg",
     },
     "editor_2": {
         "id": "editor_2",
         "pin": (os.getenv("CULTURA_EDITOR_2_PIN") or "cronica2026").strip(),
-        "name": "Editorial Cultura Natura",
-        "role": "Cronista Comunitario · Epizentro",
+        "name": "Cultura Natura",
+        "role": "F. Delgadillo - Editor Epizentro",
         "avatar": "/projects/EpicentroNatura/Assets/Epizentro2.svg",
     },
 }
@@ -2694,8 +2694,8 @@ def article_to_dict(article: EpicentroArticle) -> dict:
         "cover_image_url": article.cover_image_url,
         "gallery_images": gallery,
         "category": article.category,
-        "author_name": article.author_name,
-        "author_role": article.author_role,
+        "author_name": "Cultura Natura" if (article.author_name or "").strip() in ("", "Editorial Cultura Natura", "Equipo Editorial Cultura Natura") else article.author_name,
+        "author_role": "F. Delgadillo - Editor Epizentro" if (article.author_role or "").strip() in ("", "Cronista Comunitario · Epizentro") else article.author_role,
         "author_avatar": article.author_avatar,
         "author_id": article.author_id,
         "status": article.status,
@@ -2753,8 +2753,8 @@ def create_cultura_article(
     ensure_epicentro_schema(db)
     slug = generate_article_slug(payload.title, db)
     
-    author_default_name = "Editorial Cultura Natura"
-    author_default_role = "Cronista Comunitario · Epizentro"
+    author_default_name = "Cultura Natura"
+    author_default_role = "F. Delgadillo - Editor Epizentro"
     author_default_avatar = "/projects/EpicentroNatura/Assets/Epizentro2.svg"
     
     new_article = EpicentroArticle(
@@ -2797,8 +2797,8 @@ def update_cultura_article(
     article.content_html = payload.content_html
     article.cover_image_url = payload.cover_image_url.strip()
     article.category = payload.category or article.category
-    article.author_name = "Editorial Cultura Natura"
-    article.author_role = "Cronista Comunitario · Epizentro"
+    article.author_name = "Cultura Natura"
+    article.author_role = "F. Delgadillo - Editor Epizentro"
     if not article.author_avatar:
         article.author_avatar = "/projects/EpicentroNatura/Assets/Epizentro2.svg"
     if payload.status:
@@ -2888,8 +2888,12 @@ def render_article_html(html_template: str, article: EpicentroArticle, cover_abs
     
     title_escaped = html_lib.escape(article.title or "")
     summary_escaped = html_lib.escape(article.summary or "")
-    author_name_escaped = html_lib.escape(article.author_name or "Editorial Cultura Natura")
-    author_role_escaped = html_lib.escape(article.author_role or "Cronista Comunitario · Epizentro")
+    raw_author_name = (article.author_name or "").strip()
+    raw_author_role = (article.author_role or "").strip()
+    resolved_author_name = "Cultura Natura" if raw_author_name in ("", "Editorial Cultura Natura", "Equipo Editorial Cultura Natura") else raw_author_name
+    resolved_author_role = "F. Delgadillo - Editor Epizentro" if raw_author_role in ("", "Cronista Comunitario · Epizentro") else raw_author_role
+    author_name_escaped = html_lib.escape(resolved_author_name)
+    author_role_escaped = html_lib.escape(resolved_author_role)
     category = (article.category or "cronica").lower()
     category_upper = "PUBLICACIÓN" if category in ("cronica", "publicacion") else category.upper()
     category_title = "Publicación" if category in ("cronica", "publicacion") else category.capitalize()
@@ -2930,7 +2934,7 @@ def render_article_html(html_template: str, article: EpicentroArticle, cover_abs
 
     json_title = (article.title or "").replace('"', '\\"')
     json_summary = (article.summary or "").replace('"', '\\"')
-    json_author = (article.author_name or "Editorial Cultura Natura").replace('"', '\\"')
+    json_author = resolved_author_name.replace('"', '\\"')
 
     # JSON-LD Schema.org
     schema_script = f'''<script type="application/ld+json" id="article-jsonld">
@@ -3031,8 +3035,8 @@ def render_cultura_article(slug: str, request: Request, db: Session = Depends(ge
 <h1 id="art-title" class="text-3xl sm:text-5xl font-black text-white">Cargando...</h1>
 <p id="art-summary" class="text-slate-300 text-lg border-l-4 border-indigo-600 pl-4"></p>
 <div id="art-author-avatar-box" class="w-10 h-10 rounded-full bg-slate-800"></div>
-<div id="art-author-name" class="font-bold text-sm">Editorial Cultura Natura</div>
-<div id="art-author-role" class="text-xs text-slate-400">Cronista Comunitario · Epizentro</div>
+<div id="art-author-name" class="font-bold text-sm">Cultura Natura</div>
+<div id="art-author-role" class="text-xs text-slate-400">F. Delgadillo - Editor Epizentro</div>
 <img id="art-cover-img" src="" alt="Portada" class="w-full rounded-2xl aspect-video object-cover">
 <div id="art-body" class="prose prose-invert max-w-none text-slate-200"></div>
 </div></body></html>"""

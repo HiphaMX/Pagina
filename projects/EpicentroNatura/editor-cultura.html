@@ -77,8 +77,8 @@
 
         <div class="flex items-center gap-3">
           <div class="text-right hidden sm:block">
-            <div id="top-author-name" class="text-xs font-extrabold text-white">Editorial Cultura Natura</div>
-            <div id="top-author-role" class="text-[10px] text-slate-400">Cronista Comunitario · Epizentro</div>
+            <div id="top-author-name" class="text-xs font-extrabold text-white">Cultura Natura</div>
+            <div id="top-author-role" class="text-[10px] text-slate-400">F. Delgadillo - Editor Epizentro</div>
           </div>
           <button onclick="handleLogout()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer" title="Cerrar sesión">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -185,15 +185,15 @@
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2">
-                    <span id="author-card-name" class="text-sm font-extrabold text-white">Editorial Cultura Natura</span>
+                    <span id="author-card-name" class="text-sm font-extrabold text-white">Cultura Natura</span>
                     <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">Verificado</span>
                   </div>
-                  <div id="author-card-role" class="text-xs text-slate-400 font-medium">Cronista Comunitario · Epizentro</div>
+                  <div id="author-card-role" class="text-xs text-slate-400 font-medium">F. Delgadillo - Editor Epizentro</div>
                 </div>
                 <div class="text-[11px] text-slate-500 hidden sm:block">Firma editorial oficial</div>
               </div>
-              <input type="hidden" id="post-author-name" value="Editorial Cultura Natura">
-              <input type="hidden" id="post-author-role" value="Cronista Comunitario · Epizentro">
+              <input type="hidden" id="post-author-name" value="Cultura Natura">
+              <input type="hidden" id="post-author-role" value="F. Delgadillo - Editor Epizentro">
             </div>
 
             <!-- 5. CUERPO DEL ARTÍCULO (CON BARRA DE HERRAMIENTAS Y SUBIDA DE IMÁGENES) -->
@@ -636,8 +636,8 @@
       const category = document.getElementById('post-category').value;
       const summary = document.getElementById('post-summary').value.trim();
       const coverUrl = document.getElementById('final-cover-url').value.trim();
-      const authorName = (document.getElementById('post-author-name')?.value || 'Editorial Cultura Natura').trim();
-      const authorRole = (document.getElementById('post-author-role')?.value || 'Cronista Comunitario · Epizentro').trim();
+      const authorName = (document.getElementById('post-author-name')?.value || 'Cultura Natura').trim();
+      const authorRole = (document.getElementById('post-author-role')?.value || 'F. Delgadillo - Editor Epizentro').trim();
       const rawContent = document.getElementById('post-content').value.trim();
       const editId = document.getElementById('edit-article-id').value.trim();
 
@@ -817,8 +817,8 @@
       document.getElementById('btn-save-post-text').textContent = 'Publicar';
       removeCoverPhoto();
       updateSummaryCounter();
-      document.getElementById('post-author-name').value = 'Editorial Cultura Natura';
-      document.getElementById('post-author-role').value = 'Cronista Comunitario · Epizentro';
+      document.getElementById('post-author-name').value = 'Cultura Natura';
+      document.getElementById('post-author-role').value = 'F. Delgadillo - Editor Epizentro';
     }
 
     // 6. MODAL DE ÉXITO
@@ -892,7 +892,7 @@
                 <span class="text-[11px] font-mono text-slate-400">${new Date(art.published_at).toLocaleDateString('es-MX')}</span>
               </div>
               <h4 class="text-sm font-bold text-white truncate mt-0.5">${art.title}</h4>
-              <p class="text-[11px] text-slate-400 truncate">Por ${art.author_name || 'Editorial Cultura Natura'} · ${art.views_count || 0} visitas</p>
+              <p class="text-[11px] text-slate-400 truncate">Por ${art.author_name || 'Cultura Natura'} · ${art.views_count || 0} visitas</p>
             </div>
           </div>
 
@@ -922,8 +922,8 @@
       document.getElementById('post-title').value = art.title;
       document.getElementById('post-category').value = art.category || 'cronica';
       document.getElementById('post-summary').value = art.summary || '';
-      document.getElementById('post-author-name').value = 'Editorial Cultura Natura';
-      document.getElementById('post-author-role').value = 'Cronista Comunitario · Epizentro';
+      document.getElementById('post-author-name').value = 'Cultura Natura';
+      document.getElementById('post-author-role').value = 'F. Delgadillo - Editor Epizentro';
       
       // Preservar estructura tipográfica completa (encabezados, negritas, imágenes)
       document.getElementById('post-content').value = htmlToEditableText(art.content_html || '');
