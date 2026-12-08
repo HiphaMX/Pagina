@@ -236,13 +236,9 @@
     <!-- ARTÍCULO COMPLETO -->
     <article class="bg-white rounded-3xl border border-snow-400 overflow-hidden shadow-sm p-6 sm:p-10 lg:p-12 space-y-8">
       
-      <!-- CABECERA: CATEGORÍA & FECHA -->
+      <!-- CABECERA: FECHA -->
       <div class="space-y-4">
-        <div class="flex items-center justify-between gap-3 flex-wrap">
-          <span id="art-category-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-purple-500/5 text-indigo-900 border border-purple-400/60">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i>
-            <span id="art-category-text">PUBLICACIÓN</span>
-          </span>
+        <div class="flex items-center justify-end gap-3 flex-wrap">
           <div class="flex items-center gap-2 text-xs text-slate-500 font-mono">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
             <span id="art-date-text">Reciente</span>
@@ -404,7 +400,8 @@
           document.getElementById('meta-page-desc').setAttribute('content', data.summary || '');
           titleEl.textContent = data.title;
           document.getElementById('art-summary').textContent = data.summary || '';
-          document.getElementById('art-category-text').textContent = (data.category || 'PUBLICACIÓN').toUpperCase();
+          const catTextEl = document.getElementById('art-category-text');
+          if (catTextEl) catTextEl.textContent = (data.category || 'PUBLICACIÓN').toUpperCase();
           document.getElementById('breadcrumb-category').textContent = (data.category || 'Publicación');
           document.getElementById('art-author-name').textContent = data.author_name || 'Cultura Natura';
           document.getElementById('art-author-role').textContent = data.author_role || 'F. Delgadillo - Editor Epizentro';
