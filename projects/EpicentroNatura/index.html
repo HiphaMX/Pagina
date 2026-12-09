@@ -108,6 +108,14 @@
       color: #6366f1 !important;
       border-color: #cbd5e1 !important;
     }
+    /* Encuadre móvil nativo CSS para las vallas del Hero Slider (100% independiente de Tailwind CDN) */
+    @media (max-width: 639px) {
+      .hero-slide[data-business-slug="chile-chillon"] { background-position: 86% 60% !important; }
+      .hero-slide[data-business-slug="amdi"] { background-position: 34% 35% !important; }
+      .hero-slide[data-business-slug="bonellacoffeebar"] { background-position: 30% 30% !important; }
+      .hero-slide[data-business-slug="jessicamendozabienesraices"] { background-position: 65% 25% !important; }
+      .hero-slide[data-business-slug="wellplusgasificadordeagua"] { background-position: 78% 25% !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-snow-200 text-slate-900 selection:bg-brand-vibrant selection:text-white antialiased">
