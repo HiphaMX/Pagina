@@ -1226,7 +1226,7 @@ export default function EpicentroNaturaCleanLight() {
                 </h3>
 
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  Clases y talleres para toda la familia, eventos de la comunidad, conciertos y exposiciones.
+                  Clases, talleres, eventos culturales, conciertos y exposiciones.
                 </p>
               </div>
 
