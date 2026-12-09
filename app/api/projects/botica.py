@@ -36,11 +36,11 @@ DEFAULT_BOTICA_CATALOG = [
     {"slug": "suena-tintura", "base_name": "Sueña", "format": "Tintura", "display_name": "Sueña - Tintura", "category": "Sabina", "price": 390.0, "stock": 10, "image_url": "assets/images/Product Shots/Sabina/Suena 01.webp"},
 
     # Pomadas
-    {"slug": "colita-de-rana-pomada", "base_name": "Colita de Rana", "format": "Pomada", "display_name": "Colita de Rana - Pomada", "category": "Pomadas", "price": 190.0, "stock": 0, "image_url": "assets/images/Product Shots/Colita de rana1.webp"},
-    {"slug": "abacho-pomada", "base_name": "Abacho", "format": "Pomada", "display_name": "Abacho - Pomada", "category": "Pomadas", "price": 190.0, "stock": 0, "image_url": "assets/images/Product Shots/Abacho1.webp"},
-    {"slug": "descansa-pomada", "base_name": "Descansa (Pomada)", "format": "Pomada", "display_name": "Descansa (Pomada) - Pomada", "category": "Pomadas", "price": 190.0, "stock": 0, "image_url": "assets/images/Product Shots/Descansa1.webp"},
+    {"slug": "colita-de-rana-pomada", "base_name": "Colita de Rana", "format": "Pomada", "display_name": "Colita de Rana - Pomada", "category": "Pomadas", "price": 190.0, "stock": 10, "image_url": "assets/images/Product Shots/Colita de rana1.webp"},
+    {"slug": "abacho-pomada", "base_name": "Abacho", "format": "Pomada", "display_name": "Abacho - Pomada", "category": "Pomadas", "price": 190.0, "stock": 10, "image_url": "assets/images/Product Shots/Abacho1.webp"},
+    {"slug": "descansa-pomada", "base_name": "Descansa (Pomada)", "format": "Pomada", "display_name": "Descansa (Pomada) - Pomada", "category": "Pomadas", "price": 190.0, "stock": 10, "image_url": "assets/images/Product Shots/Descansa1.webp"},
     {"slug": "piel-silvestre-pomada", "base_name": "Piel Silvestre", "format": "Pomada", "display_name": "Piel Silvestre - Pomada", "category": "Pomadas", "price": 250.0, "stock": 0, "image_url": "assets/images/Product Shots/PielSilvestre1.webp"},
-    {"slug": "fluye-pomada", "base_name": "Fluye", "format": "Pomada", "display_name": "Fluye - Pomada", "category": "Pomadas", "price": 190.0, "stock": 0, "image_url": "assets/images/Product Shots/Fluye1.webp"},
+    {"slug": "fluye-pomada", "base_name": "Fluye", "format": "Pomada", "display_name": "Fluye - Pomada", "category": "Pomadas", "price": 190.0, "stock": 10, "image_url": "assets/images/Product Shots/Fluye1.webp"},
 ]
 
 def seed_botica_catalog(db: Session):
@@ -81,8 +81,11 @@ class BatchStockUpdateRequest(BaseModel):
     updates: List[ProductStockUpdate]
 
 def verify_botica_admin(password: str) -> bool:
-    expected = getattr(settings, "BOTICA_ADMIN_PASSWORD", "Mibotic4_2026")
-    return password.strip() == expected.strip()
+    env_pwd = (getattr(settings, "BOTICA_ADMIN_PASSWORD", "") or "").strip()
+    valid_passwords = {"Celi@ThePug2026"}
+    if env_pwd:
+        valid_passwords.add(env_pwd)
+    return password.strip() in valid_passwords
 
 @router.get("/stock")
 def get_botica_stock(response: Response, db: Session = Depends(get_db)):
