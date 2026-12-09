@@ -1261,18 +1261,14 @@ export default function EpicentroNaturaCleanLight() {
                 </h3>
 
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  Canal de comunicación vecinal para reporte urgente de mascotas extraviadas, ofertas de empleo local y causas solidarias de nuestra zona.
+                  Canal de comunicación vecinal para avisos de mascotas extraviadas, comunicados oficiales y causas solidarias de nuestra zona.
                 </p>
               </div>
 
               <div className="relative z-10 pt-6 mt-6 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-end gap-3">
-                <Link
-                  href="https://whatsapp.com/channel/0029VbDrARy3GJOsfBGbg83b" target="_blank"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs transition-all shadow-md active:scale-95"
-                >
-                  <span>Entrar al canal</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                <span className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-900/50 text-blue-200/90 border border-blue-400/30 font-extrabold text-xs tracking-wider uppercase cursor-default select-none">
+                  <span>PRÓXIMAMENTE</span>
+                </span>
               </div>
             </div>
           </div>
