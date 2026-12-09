@@ -1043,8 +1043,21 @@ OFFICIAL_COURTESY_COUPONS = [
     "NATURA100-ZDXX",
 ]
 
-# 10 Códigos Oficiales de 50% de Descuento para Página Escaparate ($249.50 MXN/año · Un solo uso)
-OFFICIAL_ESCAPARATE_50_COUPONS = [
+# 10 Códigos Oficiales con Tarifa Preferencial $299 MXN/año para Página Escaparate (Un solo uso)
+OFFICIAL_ESCAPARATE_299_COUPONS = [
+    "NATURA299-2K8P",
+    "NATURA299-3M7R",
+    "NATURA299-4X9W",
+    "NATURA299-5H6N",
+    "NATURA299-6V4T",
+    "NATURA299-7C8F",
+    "NATURA299-8Q3Y",
+    "NATURA299-9B5J",
+    "NATURA299-D7K2",
+    "NATURA299-E4M9",
+]
+
+LEGACY_UNUSED_50_COUPONS = [
     "NATURA50-2K8P",
     "NATURA50-3M7R",
     "NATURA50-4X9W",
@@ -1062,9 +1075,15 @@ VALID_COUPON_CODES = {}
 
 
 def seed_courtesy_coupons(db: Session):
-    """Garantiza que los códigos oficiales de cortesía (100%) y descuento Escaparate (50%) existan en la base de datos."""
+    """Garantiza que los códigos oficiales de cortesía (100%) y tarifa preferencial Escaparate ($299 MXN) existan en la base de datos."""
     try:
         ensure_epicentro_schema(db)
+        # Retirar códigos NATURA50-* sin uso reemplazados por tarifa fija $299 MXN
+        db.query(EpicentroCoupon).filter(
+            EpicentroCoupon.code.in_(LEGACY_UNUSED_50_COUPONS),
+            EpicentroCoupon.times_used == 0
+        ).delete(synchronize_session=False)
+
         existing = {c[0].upper() for c in db.query(EpicentroCoupon.code).all()}
         new_coupons = []
         for code in OFFICIAL_COURTESY_COUPONS:
@@ -1079,13 +1098,13 @@ def seed_courtesy_coupons(db: Session):
                         is_active=True,
                     )
                 )
-        for code in OFFICIAL_ESCAPARATE_50_COUPONS:
+        for code in OFFICIAL_ESCAPARATE_299_COUPONS:
             if code not in existing:
                 new_coupons.append(
                     EpicentroCoupon(
                         code=code,
-                        description="Descuento 50% Página Escaparate ($249.50 MXN/año · Un solo uso)",
-                        discount_percent=50.0,
+                        description="Tarifa Preferencial Página Escaparate ($299 MXN/año · Un solo uso)",
+                        discount_percent=40.08,
                         max_uses=1,
                         times_used=0,
                         is_active=True,
@@ -1093,7 +1112,7 @@ def seed_courtesy_coupons(db: Session):
                 )
         if new_coupons:
             db.bulk_save_objects(new_coupons)
-            db.commit()
+        db.commit()
     except Exception as e:
         logger.warning(f"Nota al sembrar cupones de cortesía ({e})")
         try:
@@ -1142,7 +1161,7 @@ async def apply_verification_coupon(payload: ApplyCouponRequest, db: Session = D
         if discount_pct < 100.0 and is_basic_selected:
             raise HTTPException(
                 status_code=400,
-                detail="Este código de 50% de descuento aplica exclusivamente para la Página Escaparate ($499 MXN/año). Selecciona el plan Página Escaparate para aplicarlo."
+                detail="Este código promocional ($299 MXN/año) aplica exclusivamente para la Página Escaparate. Selecciona el plan Página Escaparate para aplicarlo."
             )
         # Marcar cupón como consumido
         coupon.times_used += 1
@@ -1161,10 +1180,14 @@ async def apply_verification_coupon(payload: ApplyCouponRequest, db: Session = D
             )
         code_desc = "Cupón Oficial de Lanzamiento"
 
-    # Flujo de descuento parcial (ej. 50% OFF en Página Escaparate: $499 -> $249.50 MXN)
+    # Flujo de tarifa preferencial / descuento parcial (ej. Página Escaparate a $299 MXN/año)
     if discount_pct < 100.0:
         original_amount = 499.0
-        final_amount = round(original_amount * (1.0 - (discount_pct / 100.0)), 2)
+        if code in OFFICIAL_ESCAPARATE_299_COUPONS or code.startswith("NATURA299-"):
+            final_amount = 299.0
+        else:
+            final_amount = round(original_amount * (1.0 - (discount_pct / 100.0)), 2)
+        amt_str = f"${int(final_amount)}" if final_amount % 1 == 0 else f"${final_amount:.2f}"
         reg.payment_amount = final_amount
         reg.payment_status = "pending"
         reg.coupon_code = code
@@ -1172,7 +1195,7 @@ async def apply_verification_coupon(payload: ApplyCouponRequest, db: Session = D
         reg.terms_accepted_at = now
         reg.moderation_notes = (
             (reg.moderation_notes + "\n" if reg.moderation_notes else "") +
-            f"Cupón de descuento {int(discount_pct)}% '{code}' aplicado el {now.strftime('%Y-%m-%d %H:%M:%S')} UTC. Cuota Página Escaparate ajustada a ${final_amount:.2f} MXN."
+            f"Cupón promocional '{code}' aplicado el {now.strftime('%Y-%m-%d %H:%M:%S')} UTC. Tarifa Página Escaparate ajustada a {amt_str} MXN."
         )
         db.commit()
         db.refresh(reg)
@@ -1180,10 +1203,9 @@ async def apply_verification_coupon(payload: ApplyCouponRequest, db: Session = D
         return {
             "success": True,
             "partial_discount": True,
-            "discount_percent": discount_pct,
             "original_amount": original_amount,
             "final_amount": final_amount,
-            "message": f"¡Código {code} aplicado! Obtuviste {int(discount_pct)}% de descuento en tu Página Escaparate: solo ${final_amount:.2f} MXN/año.",
+            "message": f"¡Código {code} aplicado! Tarifa especial en tu Página Escaparate: solo {amt_str} MXN/año.",
             "registration_id": reg.id,
             "business_name": reg.business_name,
             "whatsapp": reg.whatsapp,

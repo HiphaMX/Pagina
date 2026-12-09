@@ -776,16 +776,15 @@
       }
 
       if (data.partial_discount) {
-        const finalAmt = Number(data.final_amount || 249.5);
-        const pct = Math.round(Number(data.discount_percent || 50));
+        const finalAmt = Number(data.final_amount || 299);
         const fmtAmt = finalAmt % 1 === 0 ? `$${finalAmt}` : `$${finalAmt.toFixed(2)}`;
         if (feedback) {
           feedback.className = "text-[11px] font-bold text-emerald-700 block";
-          feedback.textContent = `✓ ¡Cupón aplicado! ${pct}% OFF en Página Escaparate: paga solo ${fmtAmt} MXN/año.`;
+          feedback.textContent = `✓ ¡Cupón aplicado! Tarifa especial Página Escaparate: solo ${fmtAmt} MXN/año.`;
         }
         const payBtnText = document.getElementById("btn-pay-mp-text");
         if (payBtnText) {
-          payBtnText.textContent = `Activar Página Escaparate (${fmtAmt} MXN / año · ${pct}% OFF)`;
+          payBtnText.textContent = `Activar Página Escaparate (${fmtAmt} MXN / año)`;
         }
         if (input) input.disabled = true;
         if (btn) {
