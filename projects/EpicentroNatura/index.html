@@ -215,7 +215,7 @@
       <div class="max-w-7xl mx-auto relative overflow-hidden rounded-3xl bg-slate-950 border border-slate-800 shadow-billboard">
         
         <!-- Slider Container: Altura balanceada y responsive (móvil editorial con foto protagonista) -->
-        <div id="mega-hero-slider" class="relative min-h-[470px] h-[64vh] sm:min-h-[580px] sm:h-[72vh] max-h-[680px] flex items-stretch">
+        <div id="mega-hero-slider" class="relative min-h-[470px] h-[64vh] sm:min-h-[580px] sm:h-[72vh] max-h-[680px] flex items-stretch touch-pan-y">
           
           <!-- VALLA DIGITAL 1: EL CHILE CHILLÓN (CLIENTE OFICIAL · COMIDA Y DELIVERY) -->
           <div data-business-slug="chile-chillon" class="hero-slide absolute inset-0 p-5 sm:p-14 lg:p-16 flex flex-col justify-end gap-4 sm:gap-8 opacity-100 slide-fade bg-cover bg-[position:90%_55%] sm:bg-center text-white" style="background-image: url('Assets/chillon/valla_chile_chillon.webp');">
@@ -431,10 +431,10 @@
         <!-- Barra inferior del Slider con Controles (6 Vallas Digitales) -->
         <div class="px-6 sm:px-10 py-4 bg-slate-900/95 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300">
           <div class="flex items-center gap-3">
-            <button onclick="prevHeroSlide()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all">
+            <button onclick="prevHeroSlide()" aria-label="Anterior" class="p-2.5 sm:p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition-all">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
-            <button onclick="nextHeroSlide()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all">
+            <button onclick="nextHeroSlide()" aria-label="Siguiente" class="p-2.5 sm:p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition-all">
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
             <span class="font-mono text-slate-400 ml-2" id="hero-slide-num">1 de 6</span>
@@ -1737,18 +1737,57 @@
       currentHeroIndex = idx;
     }
 
+    let heroAutoplayTimer = null;
+    function resetHeroAutoplay() {
+      if (heroAutoplayTimer) clearInterval(heroAutoplayTimer);
+      heroAutoplayTimer = setInterval(nextHeroSlide, 6500);
+    }
+
     function nextHeroSlide() {
       showHeroSlide((currentHeroIndex + 1) % heroSlides.length);
+      resetHeroAutoplay();
     }
     function prevHeroSlide() {
       showHeroSlide((currentHeroIndex - 1 + heroSlides.length) % heroSlides.length);
+      resetHeroAutoplay();
     }
     function goToHeroSlide(idx) {
       showHeroSlide(idx);
+      resetHeroAutoplay();
     }
 
+    // Gestos táctiles (swipe izquierda / derecha) en móvil sin bloquear scroll vertical
+    (function initHeroSwipe() {
+      const sliderEl = document.getElementById("mega-hero-slider");
+      if (!sliderEl) return;
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      sliderEl.addEventListener("touchstart", function(e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      sliderEl.addEventListener("touchend", function(e) {
+        if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0) {
+            nextHeroSlide();
+          } else {
+            prevHeroSlide();
+          }
+        }
+      }, { passive: true });
+    })();
+
     // Rotación automática cada 6.5 segundos
-    setInterval(nextHeroSlide, 6500);
+    resetHeroAutoplay();
 
     function openNoticeModal() {
       document.getElementById("notice-modal").classList.remove("hidden");
