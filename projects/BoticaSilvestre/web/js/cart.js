@@ -4,12 +4,13 @@ const BOTICA_STOCK_API = 'https://hipha-mx-fastapi.vercel.app/api/botica/stock';
 
 async function loadBoticaStock() {
     try {
-        const res = await fetch(BOTICA_STOCK_API);
+        const res = await fetch(`${BOTICA_STOCK_API}?_t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.stock_map) {
             window.boticaStockMap = data.stock_map;
             updateAllProductCardsStock();
+            window.dispatchEvent(new CustomEvent('boticaStockLoaded', { detail: window.boticaStockMap }));
         }
     } catch (e) {
         console.warn('No se pudo sincronizar el inventario de Botica Silvestre:', e);
@@ -207,8 +208,15 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addToCart = (name, price, image) => {
         const existingItem = cart.find(item => item.name === name);
         const stockMap = window.boticaStockMap || {};
-        const info = stockMap[name] || stockMap[name.toLowerCase()];
-        const availableStock = info ? info.stock : 99;
+        const lowerName = (name || '').trim().toLowerCase();
+        const info = stockMap[name] || stockMap[lowerName] || stockMap[`${lowerName} - pomada`];
+        const availableStock = info && info.stock !== undefined ? info.stock : 99;
+        const isActive = info ? info.is_active !== false : true;
+
+        if (!isActive || availableStock <= 0) {
+            alert(`${name} se encuentra actualmente agotado.`);
+            return;
+        }
 
         if (existingItem) {
             if (existingItem.quantity >= availableStock) {

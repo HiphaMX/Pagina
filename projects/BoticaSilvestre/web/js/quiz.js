@@ -243,9 +243,32 @@ function selectValue(val) {
     }, 500);
 }
 
+function isPomadaOutOfStock(opt) {
+    if (!opt || !opt.product) return false;
+    const stockMap = window.boticaStockMap || {};
+    const base = opt.product === 'Descansa' ? 'Descansa (Pomada)' : opt.product;
+    const key = `${base} - Pomada`;
+    const info = stockMap[key] || stockMap[key.toLowerCase()] || stockMap[base.toLowerCase()];
+    if (info !== undefined) {
+        return info.is_active === false || info.stock <= 0;
+    }
+    return opt.id === 'piel';
+}
+
 window.alquimia = {
     handleManualSelection: (step, valueId) => {
+        if (step === 'step2' && valueId === 'skip') {
+            state.selections.step2 = null;
+            state.view = 'step3';
+            render();
+            window.lucide.createIcons();
+            return;
+        }
         const item = PRODUCTS_DB[step].find(x => x.id === valueId);
+        if (step === 'step2' && isPomadaOutOfStock(item)) {
+            alert(`${item.product} se encuentra actualmente agotada.`);
+            return;
+        }
         state.selections[step] = item;
         
         if (step === 'step2') {
@@ -271,8 +294,9 @@ window.alquimia = {
                     if (p.price) window.addToCart(productNameWithFormat, p.price, p.image);
                 });
             }
-            if (step2 && step2.price) {
-                window.addToCart(step2.product, step2.price, step2.image);
+            if (step2 && step2.price && !isPomadaOutOfStock(step2)) {
+                const pomadaName = step2.product === 'Descansa' ? 'Descansa (Pomada) - Pomada' : `${step2.product} - Pomada`;
+                window.addToCart(pomadaName, step2.price, step2.image);
             }
             if (step3 && step3.id !== 'no' && step3.price) {
                 window.addToCart(step3.product, step3.price, step3.image);
@@ -486,12 +510,18 @@ function render() {
         `;
     }
     else if (state.view === 'step2') {
-        let cardsHtml = PRODUCTS_DB.step2.map(opt => `
-            <button class="card-btn" onclick="window.alquimia.handleManualSelection('step2', '${opt.id}')">
+        let cardsHtml = PRODUCTS_DB.step2.map(opt => {
+            const outOfStock = isPomadaOutOfStock(opt);
+            return `
+            <button class="card-btn${outOfStock ? ' btn-out-of-stock' : ''}" ${outOfStock ? 'disabled style="opacity:0.55;cursor:not-allowed;position:relative;"' : `onclick="window.alquimia.handleManualSelection('step2', '${opt.id}')"`}>
+                ${outOfStock ? '<span class="badge-stock-out" style="position:absolute;top:0.75rem;right:0.75rem;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.72rem;font-weight:600;">Agotado</span>' : ''}
                 <div class="card-icon"><i data-lucide="${opt.icon}"></i></div>
                 <p class="card-desc">${opt.desc}</p>
             </button>
-        `).join('');
+        `;
+        }).join('');
+
+        const allOutOfStock = PRODUCTS_DB.step2.every(isPomadaOutOfStock);
 
         html = `
             <div class="view-step2 view-active">
@@ -501,11 +531,12 @@ function render() {
                     ${cardsHtml}
                 </div>
                 
-                <div class="alquimia-controls" style="margin-top: 4rem;">
+                <div class="alquimia-controls" style="margin-top: 4rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
                     <button onclick="window.alquimia.handlePrev()" class="btn btn-quiz-outline" style="font-size: 0.9rem; padding: 0.75rem 2rem;">
                         <i data-lucide="chevron-left" style="width:16px;height:16px;"></i>
                         <span>Volver</span>
                     </button>
+                    ${allOutOfStock ? `<button onclick="window.alquimia.handleManualSelection('step2', 'skip')" class="btn btn-primary" style="font-size: 0.9rem; padding: 0.75rem 2rem;">Continuar sin pomada</button>` : ''}
                 </div>
             </div>
         `;

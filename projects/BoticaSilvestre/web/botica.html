@@ -528,19 +528,20 @@
                     <div class="product-card benefit-card" style="box-shadow: var(--shadow-soft); padding: 2rem 1.5rem; overflow: hidden; position: relative; text-align: left;">
                         <div class="product-image-wrapper">
                             <div style="position: absolute; top: 1rem; left: 1rem; background: rgba(255,255,255,0.9); backdrop-filter: blur(4px); padding: 0.35rem 0.85rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; color: var(--color-primary); z-index: 10; border: 1px solid rgba(64, 83, 76, 0.1);">Herbolaria</div>
+                            <div class="stock-indicator-badge badge-stock-out">Agotado</div>
                             <img src="assets/images/Product Shots/PielSilvestre1.webp" alt="Piel Silvestre" class="img-default" loading="lazy">
                             <img src="assets/images/Product Shots/PielSilvestre2.webp" alt="Piel Silvestre" class="img-hover" loading="lazy">
                         </div>
                         <h4 style="font-size: 1.25rem; margin-bottom: 0.5rem; font-weight: 700;">Piel Silvestre</h4>
                         <span class="product-ingredient" style="color: var(--color-text-muted); font-size: 0.875rem; display: block; margin-bottom: 0.5rem; font-weight: 500;">Aceite de coco + Cera de abeja + Herbolaria</span>
-                        <div class="product-format-tags"><span class="format-tag active">Pomada</span></div>
+                        <div class="product-format-tags"><span class="format-tag active format-out-of-stock" title="Agotado en esta presentación">Pomada</span></div>
                         <p style="font-size: 0.95rem;">Pomada diseñada para cuidar y proteger la piel sensible de una forma completamente natural.</p>
                         <div class="product-footer">
                             <span class="product-price">$250 MXN</span>
                             <div class="product-actions">
                                 <a href="assets/Fichas%20técnicas/Pomadas/Piel%20Silvestre.pdf" target="_blank" class="btn-view-more">Ver más</a>
-                                <button class="btn-add-cart" data-name="Piel Silvestre" data-price="250" data-image="assets/images/Product Shots/PielSilvestre1.webp">
-                                    <i data-lucide="shopping-cart"></i> Añadir
+                                <button class="btn-add-cart btn-out-of-stock" disabled data-name="Piel Silvestre" data-price="250" data-image="assets/images/Product Shots/PielSilvestre1.webp">
+                                    Agotado
                                 </button>
                             </div>
                         </div>
@@ -942,7 +943,7 @@
 
     <!-- Scripts -->
     <script src="js/main.js"></script>
-    <script src="js/cart.js"></script>
+    <script src="js/cart.js?v=2"></script>
     
     <!-- WhatsApp Floating Button -->
     <a href="https://wa.me/523314199842" target="_blank" class="whatsapp-float" aria-label="Contacto por WhatsApp">

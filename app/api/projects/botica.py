@@ -1,6 +1,6 @@
 import logging
 from typing import List, Optional, Dict, Any
-from fastapi import APIRouter, Depends, HTTPException, Header, status
+from fastapi import APIRouter, Depends, HTTPException, Header, Response, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.core.database import get_db, Base, engine
@@ -85,11 +85,14 @@ def verify_botica_admin(password: str) -> bool:
     return password.strip() == expected.strip()
 
 @router.get("/stock")
-def get_botica_stock(db: Session = Depends(get_db)):
+def get_botica_stock(response: Response, db: Session = Depends(get_db)):
     """
     Devuelve la lista completa de productos y un mapa de existencias para el frontend.
     Ejecuta auto-seeding si la base de datos está vacía.
     """
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
     Base.metadata.create_all(bind=engine)
     seed_botica_catalog(db)
 
@@ -138,11 +141,14 @@ def get_botica_stock(db: Session = Depends(get_db)):
             "is_active": p.is_active,
             "price": p.price
         }
-        # Aliases adicionales para armonizador
+        # Aliases adicionales para armonizador y pomadas (búsqueda por nombre base desde quiz.js)
         if p.slug == "armonizador-spray":
             stock_map["armonizador"] = stock_map[p.slug]
             stock_map["armonizador - spray (250 ml)"] = stock_map[p.slug]
             stock_map["armonizador spray"] = stock_map[p.slug]
+        if p.category == "Pomadas":
+            stock_map[p.base_name] = stock_map[p.slug]
+            stock_map[p.base_name.strip().lower()] = stock_map[p.slug]
 
     db_engine_name = "postgresql" if "postgresql" in str(engine.url) else "sqlite"
     return {
