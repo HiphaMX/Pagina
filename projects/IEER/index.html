@@ -884,6 +884,199 @@
             }
         }
 
+        /* ==========================================================================
+           Support Services Section (Servicios que respaldan)
+           ========================================================================== */
+        .support-services {
+            position: relative;
+            padding: clamp(5rem, 8vw, 7.5rem) 0;
+            background: linear-gradient(180deg, rgba(8, 11, 12, 0.98) 0%, rgba(11, 15, 17, 0.94) 55%, rgba(8, 11, 12, 0.98) 100%);
+            border-bottom: 1px solid var(--color-border);
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        .support-services::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 900px;
+            height: 340px;
+            background: radial-gradient(ellipse at center, rgba(169, 133, 103, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .support-header {
+            position: relative;
+            z-index: 2;
+            max-width: 780px;
+            margin: 0 auto 3.5rem auto;
+            text-align: center;
+        }
+
+        .support-grid {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .support-card {
+            background: rgba(12, 16, 18, 0.58);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem 2.25rem;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            gap: 1.5rem;
+            transition: var(--transition-premium);
+        }
+
+        .support-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(169, 133, 103, 0.38);
+            background: rgba(15, 20, 22, 0.78);
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45), 0 0 24px rgba(169, 133, 103, 0.07);
+        }
+
+        .support-card-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .support-card-title {
+            font-family: var(--font-display);
+            font-size: 1.48rem;
+            font-weight: 400;
+            line-height: 1.25;
+            color: var(--color-alabaster);
+        }
+
+        .support-card-desc {
+            font-family: var(--font-body);
+            font-size: 0.98rem;
+            font-weight: 200;
+            line-height: 1.72;
+            color: var(--color-alabaster);
+            opacity: 0.84;
+            max-width: 480px;
+        }
+
+        .support-card-tag {
+            font-family: var(--font-tech);
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            color: var(--color-bronze);
+            text-transform: uppercase;
+        }
+
+        .support-folio-banner {
+            position: relative;
+            z-index: 2;
+            padding: 2rem 2.5rem;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, rgba(169, 133, 103, 0.09) 0%, rgba(12, 16, 18, 0.72) 100%);
+            border: 1px solid rgba(169, 133, 103, 0.42);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.65rem;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .support-folio-title {
+            font-family: var(--font-display);
+            font-size: 1.28rem;
+            font-weight: 500;
+            color: var(--color-alabaster);
+            letter-spacing: -0.01em;
+        }
+
+        .support-folio-desc {
+            font-family: var(--font-body);
+            font-size: 0.98rem;
+            font-weight: 200;
+            line-height: 1.65;
+            color: var(--color-alabaster);
+            opacity: 0.86;
+            max-width: 780px;
+        }
+
+        /* ==========================================================================
+           Technology Partners Band (Tecnología que integramos)
+           ========================================================================== */
+        .tech-partners {
+            position: relative;
+            padding: clamp(4rem, 6vw, 5.5rem) 0;
+            background: rgba(11, 15, 17, 0.78);
+            border-bottom: 1px solid var(--color-border);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .tech-partners-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.35rem;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .tech-partners-eyebrow {
+            font-family: var(--font-tech);
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--color-bronze);
+        }
+
+        .tech-partners-list {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem 1.35rem;
+            font-family: var(--font-display);
+            font-size: clamp(1.35rem, 2.6vw, 2.05rem);
+            font-weight: 400;
+            letter-spacing: -0.01em;
+            color: var(--color-alabaster);
+        }
+
+        .tech-partners-dot {
+            color: var(--color-bronze);
+            opacity: 0.75;
+            font-weight: 300;
+        }
+
+        .tech-partners-caption {
+            font-family: var(--font-body);
+            font-size: 1.02rem;
+            font-weight: 200;
+            line-height: 1.65;
+            color: var(--color-alabaster);
+            opacity: 0.78;
+            max-width: 680px;
+        }
+
         .promise {
             position: relative;
             padding: 9.5rem 0;
@@ -2910,6 +3103,20 @@
             .certainty-card-top {
                 align-items: center;
             }
+            .support-grid {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+            }
+            .support-card {
+                padding: 2rem 1.5rem;
+            }
+            .support-folio-banner {
+                padding: 1.75rem 1.4rem;
+            }
+            .tech-partners-list {
+                font-size: 1.25rem;
+                gap: 0.6rem 0.9rem;
+            }
             .section-title {
                 font-size: clamp(2rem, 6vw, 2.5rem);
                 text-align: center;
@@ -3901,6 +4108,94 @@
                     </div>
                     <span class="certainty-card-range">Diseño a la medida</span>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Support Services Section (Servicios que respaldan) -->
+    <section class="support-services" id="respaldo">
+        <div class="container">
+            <div class="support-header">
+                <span class="certainty-badge">RESPALDO</span>
+                <h2 class="section-title">Servicios que <span>respaldan</span></h2>
+                <p class="certainty-subtitle">El proyecto no termina en la instalación: empieza ahí. Estos son los servicios con los que IEER se queda responsable de tu energía.</p>
+            </div>
+
+            <div class="support-grid">
+                <!-- 1. Análisis de ingeniería -->
+                <div class="support-card">
+                    <div class="support-card-body">
+                        <div class="certainty-icon">
+                            <i class="ph ph-chart-bar"></i>
+                        </div>
+                        <h3 class="support-card-title">Análisis de ingeniería</h3>
+                        <p class="support-card-desc">La puerta de entrada a todo proyecto IEER: estudiamos tu recibo, tu tarifa y tus cargas, y te decimos con números qué te conviene — y qué no.</p>
+                    </div>
+                    <span class="support-card-tag">El diferencial de la casa</span>
+                </div>
+
+                <!-- 2. Gestoría ante CFE -->
+                <div class="support-card">
+                    <div class="support-card-body">
+                        <div class="certainty-icon">
+                            <i class="ph ph-file-text"></i>
+                        </div>
+                        <h3 class="support-card-title">Gestoría ante CFE</h3>
+                        <p class="support-card-desc">Interconexión, migración de tarifa e incremento de carga: el trámite completo, con seguimiento hasta que CFE resuelve.</p>
+                    </div>
+                    <span class="support-card-tag">Servicio independiente</span>
+                </div>
+
+                <!-- 3. Monitoreo y mantenimiento -->
+                <div class="support-card">
+                    <div class="support-card-body">
+                        <div class="certainty-icon">
+                            <i class="ph ph-activity"></i>
+                        </div>
+                        <h3 class="support-card-title">Monitoreo y mantenimiento</h3>
+                        <p class="support-card-desc">Vigilamos tu sistema y le damos mantenimiento programado: que rinda hoy lo mismo que el día que se instaló.</p>
+                    </div>
+                    <span class="support-card-tag">Respaldo continuo</span>
+                </div>
+
+                <!-- 4. Garantías extendidas -->
+                <div class="support-card">
+                    <div class="support-card-body">
+                        <div class="certainty-icon">
+                            <i class="ph ph-shield-check"></i>
+                        </div>
+                        <h3 class="support-card-title">Garantías extendidas</h3>
+                        <p class="support-card-desc">Constancias foliadas de garantía extendida para tu sistema: tu respaldo, por escrito y con folio.</p>
+                    </div>
+                    <span class="support-card-tag">Serie G · Con folio</span>
+                </div>
+            </div>
+
+            <!-- Highlighted Technical Support Banner -->
+            <div class="support-folio-banner">
+                <h3 class="support-folio-title">Soporte técnico con folio y reporte firmado</h3>
+                <p class="support-folio-desc">Cada intervención en tu sistema queda registrada con folio de servicio y reporte firmado: el historial completo de tu energía, siempre a la mano.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Partners Band (Tecnología que integramos) -->
+    <section class="tech-partners" id="tecnologia">
+        <div class="container">
+            <div class="tech-partners-inner">
+                <span class="tech-partners-eyebrow">TECNOLOGÍA QUE INTEGRAMOS</span>
+                <div class="tech-partners-list">
+                    <span>Growatt</span>
+                    <span class="tech-partners-dot">·</span>
+                    <span>Victron Energy</span>
+                    <span class="tech-partners-dot">·</span>
+                    <span>Lorenz</span>
+                    <span class="tech-partners-dot">·</span>
+                    <span>Luxen</span>
+                    <span class="tech-partners-dot">·</span>
+                    <span>Jinko Solar</span>
+                </div>
+                <p class="tech-partners-caption">Seleccionamos la tecnología según el análisis de cada proyecto, no según el inventario.</p>
             </div>
         </div>
     </section>
