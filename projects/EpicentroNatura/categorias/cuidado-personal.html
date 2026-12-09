@@ -12,6 +12,27 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Anti-FOUC inmediato (antes de scripts externos): oculta <main> desde 0ms -->
+  <style>
+    html.epz-hydrating main {
+      opacity: 0;
+    }
+    main {
+      transition: opacity 0.16s ease-out;
+    }
+  </style>
+  <script>
+    (function() {
+      document.documentElement.classList.add("epz-hydrating");
+      window.__epzRevealPage = function() {
+        document.documentElement.classList.remove("epz-hydrating");
+      };
+      window.__epzActiveBizPromise = fetch("/api/epicentro/businesses/active?_t=" + Date.now(), { cache: "no-store" })
+        .then(function(r) { return r.ok ? r.json() : []; })
+        .catch(function() { return []; });
+      setTimeout(window.__epzRevealPage, 3500);
+    })();
+  </script>
   <title id="page-title">Cuidado personal | Epicentro Natura</title>
   <meta id="page-desc" name="description" content="Explora los negocios y servicios de cuidado personal, barberías, spas y belleza en cotos de Natura Bosque Residencial y Prolongación Mariano Otero, Zapopan.">
   <meta name="robots" content="index, follow">
@@ -72,28 +93,6 @@
 
   <!-- LUCIDE ICONS CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- Anti-FOUC: evita destellos de hero/tarjetas obsoletas y doble pintado al cargar la categoría -->
-  <style>
-    html.epz-hydrating main {
-      opacity: 0;
-    }
-    main {
-      transition: opacity 0.16s ease-out;
-    }
-  </style>
-  <script>
-    (function() {
-      document.documentElement.classList.add("epz-hydrating");
-      window.__epzRevealPage = function() {
-        document.documentElement.classList.remove("epz-hydrating");
-      };
-      window.__epzActiveBizPromise = fetch("/api/epicentro/businesses/active?_t=" + Date.now(), { cache: "no-store" })
-        .then(function(r) { return r.ok ? r.json() : []; })
-        .catch(function() { return []; });
-      setTimeout(window.__epzRevealPage, 1200);
-    })();
-  </script>
 
   <!-- SCHEMA.ORG JSON-LD -->
   <script type="application/ld+json" id="schema-json">
