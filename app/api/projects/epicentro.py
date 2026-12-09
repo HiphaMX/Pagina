@@ -2948,6 +2948,15 @@ def cultura_editor_login(payload: CulturaLoginRequest):
     raise HTTPException(status_code=401, detail="Clave de redactor incorrecta")
 
 
+def _normalize_cultura_content_html(html: Optional[str]) -> str:
+    """Garantiza que ningún **negrita** residual ni comilla angular quede sin formatear en artículos."""
+    if not html:
+        return ""
+    out = re.sub(r'\*\*(.+?)\*\*', lambda m: f'<strong class="font-bold text-slate-900">{m.group(1).strip()}</strong>', html)
+    out = out.replace("«", '"').replace("»", '"')
+    return out
+
+
 def article_to_dict(article: EpicentroArticle) -> dict:
     """Serializa un modelo EpicentroArticle a un diccionario compatible con JSON."""
     if not article:
@@ -2963,7 +2972,7 @@ def article_to_dict(article: EpicentroArticle) -> dict:
         "slug": get_clean_article_slug(article),
         "title": article.title,
         "summary": article.summary,
-        "content_html": article.content_html,
+        "content_html": _normalize_cultura_content_html(article.content_html),
         "cover_image_url": article.cover_image_url,
         "gallery_images": gallery,
         "category": article.category,
@@ -3033,7 +3042,7 @@ def create_cultura_article(
         slug=slug,
         title=payload.title.strip(),
         summary=payload.summary.strip(),
-        content_html=payload.content_html,
+        content_html=_normalize_cultura_content_html(payload.content_html),
         cover_image_url=payload.cover_image_url.strip(),
         gallery_images=json.dumps(payload.gallery_images) if payload.gallery_images else None,
         category=payload.category or "cronica",
@@ -3066,7 +3075,7 @@ def update_cultura_article(
     article.title = payload.title.strip()
     article.slug = generate_article_slug(article.title, db, exclude_id=article.id)
     article.summary = payload.summary.strip()
-    article.content_html = payload.content_html
+    article.content_html = _normalize_cultura_content_html(payload.content_html)
     article.cover_image_url = payload.cover_image_url.strip()
     article.category = payload.category or article.category
     article.author_name = "Cultura Natura"
