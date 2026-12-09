@@ -1230,11 +1230,7 @@ export default function EpicentroNaturaCleanLight() {
                 </p>
               </div>
 
-              <div className="relative z-10 pt-6 mt-6 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Eventos familiares y talleres gratuitos</span>
-                </span>
+              <div className="relative z-10 pt-6 mt-6 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-end gap-3">
                 <Link
                   href="/cultura-natura"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition-all shadow-md active:scale-95"
@@ -1269,11 +1265,7 @@ export default function EpicentroNaturaCleanLight() {
                 </p>
               </div>
 
-              <div className="relative z-10 pt-6 mt-6 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-blue-300 flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Avisos a la comunidad por whatsapp</span>
-                </span>
+              <div className="relative z-10 pt-6 mt-6 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center sm:justify-end gap-3">
                 <Link
                   href="https://whatsapp.com/channel/0029VbDrARy3GJOsfBGbg83b" target="_blank"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs transition-all shadow-md active:scale-95"
