@@ -46,6 +46,29 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+  <!-- Anti-FOUC: oculta el contenido hasta hidratar datos reales de BD en 1 solo pintado -->
+  <style>
+    html.epz-hydrating header,
+    html.epz-hydrating main {
+      opacity: 0;
+    }
+    header, main {
+      transition: opacity 0.16s ease-out;
+    }
+  </style>
+  <script>
+    (function() {
+      document.documentElement.classList.add("epz-hydrating");
+      window.__epzRevealPage = function() {
+        document.documentElement.classList.remove("epz-hydrating");
+      };
+      window.__liveMicrositePromise = fetch("/api/epicentro/businesses/botica-silvestre?_t=" + Date.now(), { cache: "no-store" })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .catch(function() { return null; });
+      setTimeout(window.__epzRevealPage, 1200);
+    })();
+  </script>
+
   <script>
     tailwind.config = {
       theme: {
@@ -645,10 +668,15 @@
 
     // Sincronización en vivo de configuración del micrositio (sitio web hero, portada, catálogo, etc.)
     async function syncBoticaSilvestreMicrosite() {
+      try {
       let reg = null;
       try {
-        const res = await fetch("/api/epicentro/businesses/botica-silvestre?_t=" + Date.now(), { cache: "no-store" });
-        if (res.ok) reg = await res.json();
+        if (window.__liveMicrositePromise) {
+          reg = await window.__liveMicrositePromise;
+        } else {
+          const res = await fetch("/api/epicentro/businesses/botica-silvestre?_t=" + Date.now(), { cache: "no-store" });
+          if (res.ok) reg = await res.json();
+        }
       } catch (e) {}
 
       if (!reg) return;
@@ -692,9 +720,14 @@
       const coverPhoto = reg.cover_photo || (mdata && mdata.cover_photo);
       if (coverPhoto) {
         const coverEl = document.getElementById("hero-cover-bg");
-        if (coverEl) coverEl.style.backgroundImage = `url('${coverPhoto}')`;
+        const targetBg = `url('${coverPhoto}')`;
+        if (coverEl && coverEl.style.backgroundImage !== targetBg) {
+          coverEl.style.backgroundImage = targetBg;
+        }
         const showcaseImg = document.getElementById("hero-showcase-img");
-        if (showcaseImg) showcaseImg.src = coverPhoto;
+        if (showcaseImg && showcaseImg.getAttribute("src") !== coverPhoto) {
+          showcaseImg.src = coverPhoto;
+        }
       }
 
       // 3. Actualizar WhatsApp o Teléfono si fueron modificados
@@ -951,6 +984,9 @@
       }
 
       if (window.lucide && lucide.createIcons) lucide.createIcons();
+      } finally {
+        if (window.__epzRevealPage) window.__epzRevealPage();
+      }
     }
     syncBoticaSilvestreMicrosite();
   </script>

@@ -45,9 +45,29 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
+  <!-- Anti-FOUC: evita destellos de placeholders o repintados antes de la hidratación definitiva -->
+  <style>
+    html.epz-hydrating header,
+    html.epz-hydrating main {
+      opacity: 0;
+    }
+    header, main {
+      transition: opacity 0.16s ease-out;
+    }
+  </style>
+
+  <!-- SSR_BUSINESS_DATA -->
+
   <!-- Pre-fetch y resolución inmediata de negocio (Cero FOUC) -->
   <script>
     (function() {
+      document.documentElement.classList.add("epz-hydrating");
+      window.__epzRevealPage = function() {
+        document.documentElement.classList.remove("epz-hydrating");
+      };
+      // Failsafe: nunca mantener oculto si algo tarda
+      setTimeout(window.__epzRevealPage, 1200);
+
       let queryParam = "";
       const pathParts = window.location.pathname.split("/").filter(Boolean);
       const naturaIdx = pathParts.indexOf("natura");
@@ -63,7 +83,8 @@
       }
       window.__epicentroQuery = queryParam;
 
-      if (queryParam) {
+      // Si el servidor ya inyectó los datos frescos de BD por SSR, no disparar fetch redundante
+      if (queryParam && !window.__SSR_BUSINESS_DATA__) {
         // Disparar fetch inmediatamente mientras se parsea el HTML
         window.__bizFetchPromise = fetch(`/api/epicentro/businesses/${encodeURIComponent(queryParam)}?_t=${Date.now()}`, { cache: "no-store" })
           .then(r => r.ok ? r.json() : null)
@@ -549,14 +570,22 @@
       if (footerCat) footerCat.href = `categoria.html?cat=${catSlug}`;
       if (backText) backText.textContent = `Volver a ${reg.category_label || "Categoría"}`;
 
-      // 5. Portada / Cover
+      // 5. Portada / Cover (sin reasignar src si ya coincide para evitar parpadeo)
       const coverPhoto = reg.cover_photo || (mdata && mdata.cover_photo);
       if (coverPhoto) {
         const coverEl = document.getElementById("hero-cover-bg");
-        if (coverEl) coverEl.style.backgroundImage = `url('${coverPhoto}')`;
+        const targetBg = `url('${coverPhoto}')`;
+        if (coverEl && coverEl.style.backgroundImage !== targetBg) {
+          coverEl.style.backgroundImage = targetBg;
+        }
         const showcaseImg = document.getElementById("hero-showcase-img");
         if (showcaseImg) {
-          showcaseImg.src = coverPhoto;
+          const currentSrc = showcaseImg.getAttribute("src") || "";
+          const normCurrent = currentSrc.replace(/^https?:\/\/www\.epizentro\.com/, "");
+          const normNext = coverPhoto.replace(/^https?:\/\/www\.epizentro\.com/, "");
+          if (currentSrc !== coverPhoto && normCurrent !== normNext) {
+            showcaseImg.src = coverPhoto;
+          }
           showcaseImg.classList.remove("opacity-0");
         }
         const absCover = coverPhoto.startsWith("http") || coverPhoto.startsWith("data:image/") ? coverPhoto : `https://www.epizentro.com${coverPhoto.startsWith('/') ? '' : '/'}${coverPhoto}`;
@@ -981,13 +1010,22 @@
         return;
       }
 
-      // 1. Pre-hidratación inmediata (0ms sin FOUC)
-      const initialData = getPreloadedBusiness(queryParam);
-      if (initialData) {
-        applyBusinessData(initialData);
+      // 1. Prioridad absoluta: datos frescos inyectados por SSR (1 solo render síncrono, 0ms, cero brincos)
+      if (window.__SSR_BUSINESS_DATA__ && typeof window.__SSR_BUSINESS_DATA__ === "object") {
+        const ssrReg = window.__SSR_BUSINESS_DATA__;
+        try {
+          applyBusinessData(ssrReg);
+          try {
+            sessionStorage.setItem("biz_" + queryParam, JSON.stringify(ssrReg));
+            if (ssrReg.slug) sessionStorage.setItem("biz_" + ssrReg.slug, JSON.stringify(ssrReg));
+          } catch(e){}
+        } finally {
+          if (window.__epzRevealPage) window.__epzRevealPage();
+        }
+        return;
       }
 
-      // 2. Fetch en segundo plano para sincronizar cambios recientes
+      // 2. Fallback sin SSR (ej. acceso directo a negocio.html?id=...): esperar 1 solo fetch en vivo antes de revelar
       let reg = null;
       try {
         if (window.__bizFetchPromise) {
@@ -1000,18 +1038,27 @@
         console.warn("Aviso fetch business:", e);
       }
 
-      if (reg) {
-        try {
-          sessionStorage.setItem("biz_" + queryParam, JSON.stringify(reg));
-          if (reg.slug) sessionStorage.setItem("biz_" + reg.slug, JSON.stringify(reg));
-        } catch(e){}
-        applyBusinessData(reg);
-      } else if (!initialData) {
-        const titleEl = document.getElementById("hero-title");
-        const descEl = document.getElementById("hero-business-description");
-        if (titleEl) titleEl.textContent = "Comercio no encontrado";
-        if (descEl) descEl.textContent = "No fue posible localizar este comercio o aún se encuentra en proceso de validación comunitaria.";
-        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+      try {
+        if (reg) {
+          try {
+            sessionStorage.setItem("biz_" + queryParam, JSON.stringify(reg));
+            if (reg.slug) sessionStorage.setItem("biz_" + reg.slug, JSON.stringify(reg));
+          } catch(e){}
+          applyBusinessData(reg);
+        } else {
+          const fallbackCached = getPreloadedBusiness(queryParam);
+          if (fallbackCached) {
+            applyBusinessData(fallbackCached);
+          } else {
+            const titleEl = document.getElementById("hero-title");
+            const descEl = document.getElementById("hero-business-description");
+            if (titleEl) titleEl.textContent = "Comercio no encontrado";
+            if (descEl) descEl.textContent = "No fue posible localizar este comercio o aún se encuentra en proceso de validación comunitaria.";
+            if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+          }
+        }
+      } finally {
+        if (window.__epzRevealPage) window.__epzRevealPage();
       }
     }
 

@@ -3114,6 +3114,57 @@ def render_cultura_article(slug: str, request: Request, db: Session = Depends(ge
     )
 
 
+def _serialize_business_public_ssr(reg: EpicentroRegistration) -> dict:
+    """Serializa el comercio en el formato exacto de BusinessPublicOut para hidratación SSR sin FOUC."""
+    SUBSCRIPTION_SYSTEM_CODES = ("mercadopago_subscription", "mercadopago", "kam_direct", "courtesy_hipha", "free_basic")
+    pm = reg.payment_method
+    customer_pm = None
+    if reg.microsite_data:
+        try:
+            md = json.loads(reg.microsite_data) if isinstance(reg.microsite_data, str) else reg.microsite_data
+            if isinstance(md, dict) and md.get("payment_methods"):
+                customer_pm = md["payment_methods"]
+        except Exception:
+            pass
+    if customer_pm:
+        pm = customer_pm
+    elif pm and str(pm).strip().lower() in SUBSCRIPTION_SYSTEM_CODES:
+        pm = None
+
+    return {
+        "id": reg.id,
+        "business_name": reg.business_name,
+        "slug": reg.slug,
+        "category_slug": reg.category_slug,
+        "category_label": reg.category_label,
+        "subcategory_slug": reg.subcategory_slug,
+        "subcategory_label": reg.subcategory_label,
+        "coto_address": reg.coto_address,
+        "business_type": reg.business_type or "local-establecido",
+        "space_label": reg.space_label,
+        "phone": reg.phone,
+        "whatsapp": reg.whatsapp,
+        "preferred_contact_methods": reg.preferred_contact_methods,
+        "schedule": reg.schedule,
+        "delivery_available": bool(reg.delivery_available),
+        "coto_only_delivery": bool(reg.coto_only_delivery),
+        "pickup_available": True if reg.pickup_available is None else bool(reg.pickup_available),
+        "delivery_badge": reg.delivery_badge,
+        "pickup_badge": reg.pickup_badge,
+        "website": reg.website,
+        "description": reg.description,
+        "photos": reg.photos,
+        "cover_photo": reg.cover_photo,
+        "microsite_data": reg.microsite_data,
+        "payment_method": pm,
+        "coverage_zone": reg.coverage_zone,
+        "payment_status": reg.payment_status or "free_basic",
+        "payment_amount": float(reg.payment_amount or 0.0),
+        "is_verified_badge": bool(reg.is_verified_badge),
+        "status": reg.status or "active",
+    }
+
+
 def render_escaparate_html(html_template: str, reg: EpicentroRegistration, cover_img: str, cover_og: str, canonical_url: str) -> str:
     """
     Inyecta dinámicamente metadatos OpenGraph panorámicos, Twitter Cards, Schema.org
@@ -3211,6 +3262,7 @@ def render_escaparate_html(html_template: str, reg: EpicentroRegistration, cover
     res = res.replace('</head>', f'{schema_block}\n</head>')
 
     # 5. Pre-hidratación del DOM para Cero FOUC (visualización inmediata en navegador)
+    full_desc_escaped = html_lib.escape(re.sub(r'\s+', ' ', raw_desc))
     res = re.sub(
         r'<h1 id="hero-title".*?>.*?</h1>',
         f'<h1 id="hero-title" class="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight font-brand-title min-h-[1.2em]">{bname_escaped}</h1>',
@@ -3219,7 +3271,7 @@ def render_escaparate_html(html_template: str, reg: EpicentroRegistration, cover
     )
     res = re.sub(
         r'<p id="hero-business-description".*?>.*?</p>',
-        f'<p id="hero-business-description" class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-4xl min-h-[2.5em]">{html_lib.escape(clean_desc)}</p>',
+        f'<p id="hero-business-description" class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-4xl min-h-[2.5em]">{full_desc_escaped}</p>',
         res,
         flags=re.DOTALL
     )
@@ -3238,6 +3290,20 @@ def render_escaparate_html(html_template: str, reg: EpicentroRegistration, cover
         f'<a id="hero-whatsapp-btn" href="{wa_href}"',
         res
     )
+
+    # 7. Inyección SSR completa del payload JSON del comercio (0ms, 0 repintados, 0 FOUC)
+    ssr_payload = _serialize_business_public_ssr(reg)
+    ssr_json = (
+        json.dumps(ssr_payload, ensure_ascii=False)
+        .replace("</", "<\\/")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+    ssr_script = f'<script id="ssr-business-data">window.__SSR_BUSINESS_DATA__ = {ssr_json};</script>'
+    if '<!-- SSR_BUSINESS_DATA -->' in res:
+        res = res.replace('<!-- SSR_BUSINESS_DATA -->', ssr_script, 1)
+    else:
+        res = res.replace('</head>', f'  {ssr_script}\n</head>', 1)
 
     return res
 
