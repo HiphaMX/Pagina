@@ -892,13 +892,18 @@ def create_verification_payment(payload: CreatePaymentRequest, db: Session = Dep
         )
 
     # Sincronizar el plan elegido en Paso 2 (Plan Esencial $99 vs Página Escaparate $499) antes de cobrar
+    # Respetar descuentos parciales (ej. cupones 50% OFF -> $249.50 MXN) ya aplicados al registro
+    has_discounted_microsite = bool(
+        reg.coupon_code and reg.payment_amount is not None and 0 < float(reg.payment_amount) < 499.0 and reg.payment_status == "pending"
+    )
     if payload.plan_type:
         plan_clean = payload.plan_type.strip().lower()
         if plan_clean in ("basic", "free_basic", "directorio", "esencial"):
             reg.payment_amount = 99.0
             reg.payment_status = "pending_basic_payment"
         else:
-            reg.payment_amount = 499.0
+            if not has_discounted_microsite:
+                reg.payment_amount = 499.0
             reg.payment_status = "pending"
         db.commit()
         db.refresh(reg)
@@ -912,12 +917,17 @@ def create_verification_payment(payload: CreatePaymentRequest, db: Session = Dep
     backend_url = os.getenv("BACKEND_URL", "https://hipha-mx-fastapi.vercel.app")
     site_domain = os.getenv("EPIZENTRO_URL", "https://www.epizentro.com")
     amount = float(reg.payment_amount if (reg.payment_amount is not None and reg.payment_amount > 0) else (99.0 if reg.payment_status in ("free_basic", "pending_basic_payment") else 499.0))
-    is_basic_plan = (amount <= 200.0)
-    item_title = f"Plan Esencial Natura: {reg.business_name} ($99 MXN/año)" if is_basic_plan else f"Página Escaparate Individual Natura: {reg.business_name} ($499 MXN/año)"
+    is_basic_plan = (reg.payment_status in ("free_basic", "pending_basic_payment")) or (amount <= 150.0)
+    discount_label = f" · Cupón {reg.coupon_code}" if (not is_basic_plan and reg.coupon_code and amount < 499.0) else ""
+    item_title = (
+        f"Plan Esencial Natura: {reg.business_name} ($99 MXN/año)"
+        if is_basic_plan else
+        f"Página Escaparate Individual Natura: {reg.business_name} (${amount:g} MXN/año{discount_label})"
+    )
     item_desc = (
         "Suscripción anual $99 MXN: Presencia en Directorio Oficial + Teléfono y WhatsApp directo (Plan Esencial)"
         if is_basic_plan else
-        "Suscripción anual $499 MXN: Sello Vecino Verificado + Página Escaparate Individual con catálogo de productos y pedidos a WhatsApp"
+        f"Suscripción anual ${amount:g} MXN{discount_label}: Sello Vecino Verificado + Página Escaparate Individual con catálogo de productos y pedidos a WhatsApp"
     )
 
     if mp_sdk:
@@ -1033,12 +1043,26 @@ OFFICIAL_COURTESY_COUPONS = [
     "NATURA100-ZDXX",
 ]
 
-# Diccionario de códigos institucionales de prueba vacío (únicamente 30 cortesías oficiales de lanzamiento activas)
+# 10 Códigos Oficiales de 50% de Descuento para Página Escaparate ($249.50 MXN/año · Un solo uso)
+OFFICIAL_ESCAPARATE_50_COUPONS = [
+    "NATURA50-2K8P",
+    "NATURA50-3M7R",
+    "NATURA50-4X9W",
+    "NATURA50-5H6N",
+    "NATURA50-6V4T",
+    "NATURA50-7C8F",
+    "NATURA50-8Q3Y",
+    "NATURA50-9B5J",
+    "NATURA50-D7K2",
+    "NATURA50-E4M9",
+]
+
+# Diccionario de códigos institucionales de prueba vacío (únicamente cupones oficiales en BD)
 VALID_COUPON_CODES = {}
 
 
 def seed_courtesy_coupons(db: Session):
-    """Garantiza que los 30 códigos oficiales de cortesía 100% de un solo uso existan en la base de datos."""
+    """Garantiza que los códigos oficiales de cortesía (100%) y descuento Escaparate (50%) existan en la base de datos."""
     try:
         ensure_epicentro_schema(db)
         existing = {c[0].upper() for c in db.query(EpicentroCoupon.code).all()}
@@ -1050,6 +1074,18 @@ def seed_courtesy_coupons(db: Session):
                         code=code,
                         description="Cortesía 100% Exenta Oficial Epizentro (Un solo uso)",
                         discount_percent=100.0,
+                        max_uses=1,
+                        times_used=0,
+                        is_active=True,
+                    )
+                )
+        for code in OFFICIAL_ESCAPARATE_50_COUPONS:
+            if code not in existing:
+                new_coupons.append(
+                    EpicentroCoupon(
+                        code=code,
+                        description="Descuento 50% Página Escaparate ($249.50 MXN/año · Un solo uso)",
+                        discount_percent=50.0,
                         max_uses=1,
                         times_used=0,
                         is_active=True,
@@ -1092,13 +1128,21 @@ async def apply_verification_coupon(payload: ApplyCouponRequest, db: Session = D
 
     # 1. Buscar en la tabla de cupones controlados oficiales (Un solo uso)
     coupon = db.query(EpicentroCoupon).filter(func.upper(EpicentroCoupon.code) == code).first()
+    discount_pct = 100.0
     if coupon:
         if not coupon.is_active or coupon.times_used >= coupon.max_uses:
             used_date = coupon.used_at.strftime('%d/%m/%Y') if coupon.used_at else "anteriormente"
             by_whom = f" por '{coupon.business_name}'" if coupon.business_name else ""
             raise HTTPException(
                 status_code=400,
-                detail=f"Este código de cortesía ({code}) ya fue utilizado{by_whom} el {used_date} y no es válido para otro registro."
+                detail=f"Este código ({code}) ya fue utilizado{by_whom} el {used_date} y no es válido para otro registro."
+            )
+        discount_pct = float(coupon.discount_percent if coupon.discount_percent is not None else 100.0)
+        is_basic_selected = bool(payload.plan_type and payload.plan_type.strip().lower() in ("basic", "free_basic", "directorio", "esencial"))
+        if discount_pct < 100.0 and is_basic_selected:
+            raise HTTPException(
+                status_code=400,
+                detail="Este código de 50% de descuento aplica exclusivamente para la Página Escaparate ($499 MXN/año). Selecciona el plan Página Escaparate para aplicarlo."
             )
         # Marcar cupón como consumido
         coupon.times_used += 1
@@ -1113,9 +1157,40 @@ async def apply_verification_coupon(payload: ApplyCouponRequest, db: Session = D
         if code not in env_codes:
             raise HTTPException(
                 status_code=400,
-                detail="Código de cortesía inválido o no reconocido. Solo se admiten cupones oficiales de lanzamiento."
+                detail="Código inválido o no reconocido. Verifica que esté bien escrito."
             )
         code_desc = "Cupón Oficial de Lanzamiento"
+
+    # Flujo de descuento parcial (ej. 50% OFF en Página Escaparate: $499 -> $249.50 MXN)
+    if discount_pct < 100.0:
+        original_amount = 499.0
+        final_amount = round(original_amount * (1.0 - (discount_pct / 100.0)), 2)
+        reg.payment_amount = final_amount
+        reg.payment_status = "pending"
+        reg.coupon_code = code
+        reg.terms_accepted = True
+        reg.terms_accepted_at = now
+        reg.moderation_notes = (
+            (reg.moderation_notes + "\n" if reg.moderation_notes else "") +
+            f"Cupón de descuento {int(discount_pct)}% '{code}' aplicado el {now.strftime('%Y-%m-%d %H:%M:%S')} UTC. Cuota Página Escaparate ajustada a ${final_amount:.2f} MXN."
+        )
+        db.commit()
+        db.refresh(reg)
+
+        return {
+            "success": True,
+            "partial_discount": True,
+            "discount_percent": discount_pct,
+            "original_amount": original_amount,
+            "final_amount": final_amount,
+            "message": f"¡Código {code} aplicado! Obtuviste {int(discount_pct)}% de descuento en tu Página Escaparate: solo ${final_amount:.2f} MXN/año.",
+            "registration_id": reg.id,
+            "business_name": reg.business_name,
+            "whatsapp": reg.whatsapp,
+            "coupon_code": code,
+            "slug": reg.slug,
+            "plan_type": "microsite"
+        }
 
     if not reg.edit_token:
         reg.edit_token = secrets.token_urlsafe(32)
@@ -1187,6 +1262,7 @@ def list_admin_coupons(
                 "id": c.id,
                 "code": c.code,
                 "description": c.description,
+                "discount_percent": float(c.discount_percent if c.discount_percent is not None else 100.0),
                 "is_active": c.is_active and c.times_used < c.max_uses,
                 "times_used": c.times_used,
                 "max_uses": c.max_uses,
