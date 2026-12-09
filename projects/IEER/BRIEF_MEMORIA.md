@@ -4,7 +4,7 @@
 
 **Proyecto ID:** `IEER-202611`  
 **Fecha de inicio:** Noviembre 2026  
-**Última actualización:** 2026-11-20  
+**Última actualización:** 2026-12-09  
 **Responsable KAM:** KAM v2.0  
 **Estado:** `[x] Discovery` → `[x] Estrategia (BrandMind)` → `[x] Producción Web (DesignFlow)` → `[x] Modo Demo Desactivado` → `[x] Alta como Cliente en Firme` → `[ ] Validación DNS Dominio Propio`  
 
@@ -110,3 +110,5 @@
   - **Favicon & Icono de Pestañas (`ICO.svg`):** Integración de `ICO.svg` como favicon oficial SVG y Apple Touch Icon en las 14 páginas (`<link rel="icon" type="image/svg+xml" href="/Assets/Logotipo/ICO.svg">` y `<link rel="apple-touch-icon" href="/Assets/Logotipo/ICO.svg">`), actualizando adicionalmente los esquemas semánticos Schema.org JSON-LD para referenciar el logotipo oficial vectorizado `LogoIEER.svg`.
 - **2026-11-20 (Prueba de Isotipo ICO.svg en Versión Móvil de Navbar):**
   - **Integración de Isotipo en Navbar Móvil:** Implementación del isotipo oficial en paralelogramo (`ICO.svg`) en la cápsula flotante de navegación móvil (`.nav-brand-link`) con dimensiones compactas (`height: 26px; width: auto; max-height: 28px; width="66"`), logrando máxima pureza visual, amplio respiro negativo y balance simétrico con el botón hamburguesa en las 8 páginas principales con menú de navegación.
+- **2026-12-09 (Sección "Descubre más sobre la empresa" + Catálogo IEER v3):**
+  - **Nueva Sección Institucional en Home (`#presentacion`):** Integración de tarjeta glassmorphism *Luxury Tech* en `index.html` entre la barra de Métricas (`.metrics`) y Sectores (`#sectores`), con título *"Descubre más sobre la empresa"*, descripción ejecutiva y botón CTA *"Ver Presentación"* conectado al PDF público en Google Drive (`Catálogo IEER completo v3.pdf`, verificado con permiso `anyoneWithLink` / `reader`). Totalmente centrado y adaptativo en móvil (`<= 768px`).
