@@ -15,7 +15,7 @@
   <!-- Anti-FOUC inmediato (antes de scripts externos): oculta <main> desde 0ms -->
   <style>
     html.epz-hydrating main {
-      opacity: 0;
+      opacity: 0 !important;
     }
     main {
       transition: opacity 0.16s ease-out;
@@ -30,7 +30,7 @@
       window.__epzActiveBizPromise = fetch("/api/epicentro/businesses/active?_t=" + Date.now(), { cache: "no-store" })
         .then(function(r) { return r.ok ? r.json() : []; })
         .catch(function() { return []; });
-      setTimeout(window.__epzRevealPage, 3500);
+      setTimeout(window.__epzRevealPage, 8000);
     })();
   </script>
   <title id="page-title">Educación | Epicentro Natura</title>

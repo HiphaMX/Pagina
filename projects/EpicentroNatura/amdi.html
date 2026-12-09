@@ -12,6 +12,28 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Anti-FOUC inmediato (antes de cualquier script externo): oculta contenido hasta hidratar 100% desde BD -->
+  <style>
+    html.epz-hydrating header,
+    html.epz-hydrating main {
+      opacity: 0 !important;
+    }
+    header, main {
+      transition: opacity 0.16s ease-out;
+    }
+  </style>
+  <script>
+    (function() {
+      document.documentElement.classList.add("epz-hydrating");
+      window.__epzRevealPage = function() {
+        document.documentElement.classList.remove("epz-hydrating");
+      };
+      window.__liveMicrositePromise = fetch("/api/epicentro/businesses/amdi?_t=" + Date.now(), { cache: "no-store" })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .catch(function() { return null; });
+      setTimeout(window.__epzRevealPage, 8000);
+    })();
+  </script>
   <title>AMDI Diseño Interior · Proyectos de Interiorismo & Consultoría | Epizentro Natura</title>
   <meta name="description" content="Estudio de diseño de interiores, proyectos de remodelación, planos arquitectónicos y renders 3D en Natura Bosque Residencial y cotos de Prolongación Mariano Otero, Zapopan. Consultoría y pedidos directos por WhatsApp.">
   <link rel="canonical" href="https://www.epizentro.com/natura/amdi">
@@ -47,28 +69,6 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- Anti-FOUC: oculta el contenido hasta hidratar datos reales de BD en 1 solo pintado -->
-  <style>
-    html.epz-hydrating header,
-    html.epz-hydrating main {
-      opacity: 0;
-    }
-    header, main {
-      transition: opacity 0.16s ease-out;
-    }
-  </style>
-  <script>
-    (function() {
-      document.documentElement.classList.add("epz-hydrating");
-      window.__epzRevealPage = function() {
-        document.documentElement.classList.remove("epz-hydrating");
-      };
-      window.__liveMicrositePromise = fetch("/api/epicentro/businesses/amdi?_t=" + Date.now(), { cache: "no-store" })
-        .then(function(r) { return r.ok ? r.json() : null; })
-        .catch(function() { return null; });
-      setTimeout(window.__epzRevealPage, 1200);
-    })();
-  </script>
 
   <script>
     tailwind.config = {

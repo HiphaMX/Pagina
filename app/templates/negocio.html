@@ -49,7 +49,7 @@
   <style>
     html.epz-hydrating header,
     html.epz-hydrating main {
-      opacity: 0;
+      opacity: 0 !important;
     }
     header, main {
       transition: opacity 0.16s ease-out;
@@ -66,7 +66,7 @@
         document.documentElement.classList.remove("epz-hydrating");
       };
       // Failsafe: nunca mantener oculto si algo tarda
-      setTimeout(window.__epzRevealPage, 1200);
+      setTimeout(window.__epzRevealPage, 8000);
 
       let queryParam = "";
       const pathParts = window.location.pathname.split("/").filter(Boolean);
