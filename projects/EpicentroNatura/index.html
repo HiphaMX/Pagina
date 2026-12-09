@@ -206,190 +206,214 @@
     <section class="relative w-full px-3 sm:px-6 lg:px-8 pt-4">
       <div class="max-w-7xl mx-auto relative overflow-hidden rounded-3xl bg-slate-950 border border-slate-800 shadow-billboard">
         
-        <!-- Slider Container: Altura balanceada y responsive -->
-        <div id="mega-hero-slider" class="relative min-h-[520px] sm:min-h-[600px] h-[72vh] max-h-[680px] flex items-stretch">
+        <!-- Slider Container: Altura balanceada y responsive (móvil editorial con foto protagonista) -->
+        <div id="mega-hero-slider" class="relative min-h-[470px] h-[64vh] sm:min-h-[580px] sm:h-[72vh] max-h-[680px] flex items-stretch">
           
           <!-- VALLA DIGITAL 1: EL CHILE CHILLÓN (CLIENTE OFICIAL · COMIDA Y DELIVERY) -->
-          <div class="hero-slide absolute inset-0 p-8 sm:p-14 lg:p-16 flex flex-col justify-end gap-6 sm:gap-8 opacity-100 slide-fade bg-cover bg-[position:78%_center] sm:bg-center text-white" style="background-image: linear-gradient(to right, rgba(15, 23, 42, 0.94) 0%, rgba(15, 23, 42, 0.78) 44%, rgba(15, 23, 42, 0.12) 100%), url('Assets/chillon/valla_chile_chillon.webp');">
-            <div class="max-w-xl space-y-4 my-auto z-10">
-              <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] text-white">
+          <div class="hero-slide absolute inset-0 p-5 sm:p-14 lg:p-16 flex flex-col justify-end gap-4 sm:gap-8 opacity-100 slide-fade bg-cover bg-[position:74%_center] sm:bg-center text-white" style="background-image: url('Assets/chillon/valla_chile_chillon.webp');">
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 via-42% to-transparent sm:bg-none"></div>
+            <div class="pointer-events-none hidden sm:block absolute inset-0" style="background: linear-gradient(to right, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.72) 44%, rgba(15, 23, 42, 0.08) 100%);"></div>
+
+            <div class="max-w-xl space-y-2 sm:space-y-4 sm:my-auto relative z-10">
+              <h2 class="text-[28px] sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
                 El Chile Chillón
               </h2>
-              <p class="text-sm sm:text-lg text-slate-200 font-normal leading-relaxed">
+              <p class="text-[13px] sm:text-lg text-slate-100/95 sm:text-slate-200 font-normal leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
                 100% naturales, sin conservadores ni colorantes artificiales. El toque perfecto para tus alitas, carnes, botanas y mariscos, con envío directo a tu coto en Natura y Zona Mariano Otero.
               </p>
             </div>
 
-            <!-- CTAs: Escaparate Principal + WhatsApp directo -->
-            <div class="flex flex-wrap items-center gap-3 z-10 pt-2">
+            <!-- CTAs: 2 botones en el mismo renglón en móvil + Escaparate Principal + WhatsApp directo -->
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 relative z-10 pt-1 sm:pt-2">
               <a 
                 href="chile-chillon.html" 
-                class="inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-red-600 via-orange-600 to-amber-500 hover:from-red-500 hover:via-orange-500 hover:to-amber-400 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-orange-600/30 transition-all active:scale-95 group/cta"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-3 sm:px-8 py-3 sm:py-4 rounded-2xl bg-gradient-to-r from-red-600 via-orange-600 to-amber-500 hover:from-red-500 hover:via-orange-500 hover:to-amber-400 text-white font-extrabold text-[13px] sm:text-base whitespace-nowrap shadow-xl shadow-orange-600/30 transition-all active:scale-95 group/cta"
               >
                 <span>Ver Escaparate</span>
-                <svg class="w-4 h-4 shrink-0 group-hover/cta:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 group-hover/cta:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
               </a>
               <a 
                 href="https://wa.me/523336762545?text=Hola%20El%20Chile%20Chill%C3%B3n,%20vi%20su%20Valla%20Digital%20en%20Epizentro%20Natura%20y%20quiero%20hacer%20un%20pedido" 
                 target="_blank" 
                 rel="noopener" 
-                class="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm sm:text-base border border-white/20 backdrop-blur-md transition-all shadow-sm active:scale-95"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-3 sm:py-4 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-[13px] sm:text-base whitespace-nowrap border border-white/25 backdrop-blur-md transition-all shadow-sm active:scale-95"
               >
                 <svg class="w-4 h-4 fill-current text-emerald-400 shrink-0" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.32a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.53c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.17-.48-.3"/></svg>
-                <span>Pedir por WhatsApp</span>
+                <span class="sm:hidden">WhatsApp</span>
+                <span class="hidden sm:inline">Pedir por WhatsApp</span>
               </a>
             </div>
           </div>
 
           <!-- VALLA DIGITAL 2: AMDI DISEÑO INTERIOR (CLIENTE OFICIAL · SERVICIOS PROFESIONALES) -->
-          <div class="hero-slide absolute inset-0 p-8 sm:p-14 lg:p-16 flex flex-col justify-end gap-6 sm:gap-8 opacity-0 pointer-events-none slide-fade bg-cover bg-[position:22%_center] sm:bg-center text-white" style="background-image: linear-gradient(to left, rgba(15, 23, 42, 0.94) 0%, rgba(15, 23, 42, 0.80) 46%, rgba(15, 23, 42, 0.10) 100%), url('Assets/amdi/valla_amdi.webp');">
-            <div class="max-w-xl lg:ml-auto w-full space-y-4 my-auto z-10">
-              <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] text-white">
+          <div class="hero-slide absolute inset-0 p-5 sm:p-14 lg:p-16 flex flex-col justify-end gap-4 sm:gap-8 opacity-0 pointer-events-none slide-fade bg-cover bg-[position:34%_35%] sm:bg-center text-white" style="background-image: url('Assets/amdi/valla_amdi.webp');">
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 via-42% to-transparent sm:bg-none"></div>
+            <div class="pointer-events-none hidden sm:block absolute inset-0" style="background: linear-gradient(to left, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.74) 46%, rgba(15, 23, 42, 0.08) 100%);"></div>
+
+            <div class="max-w-xl lg:ml-auto w-full space-y-2 sm:space-y-4 sm:my-auto relative z-10">
+              <h2 class="text-[28px] sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
                 AMDI Diseño Interior
               </h2>
-              <p class="text-sm sm:text-lg text-slate-200 font-normal leading-relaxed">
+              <p class="text-[13px] sm:text-lg text-slate-100/95 sm:text-slate-200 font-normal leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
                 Escuchamos tus ideas y las llevamos a la realidad: creamos el lugar que cuenta tu historia. Proyectos integrales de diseño interior para hogares en Natura y cotos de la zona.
               </p>
             </div>
 
-            <!-- CTAs: Escaparate Principal + WhatsApp directo -->
-            <div class="flex flex-wrap items-center gap-3 z-10 pt-2 lg:ml-auto lg:w-full lg:max-w-xl">
+            <!-- CTAs: 2 botones en el mismo renglón en móvil + Escaparate Principal + WhatsApp directo -->
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 relative z-10 pt-1 sm:pt-2 lg:ml-auto lg:w-full lg:max-w-xl">
               <a 
                 href="amdi.html" 
-                class="inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 hover:from-blue-500 hover:via-indigo-500 hover:to-blue-400 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-blue-600/30 transition-all active:scale-95 group/cta"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-3 sm:px-8 py-3 sm:py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 hover:from-blue-500 hover:via-indigo-500 hover:to-blue-400 text-white font-extrabold text-[13px] sm:text-base whitespace-nowrap shadow-xl shadow-blue-600/30 transition-all active:scale-95 group/cta"
               >
                 <span>Ver Escaparate</span>
-                <svg class="w-4 h-4 shrink-0 group-hover/cta:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 group-hover/cta:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
               </a>
               <a 
                 href="https://wa.me/523313111147?text=Hola%20AMDI%20Dise%C3%B1o%20Interior,%20vi%20su%20Valla%20Digital%20en%20Epizentro%20Natura%20y%20me%20gustar%C3%ADa%20cotizar%20un%20proyecto" 
                 target="_blank" 
                 rel="noopener" 
-                class="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm sm:text-base border border-white/20 backdrop-blur-md transition-all shadow-sm active:scale-95"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-3 sm:py-4 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-[13px] sm:text-base whitespace-nowrap border border-white/25 backdrop-blur-md transition-all shadow-sm active:scale-95"
               >
                 <svg class="w-4 h-4 fill-current text-emerald-400 shrink-0" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.32a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.53c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.17-.48-.3"/></svg>
-                <span>Cotizar por WhatsApp</span>
+                <span class="sm:hidden">WhatsApp</span>
+                <span class="hidden sm:inline">Cotizar por WhatsApp</span>
               </a>
             </div>
           </div>
 
           <!-- VALLA DIGITAL 3: CULTURA NATURA (CRÓNICA OFICIAL) -->
-          <div class="hero-slide absolute inset-0 p-8 sm:p-14 lg:p-16 flex flex-col justify-end gap-6 sm:gap-8 opacity-0 pointer-events-none slide-fade bg-cover bg-center text-white" style="background-image: linear-gradient(to right, rgba(15, 23, 42, 0.94) 0%, rgba(15, 23, 42, 0.78) 46%, rgba(15, 23, 42, 0.14) 100%), url('Assets/valla_cultura_natura.webp');">
-            <div class="max-w-xl space-y-4 my-auto z-10">
-              <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] text-white">
+          <div class="hero-slide absolute inset-0 p-5 sm:p-14 lg:p-16 flex flex-col justify-end gap-4 sm:gap-8 opacity-0 pointer-events-none slide-fade bg-cover bg-center text-white" style="background-image: url('Assets/valla_cultura_natura.webp');">
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 via-42% to-transparent sm:bg-none"></div>
+            <div class="pointer-events-none hidden sm:block absolute inset-0" style="background: linear-gradient(to right, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.72) 46%, rgba(15, 23, 42, 0.10) 100%);"></div>
+
+            <div class="max-w-xl space-y-2 sm:space-y-4 sm:my-auto relative z-10">
+              <h2 class="text-[28px] sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
                 En el corazón de Natura, nace un Epizentro
               </h2>
-              <p class="text-sm sm:text-lg text-slate-200 font-normal leading-relaxed">
+              <p class="text-[13px] sm:text-lg text-slate-100/95 sm:text-slate-200 font-normal leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
                 Natura Bosque Residencial se consolida como el epicentro cultural y social de la zona con una nutrida agenda comunitaria de talleres, clases, espacios para networking, exposiciones y eventos.
               </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 z-10 pt-2">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 relative z-10 pt-1 sm:pt-2">
               <a 
                 href="/natura/cultura/en-el-corazon-de-natura-nace-un-epizentro" 
-                class="inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-cyan-500/25 transition-all active:scale-95 group/cta"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-3 sm:px-8 py-3 sm:py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white font-extrabold text-[13px] sm:text-base whitespace-nowrap shadow-xl shadow-cyan-500/25 transition-all active:scale-95 group/cta"
               >
                 <span>Ver Publicación</span>
-                <svg class="w-4 h-4 shrink-0 group-hover/cta:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 group-hover/cta:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
               </a>
               <a 
                 href="cultura-natura.html" 
-                class="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm sm:text-base border border-white/20 backdrop-blur-md transition-all shadow-sm active:scale-95"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-3 sm:py-4 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-[13px] sm:text-base whitespace-nowrap border border-white/25 backdrop-blur-md transition-all shadow-sm active:scale-95"
               >
-                <span>Ver Cultura Natura</span>
+                <span class="sm:hidden">Cultura Natura</span>
+                <span class="hidden sm:inline">Ver Cultura Natura</span>
               </a>
             </div>
           </div>
 
           <!-- VALLA DIGITAL 4: BONELLA COFFEE BAR (CLIENTE OFICIAL · CAFETERÍAS Y BARRAS) -->
-          <div class="hero-slide absolute inset-0 p-8 sm:p-14 lg:p-16 flex flex-col justify-end gap-6 sm:gap-8 opacity-0 pointer-events-none slide-fade bg-cover bg-[position:28%_center] sm:bg-center text-white" style="background-image: linear-gradient(to left, rgba(15, 23, 42, 0.94) 0%, rgba(15, 23, 42, 0.80) 46%, rgba(15, 23, 42, 0.10) 100%), url('Assets/bonella/valla_bonella.webp');">
-            <div class="max-w-xl lg:ml-auto w-full space-y-4 my-auto z-10">
-              <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] text-white">
+          <div class="hero-slide absolute inset-0 p-5 sm:p-14 lg:p-16 flex flex-col justify-end gap-4 sm:gap-8 opacity-0 pointer-events-none slide-fade bg-cover bg-[position:30%_30%] sm:bg-center text-white" style="background-image: url('Assets/bonella/valla_bonella.webp');">
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 via-42% to-transparent sm:bg-none"></div>
+            <div class="pointer-events-none hidden sm:block absolute inset-0" style="background: linear-gradient(to left, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.74) 46%, rgba(15, 23, 42, 0.08) 100%);"></div>
+
+            <div class="max-w-xl lg:ml-auto w-full space-y-2 sm:space-y-4 sm:my-auto relative z-10">
+              <h2 class="text-[28px] sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
                 Bonella Coffee Bar
               </h2>
-              <p class="text-sm sm:text-lg text-slate-200 font-normal leading-relaxed">
+              <p class="text-[13px] sm:text-lg text-slate-100/95 sm:text-slate-200 font-normal leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
                 Good coffee, sweet moments. Café de especialidad y panadería artesanal recién horneada en Av. Paseo del Bosque, Los Robles — abiertos desde muy temprano todos los días.
               </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 z-10 pt-2 lg:ml-auto lg:w-full lg:max-w-xl">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 relative z-10 pt-1 sm:pt-2 lg:ml-auto lg:w-full lg:max-w-xl">
               <a 
                 href="/natura/bonellacoffeebar" 
-                class="inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-400 hover:to-emerald-500 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-teal-600/30 transition-all active:scale-95 group/cta"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-3 sm:px-8 py-3 sm:py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-400 hover:to-emerald-500 text-white font-extrabold text-[13px] sm:text-base whitespace-nowrap shadow-xl shadow-teal-600/30 transition-all active:scale-95 group/cta"
               >
                 <span>Ver Escaparate</span>
-                <svg class="w-4 h-4 shrink-0 group-hover/cta:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 group-hover/cta:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
               </a>
               <a 
                 href="https://wa.me/523327988531?text=Hola%20Bonella%20Coffee%20Bar,%20vi%20su%20Valla%20Digital%20en%20Epizentro%20Natura%20y%20quiero%20hacer%20un%20pedido" 
                 target="_blank" 
                 rel="noopener" 
-                class="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm sm:text-base border border-white/20 backdrop-blur-md transition-all shadow-sm active:scale-95"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-3 sm:py-4 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-[13px] sm:text-base whitespace-nowrap border border-white/25 backdrop-blur-md transition-all shadow-sm active:scale-95"
               >
                 <svg class="w-4 h-4 fill-current text-emerald-400 shrink-0" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.32a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.53c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.17-.48-.3"/></svg>
-                <span>Enviar WhatsApp</span>
+                <span class="sm:hidden">WhatsApp</span>
+                <span class="hidden sm:inline">Enviar WhatsApp</span>
               </a>
             </div>
           </div>
 
           <!-- VALLA DIGITAL 5: JESSICA MENDOZA BIENES RAÍCES (CLIENTE OFICIAL · INMOBILIARIO) -->
-          <div class="hero-slide absolute inset-0 p-8 sm:p-14 lg:p-16 flex flex-col justify-end gap-6 sm:gap-8 opacity-0 pointer-events-none slide-fade bg-cover bg-center text-white" style="background-image: linear-gradient(to right, rgba(15, 23, 42, 0.94) 0%, rgba(15, 23, 42, 0.78) 46%, rgba(15, 23, 42, 0.14) 100%), url('Assets/jessica/valla_jessica.webp');">
-            <div class="max-w-xl space-y-4 my-auto z-10">
-              <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] text-white">
+          <div class="hero-slide absolute inset-0 p-5 sm:p-14 lg:p-16 flex flex-col justify-end gap-4 sm:gap-8 opacity-0 pointer-events-none slide-fade bg-cover bg-[position:65%_25%] sm:bg-center text-white" style="background-image: url('Assets/jessica/valla_jessica.webp');">
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 via-42% to-transparent sm:bg-none"></div>
+            <div class="pointer-events-none hidden sm:block absolute inset-0" style="background: linear-gradient(to right, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.72) 46%, rgba(15, 23, 42, 0.10) 100%);"></div>
+
+            <div class="max-w-xl space-y-2 sm:space-y-4 sm:my-auto relative z-10">
+              <h2 class="text-[28px] sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
                 Jessica Mendoza Bienes Raíces
               </h2>
-              <p class="text-sm sm:text-lg text-slate-200 font-normal leading-relaxed">
+              <p class="text-[13px] sm:text-lg text-slate-100/95 sm:text-slate-200 font-normal leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
                 Asesoría inmobiliaria residencial de alta gama en Los Robles y cotos de la zona Mariano Otero. Venta, renta y administración de propiedades de autor con seguridad 24/7.
               </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 z-10 pt-2">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 relative z-10 pt-1 sm:pt-2">
               <a 
                 href="/natura/jessicamendozabienesraices" 
-                class="inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-amber-500/30 transition-all active:scale-95 group/cta"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-3 sm:px-8 py-3 sm:py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-extrabold text-[13px] sm:text-base whitespace-nowrap shadow-xl shadow-amber-500/30 transition-all active:scale-95 group/cta"
               >
                 <span>Ver Escaparate</span>
-                <svg class="w-4 h-4 shrink-0 group-hover/cta:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 group-hover/cta:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
               </a>
               <a 
                 href="https://wa.me/523339564830?text=Hola%20Jessica%20Mendoza%20Bienes%20Ra%C3%ADces,%20vi%20su%20Valla%20Digital%20en%20Epizentro%20Natura%20y%20me%20interesa%20una%20propiedad" 
                 target="_blank" 
                 rel="noopener" 
-                class="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm sm:text-base border border-white/20 backdrop-blur-md transition-all shadow-sm active:scale-95"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-3 sm:py-4 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-[13px] sm:text-base whitespace-nowrap border border-white/25 backdrop-blur-md transition-all shadow-sm active:scale-95"
               >
                 <svg class="w-4 h-4 fill-current text-emerald-400 shrink-0" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.32a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.53c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.17-.48-.3"/></svg>
-                <span>Agendar por WhatsApp</span>
+                <span class="sm:hidden">WhatsApp</span>
+                <span class="hidden sm:inline">Agendar por WhatsApp</span>
               </a>
             </div>
           </div>
 
           <!-- VALLA DIGITAL 6: WELLPLUS | GASIFICADOR DE AGUA (CLIENTE OFICIAL · HOGAR) -->
-          <div class="hero-slide absolute inset-0 p-8 sm:p-14 lg:p-16 flex flex-col justify-end gap-6 sm:gap-8 opacity-0 pointer-events-none slide-fade bg-cover bg-[position:78%_center] sm:bg-center text-white" style="background-image: linear-gradient(to right, rgba(15, 23, 42, 0.90) 0%, rgba(15, 23, 42, 0.68) 44%, rgba(15, 23, 42, 0.08) 100%), url('Assets/wellplus/valla_wellplus.webp');">
-            <div class="max-w-xl space-y-4 my-auto z-10">
-              <h2 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] text-white">
+          <div class="hero-slide absolute inset-0 p-5 sm:p-14 lg:p-16 flex flex-col justify-end gap-4 sm:gap-8 opacity-0 pointer-events-none slide-fade bg-cover bg-[position:76%_25%] sm:bg-center text-white" style="background-image: url('Assets/wellplus/valla_wellplus.webp');">
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 via-42% to-transparent sm:bg-none"></div>
+            <div class="pointer-events-none hidden sm:block absolute inset-0" style="background: linear-gradient(to right, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.64) 44%, rgba(15, 23, 42, 0.06) 100%);"></div>
+
+            <div class="max-w-xl space-y-2 sm:space-y-4 sm:my-auto relative z-10">
+              <h2 class="text-[28px] sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.06] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
                 Wellplus | Gasificador de agua
               </h2>
-              <p class="text-sm sm:text-lg text-slate-200 font-normal leading-relaxed">
+              <p class="text-[13px] sm:text-lg text-slate-100/95 sm:text-slate-200 font-normal leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
                 Ya pagas por las burbujas para tus bebidas, ahora puedes producirlas en tu propio hogar con Wellplus, nuestro gasificador de agua.
               </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 z-10 pt-2">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 relative z-10 pt-1 sm:pt-2">
               <a 
                 href="/natura/wellplusgasificadordeagua" 
-                class="inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-sky-500/30 transition-all active:scale-95 group/cta"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2.5 px-3 sm:px-8 py-3 sm:py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-extrabold text-[13px] sm:text-base whitespace-nowrap shadow-xl shadow-sky-500/30 transition-all active:scale-95 group/cta"
               >
                 <span>Ver Escaparate</span>
-                <svg class="w-4 h-4 shrink-0 group-hover/cta:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 group-hover/cta:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
               </a>
               <a 
                 href="https://wa.me/523316026789?text=Hola%20Wellplus,%20vi%20su%20Valla%20Digital%20en%20Epizentro%20Natura%20y%20quiero%20informaci%C3%B3n%20sobre%20el%20gasificador%20de%20agua" 
                 target="_blank" 
                 rel="noopener" 
-                class="inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm sm:text-base border border-white/20 backdrop-blur-md transition-all shadow-sm active:scale-95"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-3 sm:py-4 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-[13px] sm:text-base whitespace-nowrap border border-white/25 backdrop-blur-md transition-all shadow-sm active:scale-95"
               >
                 <svg class="w-4 h-4 fill-current text-emerald-400 shrink-0" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.32a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.53c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.79.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.17-.48-.3"/></svg>
-                <span>Enviar WhatsApp</span>
+                <span class="sm:hidden">WhatsApp</span>
+                <span class="hidden sm:inline">Enviar WhatsApp</span>
               </a>
             </div>
           </div>
