@@ -2636,17 +2636,50 @@ def verify_cultura_editor(
     )
 
 
-def generate_article_slug(title: str, db: Session) -> str:
-    """Genera un slug inmutable con sufijo de 5 caracteres aleatorios (estilo Substack) para proteger enlaces compartidos."""
-    s = unicodedata.normalize('NFKD', title).encode('ascii', 'ignore').decode('utf-8').lower()
+def slugify_article_title(title: str) -> str:
+    """Convierte únicamente el título de la publicación en un slug limpio SEO sin sufijos aleatorios."""
+    s = unicodedata.normalize('NFKD', title or "").encode('ascii', 'ignore').decode('utf-8').lower()
     s = re.sub(r'[^a-z0-9]+', '-', s).strip('-')
-    base = s[:60] or "cronica-natura"
-    suffix = secrets.token_hex(3)[:5]
-    slug = f"{base}-{suffix}"
-    while db.query(EpicentroArticle).filter(EpicentroArticle.slug == slug).first():
-        suffix = secrets.token_hex(3)[:5]
-        slug = f"{base}-{suffix}"
-    return slug
+    return s[:90].strip('-') or "publicacion-natura"
+
+
+def get_clean_article_slug(article: EpicentroArticle) -> str:
+    """Devuelve el slug limpio basado únicamente en el título (preservando colisiones -2, -3 si existen)."""
+    raw = (article.slug or "").strip()
+    title_slug = slugify_article_title(article.title or raw)
+    if raw and re.fullmatch(rf"{re.escape(title_slug)}(?:-\d+)?", raw):
+        return raw
+    return title_slug
+
+
+def generate_article_slug(title: str, db: Session, exclude_id: Optional[str] = None) -> str:
+    """Genera un slug limpio únicamente con el título (agrega -2, -3 solo si ya existe colisión)."""
+    base = slugify_article_title(title)
+    slug = base
+    counter = 2
+    while True:
+        q = db.query(EpicentroArticle).filter(EpicentroArticle.slug == slug)
+        if exclude_id:
+            q = q.filter(EpicentroArticle.id != exclude_id)
+        if not q.first():
+            return slug
+        slug = f"{base}-{counter}"
+        counter += 1
+
+
+def resolve_cultura_article(slug: str, db: Session) -> Optional[EpicentroArticle]:
+    """Busca una publicación por slug exacto, ID o por el slug limpio derivado de su título."""
+    article = db.query(EpicentroArticle).filter(
+        (EpicentroArticle.slug == slug) | (EpicentroArticle.id == slug)
+    ).first()
+    if article:
+        return article
+    target = slugify_article_title(slug)
+    candidates = db.query(EpicentroArticle).all()
+    for cand in candidates:
+        if slugify_article_title(cand.title or "") == target or get_clean_article_slug(cand) == slug:
+            return cand
+    return None
 
 
 @router.post("/cultura/auth/login")
@@ -2687,7 +2720,7 @@ def article_to_dict(article: EpicentroArticle) -> dict:
             gallery = []
     return {
         "id": article.id,
-        "slug": article.slug,
+        "slug": get_clean_article_slug(article),
         "title": article.title,
         "summary": article.summary,
         "content_html": article.content_html,
@@ -2730,9 +2763,7 @@ def list_cultura_articles(
 def get_cultura_article(slug: str, db: Session = Depends(get_db)):
     """Obtiene el JSON de una crónica por slug o ID e incrementa visitas."""
     ensure_epicentro_schema(db)
-    article = db.query(EpicentroArticle).filter(
-        (EpicentroArticle.slug == slug) | (EpicentroArticle.id == slug)
-    ).first()
+    article = resolve_cultura_article(slug, db)
     if not article:
         raise HTTPException(status_code=404, detail="Crónica no encontrada")
     try:
@@ -2793,6 +2824,7 @@ def update_cultura_article(
         raise HTTPException(status_code=404, detail="Crónica no encontrada")
     
     article.title = payload.title.strip()
+    article.slug = generate_article_slug(article.title, db, exclude_id=article.id)
     article.summary = payload.summary.strip()
     article.content_html = payload.content_html
     article.cover_image_url = payload.cover_image_url.strip()
@@ -2985,9 +3017,7 @@ def render_article_html(html_template: str, article: EpicentroArticle, cover_abs
 def render_cultura_article(slug: str, request: Request, db: Session = Depends(get_db)):
     """Micro-render SSR que inyecta los OpenGraph meta tags exactos para que WhatsApp muestre la tarjeta panorámica en chats."""
     ensure_epicentro_schema(db)
-    article = db.query(EpicentroArticle).filter(
-        (EpicentroArticle.slug == slug) | (EpicentroArticle.id == slug)
-    ).first()
+    article = resolve_cultura_article(slug, db)
     
     template_candidates = [
         os.path.join(os.path.dirname(__file__), "..", "..", "templates", "articulo.html"),
@@ -3065,7 +3095,11 @@ def render_cultura_article(slug: str, request: Request, db: Session = Depends(ge
     elif not cover.startswith("http"):
         cover = f"https://www.epizentro.com/{cover}"
 
-    canonical_url = f"https://www.epizentro.com/natura/cultura/cronica/{article.slug}"
+    clean_slug = get_clean_article_slug(article)
+    if request and request.url.path != f"/natura/cultura/{clean_slug}" and not request.url.path.startswith("/api/"):
+        return RedirectResponse(url=f"/natura/cultura/{clean_slug}", status_code=301)
+
+    canonical_url = f"https://www.epizentro.com/natura/cultura/{clean_slug}"
 
     rendered = render_article_html(html_raw, article, cover, canonical_url)
 

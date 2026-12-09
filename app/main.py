@@ -296,6 +296,7 @@ app.include_router(jairo_dominguez_project.router, prefix="/api/projects/jairo-d
 app.include_router(epicentro_project.router, prefix="/api/epicentro", tags=["epicentro"])
 
 
+@app.api_route("/natura/cultura/{slug}", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/natura/cultura/cronica/{slug}", methods=["GET", "HEAD"], response_class=HTMLResponse)
 @app.api_route("/natura/cronica/{slug}", methods=["GET", "HEAD"], response_class=HTMLResponse)
 def render_public_cronica_entrypoint(slug: str, request: Request, db: Session = Depends(get_db)):

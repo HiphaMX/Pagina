@@ -114,6 +114,10 @@
       "dest": "/api"
     },
     {
+      "src": "/natura/cultura/([^/]+)",
+      "dest": "/api"
+    },
+    {
       "src": "/natura/cronica/([^/]+)",
       "dest": "/api"
     },

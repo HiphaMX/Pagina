@@ -822,12 +822,12 @@
     // 6. MODAL DE ÉXITO
     function showSuccessModal(article) {
       const modal = document.getElementById('success-modal');
-      const shareUrl = `https://www.epizentro.com/natura/cultura/cronica/${article.slug}`;
+      const shareUrl = `https://www.epizentro.com/natura/cultura/${article.slug}`;
       document.getElementById('success-share-url').value = shareUrl;
 
       const waMsg = encodeURIComponent(`Te comparto esta publicación de Cultura Natura: "${article.title}"\n\n${shareUrl}`);
       document.getElementById('success-whatsapp-link').href = `https://api.whatsapp.com/send?text=${waMsg}`;
-      document.getElementById('success-view-link').href = `/natura/cultura/cronica/${article.slug}`;
+      document.getElementById('success-view-link').href = `/natura/cultura/${article.slug}`;
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -895,7 +895,7 @@
           </div>
 
           <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-            <a href="/natura/cultura/cronica/${art.slug}" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1 transition-colors" title="Ver en vivo">
+            <a href="/natura/cultura/${art.slug}" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1 transition-colors" title="Ver en vivo">
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
               <span>Ver</span>
             </a>

@@ -735,7 +735,7 @@
       }
 
       grid.innerHTML = filtered.map(art => {
-        const articleUrl = `/natura/cultura/cronica/${art.slug}`;
+        const articleUrl = `/natura/cultura/${art.slug}`;
         const coverImg = art.cover_image_url || '/projects/EpicentroNatura/Assets/Epizentro2.svg';
         const d = art.published_at ? new Date(art.published_at) : new Date();
         const dateStr = d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
