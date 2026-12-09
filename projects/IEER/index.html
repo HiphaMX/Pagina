@@ -743,6 +743,141 @@
             color: var(--text-muted);
         }
 
+        /* ==========================================================================
+           Certainty Solutions Grid (Soluciones que entregan certeza - 9 Familias)
+           ========================================================================== */
+        .certainty-solutions {
+            position: relative;
+            padding: clamp(5rem, 8vw, 7.5rem) 0;
+            background: linear-gradient(180deg, rgba(8, 11, 12, 0.96) 0%, rgba(10, 14, 15, 0.94) 55%, rgba(8, 11, 12, 0.98) 100%);
+            border-top: 1px solid var(--color-border);
+            border-bottom: 1px solid var(--color-border);
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        .certainty-solutions::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 920px;
+            height: 360px;
+            background: radial-gradient(ellipse at center, rgba(169, 133, 103, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .certainty-header {
+            position: relative;
+            z-index: 2;
+            max-width: 780px;
+            margin-bottom: 3.5rem;
+        }
+
+        .certainty-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-tech);
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--color-bronze);
+            margin-bottom: 1rem;
+        }
+
+        .certainty-subtitle {
+            font-family: var(--font-body);
+            font-size: 1.08rem;
+            font-weight: 200;
+            line-height: 1.75;
+            color: var(--color-alabaster);
+            opacity: 0.84;
+            margin-top: 1.15rem;
+        }
+
+        .certainty-grid {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .certainty-card {
+            background: rgba(12, 16, 18, 0.58);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: 2.25rem 2rem;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.75rem;
+            min-height: 215px;
+            transition: var(--transition-premium);
+        }
+
+        .certainty-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(169, 133, 103, 0.38);
+            background: rgba(15, 20, 22, 0.75);
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45), 0 0 24px rgba(169, 133, 103, 0.07);
+        }
+
+        .certainty-card-top {
+            display: flex;
+            flex-direction: column;
+            gap: 1.15rem;
+        }
+
+        .certainty-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(169, 133, 103, 0.08);
+            border: 1px solid rgba(169, 133, 103, 0.22);
+            color: var(--color-bronze);
+            font-size: 1.65rem;
+            transition: var(--transition-premium);
+        }
+
+        .certainty-card:hover .certainty-icon {
+            background: rgba(169, 133, 103, 0.16);
+            border-color: rgba(169, 133, 103, 0.5);
+            transform: scale(1.05);
+        }
+
+        .certainty-card-title {
+            font-family: var(--font-display);
+            font-size: 1.38rem;
+            font-weight: 400;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+            color: var(--color-alabaster);
+        }
+
+        .certainty-card-range {
+            font-family: var(--font-tech);
+            font-size: 0.82rem;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            color: var(--color-bronze);
+        }
+
+        @media (max-width: 1024px) {
+            .certainty-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
         .promise {
             position: relative;
             padding: 9.5rem 0;
@@ -2745,6 +2880,30 @@
                 width: 100%;
                 justify-content: center;
             }
+            .certainty-header {
+                margin: 0 auto 2.75rem auto;
+                text-align: center;
+            }
+            .certainty-badge {
+                justify-content: center;
+            }
+            .certainty-subtitle {
+                text-align: center;
+            }
+            .certainty-grid {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+            }
+            .certainty-card {
+                align-items: center;
+                text-align: center;
+                min-height: auto;
+                padding: 2rem 1.5rem;
+                gap: 1.25rem;
+            }
+            .certainty-card-top {
+                align-items: center;
+            }
             .section-title {
                 font-size: clamp(2rem, 6vw, 2.5rem);
                 text-align: center;
@@ -3627,6 +3786,119 @@
             </div>
         </div>
     </section>
+
+    <!-- Certainty Solutions Section (Soluciones que entregan certeza - 9 Familias) -->
+    <section class="certainty-solutions" id="soluciones">
+        <div class="container">
+            <div class="certainty-header">
+                <span class="certainty-badge">PORTAFOLIO DE INGENIERÍA // 9 FAMILIAS DE PROYECTO</span>
+                <h2 class="section-title" style="margin-left: 0;">Soluciones que entregan <span>certeza</span></h2>
+                <p class="certainty-subtitle">Nueve familias de proyecto, un mismo estándar: análisis de ingeniería antes del equipo, y un humano responsable después de la instalación.</p>
+            </div>
+
+            <div class="certainty-grid">
+                <!-- 1. Residencial -->
+                <div class="certainty-card">
+                    <div class="certainty-card-top">
+                        <div class="certainty-icon">
+                            <i class="ph ph-house-line"></i>
+                        </div>
+                        <h3 class="certainty-card-title">Residencial</h3>
+                    </div>
+                    <span class="certainty-card-range">2 a 20 kWp</span>
+                </div>
+
+                <!-- 2. Comercial -->
+                <div class="certainty-card">
+                    <div class="certainty-card-top">
+                        <div class="certainty-icon">
+                            <i class="ph ph-buildings"></i>
+                        </div>
+                        <h3 class="certainty-card-title">Comercial</h3>
+                    </div>
+                    <span class="certainty-card-range">20 a 100 kWp</span>
+                </div>
+
+                <!-- 3. Industrial -->
+                <div class="certainty-card">
+                    <div class="certainty-card-top">
+                        <div class="certainty-icon">
+                            <i class="ph ph-factory"></i>
+                        </div>
+                        <h3 class="certainty-card-title">Industrial</h3>
+                    </div>
+                    <span class="certainty-card-range">100 a 500 kWp</span>
+                </div>
+
+                <!-- 4. Media tensión -->
+                <div class="certainty-card">
+                    <div class="certainty-card-top">
+                        <div class="certainty-icon">
+                            <i class="ph ph-lightning"></i>
+                        </div>
+                        <h3 class="certainty-card-title">Media tensión</h3>
+                    </div>
+                    <span class="certainty-card-range">100 kWp a 0.7 MW</span>
+                </div>
+
+                <!-- 5. Bombeo solar -->
+                <div class="certainty-card">
+                    <div class="certainty-card-top">
+                        <div class="certainty-icon">
+                            <i class="ph ph-drop"></i>
+                        </div>
+                        <h3 class="certainty-card-title">Bombeo solar</h3>
+                    </div>
+                    <span class="certainty-card-range">Según pozo y caudal</span>
+                </div>
+
+                <!-- 6. Respaldo y peak shaving -->
+                <div class="certainty-card">
+                    <div class="certainty-card-top">
+                        <div class="certainty-icon">
+                            <i class="ph ph-battery-charging"></i>
+                        </div>
+                        <h3 class="certainty-card-title">Respaldo y peak shaving</h3>
+                    </div>
+                    <span class="certainty-card-range">Bancos a la medida</span>
+                </div>
+
+                <!-- 7. Sistemas híbridos -->
+                <div class="certainty-card">
+                    <div class="certainty-card-top">
+                        <div class="certainty-icon">
+                            <i class="ph ph-sun-horizon"></i>
+                        </div>
+                        <h3 class="certainty-card-title">Sistemas híbridos</h3>
+                    </div>
+                    <span class="certainty-card-range">A la medida</span>
+                </div>
+
+                <!-- 8. Sistemas aislados -->
+                <div class="certainty-card">
+                    <div class="certainty-card-top">
+                        <div class="certainty-icon">
+                            <i class="ph ph-lightning-slash"></i>
+                        </div>
+                        <h3 class="certainty-card-title">Sistemas aislados</h3>
+                    </div>
+                    <span class="certainty-card-range">Off-grid, sin red</span>
+                </div>
+
+                <!-- 9. Proyectos específicos -->
+                <div class="certainty-card">
+                    <div class="certainty-card-top">
+                        <div class="certainty-icon">
+                            <i class="ph ph-compass-tool"></i>
+                        </div>
+                        <h3 class="certainty-card-title">Proyectos específicos</h3>
+                    </div>
+                    <span class="certainty-card-range">Diseño a la medida</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- Specialized Editorial Blog Section -->
     <section class="blog-section" id="blog">
         <div class="blog-title-container">
