@@ -227,9 +227,13 @@
                 <span>Previsualizar</span>
               </button>
 
-              <div class="flex items-center gap-3 w-full sm:w-auto">
-                <button type="button" onclick="resetForm()" class="px-4 py-3 rounded-xl text-slate-400 hover:text-white text-xs font-bold cursor-pointer">
+              <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto flex-wrap sm:flex-nowrap">
+                <button type="button" onclick="resetForm()" class="px-3 py-3 rounded-xl text-slate-400 hover:text-white text-xs font-bold cursor-pointer">
                   Limpiar
+                </button>
+                <button type="button" id="btn-save-draft" onclick="handleSaveArticle(null, 'draft')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold text-xs tracking-wide flex items-center justify-center gap-1.5 cursor-pointer transition-all">
+                  <i data-lucide="file-edit" class="w-4 h-4"></i>
+                  <span id="btn-save-draft-text">Guardar Borrador</span>
                 </button>
                 <button type="submit" id="btn-save-post" class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm tracking-wide shadow-md active:scale-95 flex items-center justify-center gap-2 cursor-pointer transition-all">
                   <i data-lucide="send" class="w-4 h-4"></i>
@@ -627,9 +631,9 @@
       if (counter) counter.textContent = val.length + ' / 280';
     }
 
-    // 5. GUARDAR Y PUBLICAR ARTÍCULO
-    async function handleSaveArticle(e) {
-      e.preventDefault();
+    // 5. GUARDAR Y PUBLICAR ARTÍCULO (O GUARDAR COMO BORRADOR)
+    async function handleSaveArticle(e, targetStatus = 'published') {
+      if (e && e.preventDefault) e.preventDefault();
       const title = document.getElementById('post-title').value.trim();
       const category = document.getElementById('post-category').value;
       const summary = document.getElementById('post-summary').value.trim();
@@ -639,7 +643,12 @@
       const rawContent = document.getElementById('post-content').value.trim();
       const editId = document.getElementById('edit-article-id').value.trim();
 
-      if (!coverUrl) {
+      if (!title) {
+        alert('Por favor ingresa un título para la publicación.');
+        return;
+      }
+
+      if (!coverUrl && targetStatus === 'published') {
         alert('Por favor sube una fotografía de portada para la publicación.');
         return;
       }
@@ -651,17 +660,24 @@
         title,
         category,
         summary,
-        cover_image_url: coverUrl,
+        cover_image_url: coverUrl || '/projects/EpicentroNatura/Assets/Epizentro2.svg',
         author_name: authorName,
         author_role: authorRole,
         content_html: contentHtml,
-        status: 'published'
+        status: targetStatus
       };
 
       const btn = document.getElementById('btn-save-post');
       const btnText = document.getElementById('btn-save-post-text');
+      const btnDraft = document.getElementById('btn-save-draft');
+      const btnDraftText = document.getElementById('btn-save-draft-text');
       btn.disabled = true;
-      btnText.textContent = 'Guardando...';
+      if (btnDraft) btnDraft.disabled = true;
+      if (targetStatus === 'draft' && btnDraftText) {
+        btnDraftText.textContent = 'Guardando...';
+      } else {
+        btnText.textContent = 'Guardando...';
+      }
 
       try {
         const url = editId ? `/api/epicentro/cultura/articles/${editId}` : '/api/epicentro/cultura/articles';
@@ -682,14 +698,23 @@
         }
 
         const data = await res.json();
-        showSuccessModal(data);
-        resetForm();
-        fetchEditorialArticles();
+        if (targetStatus === 'draft') {
+          alert('Borrador guardado correctamente. Puedes encontrarlo y editarlo en "Mis Publicaciones".');
+          resetForm();
+          fetchEditorialArticles();
+          switchTab('list');
+        } else {
+          showSuccessModal(data);
+          resetForm();
+          fetchEditorialArticles();
+        }
       } catch (err) {
         alert('Error: ' + err.message);
       } finally {
         btn.disabled = false;
-        btnText.textContent = editId ? 'Guardar Cambios' : 'Publicar';
+        if (btnDraft) btnDraft.disabled = false;
+        btnText.textContent = editId ? 'Publicar Cambios' : 'Publicar';
+        if (btnDraftText) btnDraftText.textContent = 'Guardar Borrador';
       }
     }
 
@@ -849,10 +874,10 @@
       });
     }
 
-    // 7. LISTADO DE ARTÍCULOS
+    // 7. LISTADO DE ARTÍCULOS (PUBLICADOS Y BORRADORES)
     async function fetchEditorialArticles() {
       try {
-        const res = await fetch('/api/epicentro/cultura/articles?limit=50');
+        const res = await fetch(`/api/epicentro/cultura/articles?limit=50&status_filter=all&_t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('Error al listar');
         publishedArticles = await res.json();
 
@@ -886,6 +911,10 @@
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
+                ${art.status === 'draft'
+                  ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-black uppercase tracking-wider">Borrador</span>'
+                  : '<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold uppercase tracking-wider">Publicada</span>'
+                }
                 <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-400/30 text-[10px] font-bold uppercase tracking-wider">${art.category}</span>
                 <span class="text-[11px] font-mono text-slate-400">${new Date(art.published_at).toLocaleDateString('es-MX')}</span>
               </div>

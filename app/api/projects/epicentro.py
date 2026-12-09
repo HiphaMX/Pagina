@@ -2990,7 +2990,7 @@ def list_cultura_articles(
     """Lista las crónicas públicas activas ordenadas por fecha reciente."""
     ensure_epicentro_schema(db)
     query = db.query(EpicentroArticle)
-    if status_filter:
+    if status_filter and status_filter != "all":
         query = query.filter(EpicentroArticle.status == status_filter)
     if category and category != "all":
         query = query.filter(EpicentroArticle.category == category)
