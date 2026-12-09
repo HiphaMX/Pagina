@@ -311,6 +311,26 @@ async def mercadopago_webhook(request: Request, store: str = "botica", db: Sessi
                                         reg.mercadopago_payment_id = str(payment_id)
                                         reg.is_verified_badge = True
                                         reg.status = "active"
+
+                                        # Marcar cupón promocional (ej. NATURA299-*) como usado SOLO al confirmarse el cobro exitoso
+                                        if reg.coupon_code:
+                                            try:
+                                                from datetime import datetime, timezone
+                                                from sqlalchemy import func
+                                                from app.models.epicentro_registration import EpicentroCoupon
+                                                coupon_row = db.query(EpicentroCoupon).filter(
+                                                    func.upper(EpicentroCoupon.code) == reg.coupon_code.strip().upper()
+                                                ).first()
+                                                if coupon_row and coupon_row.used_by_registration_id != reg.id:
+                                                    coupon_row.times_used = (coupon_row.times_used or 0) + 1
+                                                    if coupon_row.times_used >= (coupon_row.max_uses or 1):
+                                                        coupon_row.is_active = False
+                                                    coupon_row.used_at = datetime.now(timezone.utc)
+                                                    coupon_row.used_by_registration_id = reg.id
+                                                    coupon_row.business_name = reg.business_name
+                                            except Exception as coupon_err:
+                                                print(f"Error marcando cupón como usado en webhook Epicentro: {coupon_err}")
+
                                         db.commit()
 
                                         # 0. Disparar auditoría automatizada del Agente Centinela IA (Kill Switch y Reembolso 100%)

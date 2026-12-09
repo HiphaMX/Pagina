@@ -1640,14 +1640,19 @@ Esta acción no se puede deshacer.`)) return;
         const codeEsc = escapeHtml(c.code);
         const bNameEsc = escapeHtml(c.business_name || "");
         const usedDate = c.used_at ? new Date(c.used_at).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "";
+        const isPromo299 = String(c.code || "").toUpperCase().startsWith("NATURA299-") || (typeof c.discount_percent === "number" && c.discount_percent < 100);
+        const typeBadge = isPromo299
+          ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">TARIFA $299</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">100% CORTESÍA ($0)</span>`;
 
         return `
           <div class="flex items-center justify-between p-3 rounded-2xl ${isAvail ? 'bg-slate-950/70 border border-slate-800/80 hover:border-emerald-500/40' : 'bg-slate-950/30 border border-slate-900 opacity-60'} transition-all">
             <div class="flex items-center gap-3">
               <span class="text-[10px] font-mono text-slate-500 w-5 text-right font-bold">${String(idx + 1).padStart(2, '0')}</span>
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="font-mono font-black text-sm ${isAvail ? 'text-emerald-400' : 'text-slate-400 line-through'}">${codeEsc}</span>
+                  ${typeBadge}
                   ${isAvail 
                     ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">DISPONIBLE</span>` 
                     : `<span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-purple-500/20 text-purple-300 border border-purple-500/30">CANJEADO</span>`}

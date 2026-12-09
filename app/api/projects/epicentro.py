@@ -1163,12 +1163,13 @@ async def apply_verification_coupon(payload: ApplyCouponRequest, db: Session = D
                 status_code=400,
                 detail="Este código promocional ($299 MXN/año) aplica exclusivamente para la Página Escaparate. Selecciona el plan Página Escaparate para aplicarlo."
             )
-        # Marcar cupón como consumido
-        coupon.times_used += 1
-        coupon.is_active = False
-        coupon.used_at = now
-        coupon.used_by_registration_id = reg.id
-        coupon.business_name = reg.business_name
+        # Solo los cupones 100% exentos se consumen de inmediato; los de tarifa preferencial ($299) se marcan usados al confirmarse el cobro en Mercado Pago
+        if discount_pct >= 100.0:
+            coupon.times_used += 1
+            coupon.is_active = False
+            coupon.used_at = now
+            coupon.used_by_registration_id = reg.id
+            coupon.business_name = reg.business_name
         code_desc = coupon.description
     else:
         # 2. Códigos institucionales por variable de entorno si existiesen
