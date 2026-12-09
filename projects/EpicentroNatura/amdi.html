@@ -439,18 +439,21 @@
         }
       }
 
-      // 6. Actualizar portada
+      // 6. Actualizar portada + punto focal
       const coverPhoto = reg.cover_photo || (mdata && mdata.cover_photo);
+      const coverPos = (mdata && mdata.cover_position) ? String(mdata.cover_position).trim() : "";
       if (coverPhoto) {
         const coverEl = document.getElementById("hero-cover-bg");
         const targetBg = `url('${coverPhoto}')`;
         if (coverEl && coverEl.style.backgroundImage !== targetBg) {
           coverEl.style.backgroundImage = targetBg;
         }
+        if (coverEl && coverPos) coverEl.style.backgroundPosition = coverPos;
         const showcaseImg = document.getElementById("hero-showcase-img");
         if (showcaseImg && showcaseImg.getAttribute("src") !== coverPhoto) {
           showcaseImg.src = coverPhoto;
         }
+        if (showcaseImg && coverPos) showcaseImg.style.objectPosition = coverPos;
       }
 
       // 7. Actualizar encabezados de la sección destacada
