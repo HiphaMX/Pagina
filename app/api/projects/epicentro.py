@@ -3228,7 +3228,11 @@ def render_escaparate_html(html_template: str, reg: EpicentroRegistration, cover
     if '<meta id="og-title"' in res:
         res = re.sub(r'<meta id="og-title".*?>', f'<meta id="og-title" property="og:title" content="{title_escaped}">', res)
         res = re.sub(r'<meta id="og-desc".*?>', f'<meta id="og-desc" property="og:description" content="{desc_escaped}">', res)
-        res = re.sub(r'<meta id="og-img".*?>', f'<meta id="og-img" property="og:image" content="{cover_og}">', res)
+        res = re.sub(
+            r'<meta id="og-img".*?>',
+            f'<meta id="og-img" property="og:image" content="{cover_og}">\n  <meta property="og:image:secure_url" content="{cover_og}">',
+            res
+        )
         res = re.sub(r'<meta id="og-url".*?>', f'<meta id="og-url" property="og:url" content="{canonical_url}">', res)
         res = re.sub(r'<meta id="tw-title".*?>', f'<meta id="tw-title" name="twitter:title" content="{title_escaped}">', res)
         res = re.sub(r'<meta id="tw-desc".*?>', f'<meta id="tw-desc" name="twitter:description" content="{desc_escaped}">', res)
@@ -3306,6 +3310,142 @@ def render_escaparate_html(html_template: str, reg: EpicentroRegistration, cover
         res = res.replace('</head>', f'  {ssr_script}\n</head>', 1)
 
     return res
+
+
+def _resolve_business_cover_raw(reg: EpicentroRegistration) -> str:
+    """Resuelve la portada real prioritaria del comercio (cover_photo -> microsite_data -> photos[0] -> curada)."""
+    cover = (reg.cover_photo or "").strip()
+    if not cover and reg.microsite_data:
+        try:
+            mdata = json.loads(reg.microsite_data) if isinstance(reg.microsite_data, str) else reg.microsite_data
+            if isinstance(mdata, dict):
+                cover = (mdata.get("cover_photo") or "").strip()
+        except Exception:
+            pass
+    if not cover and reg.photos:
+        try:
+            photos_list = json.loads(reg.photos) if isinstance(reg.photos, str) else reg.photos
+            if isinstance(photos_list, list) and len(photos_list) > 0 and photos_list[0]:
+                cover = str(photos_list[0]).strip()
+        except Exception:
+            pass
+    if not cover:
+        cover = CURATED_COVERS_BY_CATEGORY.get(reg.category_slug, DEFAULT_CURATED_COVER)
+    return cover
+
+
+def _normalize_public_asset_url(raw_url: str) -> str:
+    """Normaliza rutas relativas (Assets/...) a URLs absolutas válidas bajo epizentro.com."""
+    u = (raw_url or "").strip()
+    if not u:
+        return DEFAULT_CURATED_COVER
+    if u.startswith("http://") or u.startswith("https://"):
+        return u
+    if u.startswith("/"):
+        return f"https://www.epizentro.com{u}"
+    if u.lower().startswith("assets/"):
+        return f"https://www.epizentro.com/natura/{u}"
+    return f"https://www.epizentro.com/{u}"
+
+
+@router.api_route("/og-image/{slug}", methods=["GET", "HEAD"])
+def get_business_og_image(slug: str, db: Session = Depends(get_db)):
+    """
+    Sirve la portada real de cada comercio como imagen HTTP binaria optimizada para Open Graph
+    (WhatsApp, Facebook, iMessage, X/Twitter). Convierte portadas data:image/*;base64 a JPEG
+    universal (<1200px) para garantizar compatibilidad total en todos los clientes de mensajería.
+    """
+    import base64
+    import io
+    from fastapi.responses import Response
+
+    ensure_epicentro_schema(db)
+    seed_official_showcases(db)
+
+    slug_clean = (slug or "").strip().replace(".html", "").lower()
+    alias_map = {
+        "chile-chillon": "reg-chile-chillon",
+        "chilechillon": "reg-chile-chillon",
+        "elchilechillon": "reg-chile-chillon",
+        "botica-silvestre": "reg-botica-silvestre",
+        "boticasilvestre": "reg-botica-silvestre",
+        "jessica-mendoza": "18315325-717f-4072-86b0-cab5300e0d3f",
+        "jessicamendoza": "18315325-717f-4072-86b0-cab5300e0d3f",
+        "amdi": "ac02b6c2-624e-407f-bcfc-7d736dbcbd83",
+        "amdi-interior": "ac02b6c2-624e-407f-bcfc-7d736dbcbd83",
+        "amdi-diseno-interior": "ac02b6c2-624e-407f-bcfc-7d736dbcbd83",
+    }
+    lookup_id = alias_map.get(slug_clean, slug_clean)
+
+    reg = db.query(EpicentroRegistration).filter(
+        (EpicentroRegistration.id == lookup_id) |
+        (func.lower(EpicentroRegistration.slug) == slug_clean) |
+        (func.lower(EpicentroRegistration.slug) == lookup_id.lower()) |
+        (func.lower(EpicentroRegistration.business_name) == slug_clean)
+    ).first()
+
+    if not reg and slug_clean:
+        # Búsqueda tolerante para comercios fundadores por nombre parcial si su ID difiere entre entornos
+        if "chillon" in slug_clean or "chile" in slug_clean:
+            reg = db.query(EpicentroRegistration).filter(EpicentroRegistration.business_name.ilike("%chill%")).first()
+        elif "botica" in slug_clean:
+            reg = db.query(EpicentroRegistration).filter(EpicentroRegistration.business_name.ilike("%botica%")).first()
+        elif "amdi" in slug_clean:
+            reg = db.query(EpicentroRegistration).filter(EpicentroRegistration.business_name.ilike("%amdi%")).first()
+
+    if not reg:
+        return RedirectResponse(url=DEFAULT_CURATED_COVER, status_code=302)
+
+    cover = _resolve_business_cover_raw(reg)
+
+    if cover.startswith("data:image/"):
+        try:
+            header, b64_data = cover.split(",", 1)
+            mime_match = re.match(r"data:(image/[a-zA-Z0-9.+-]+);base64", header)
+            orig_mime = mime_match.group(1) if mime_match else "image/webp"
+            raw_bytes = base64.b64decode(b64_data)
+
+            # Convertir a JPEG optimizado (max 1200px) para 100% compatibilidad en WhatsApp / Facebook / iMessage
+            out_bytes = raw_bytes
+            out_mime = orig_mime
+            try:
+                from PIL import Image
+                im = Image.open(io.BytesIO(raw_bytes))
+                if im.mode in ("RGBA", "LA", "P"):
+                    bg = Image.new("RGB", im.size, (15, 23, 42))
+                    if im.mode == "P":
+                        im = im.convert("RGBA")
+                    bg.paste(im, mask=im.split()[-1] if im.mode in ("RGBA", "LA") else None)
+                    im = bg
+                elif im.mode != "RGB":
+                    im = im.convert("RGB")
+                if im.width > 1200:
+                    ratio = 1200.0 / float(im.width)
+                    im = im.resize((1200, max(1, int(im.height * ratio))), Image.LANCZOS)
+                buf = io.BytesIO()
+                im.save(buf, format="JPEG", quality=84, optimize=True)
+                out_bytes = buf.getvalue()
+                out_mime = "image/jpeg"
+            except Exception as conv_err:
+                logger.warning(f"OG image JPEG conversion fallback ({slug_clean}): {conv_err}")
+
+            return Response(
+                content=out_bytes,
+                media_type=out_mime,
+                headers={
+                    "Cache-Control": "public, max-age=3600, s-maxage=3600",
+                    "Content-Length": str(len(out_bytes)),
+                    "Access-Control-Allow-Origin": "*",
+                }
+            )
+        except Exception as e:
+            logger.warning(f"Error decodificando portada base64 para OG ({slug_clean}): {e}")
+            return RedirectResponse(
+                url=CURATED_COVERS_BY_CATEGORY.get(reg.category_slug, DEFAULT_CURATED_COVER),
+                status_code=302
+            )
+
+    return RedirectResponse(url=_normalize_public_asset_url(cover), status_code=302)
 
 
 @router.api_route("/escaparate/render/{slug}", methods=["GET", "HEAD"], response_class=HTMLResponse)
@@ -3399,34 +3539,18 @@ def render_escaparate_page(slug: Optional[str] = None, request: Request = None, 
         )
 
     # Determinar imagen de portada de alta resolución
-    cover = (reg.cover_photo or "").strip()
-    if not cover and reg.microsite_data:
-        try:
-            mdata = json.loads(reg.microsite_data) if isinstance(reg.microsite_data, str) else reg.microsite_data
-            if isinstance(mdata, dict):
-                cover = (mdata.get("cover_photo") or "").strip()
-        except Exception:
-            pass
-    if not cover and reg.photos:
-        try:
-            photos_list = json.loads(reg.photos) if isinstance(reg.photos, str) else reg.photos
-            if isinstance(photos_list, list) and len(photos_list) > 0 and photos_list[0]:
-                cover = photos_list[0].strip()
-        except Exception:
-            pass
-    if not cover:
-        cover = CURATED_COVERS_BY_CATEGORY.get(reg.category_slug, DEFAULT_CURATED_COVER)
+    import hashlib
+    cover = _resolve_business_cover_raw(reg)
 
     cover_for_img = cover
     cover_for_og = cover
     if cover.startswith("data:image/"):
         cover_for_img = cover
-        cover_for_og = CURATED_COVERS_BY_CATEGORY.get(reg.category_slug, DEFAULT_CURATED_COVER)
-    elif cover.startswith("/"):
-        cover_for_img = f"https://www.epizentro.com{cover}"
-        cover_for_og = cover_for_img
-    elif not cover.startswith("http"):
-        cover_for_img = f"https://www.epizentro.com/{cover}"
+        cover_hash = hashlib.md5(cover.encode("utf-8")).hexdigest()[:10]
+        og_slug = reg.slug or reg.id
+        cover_for_og = f"https://www.epizentro.com/api/epicentro/og-image/{og_slug}?v={cover_hash}"
+    else:
+        cover_for_img = _normalize_public_asset_url(cover)
         cover_for_og = cover_for_img
 
     canonical_url = f"https://www.epizentro.com/natura/{reg.slug}" if reg.slug else f"https://www.epizentro.com/natura/negocio?id={reg.id}"
