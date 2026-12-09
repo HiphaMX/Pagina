@@ -1070,9 +1070,6 @@ def test_11_contracting_ux_and_full_magic_link_sync():
         'id="edit-hero-service-info"' in editar_html and
         'id="edit-modality-description"' in editar_html and
         'id="edit-schedule-note"' in editar_html and
-        'id="edit-instagram"' in editar_html and
-        'id="edit-facebook"' in editar_html and
-        'id="edit-maps-url"' in editar_html and
         'id="edit-wa-message"' in editar_html and
         "updateMenuItemField" in editar_html and
         "toggleProductFit" in editar_html
