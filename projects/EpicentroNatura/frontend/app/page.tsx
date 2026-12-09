@@ -1214,7 +1214,7 @@ export default function EpicentroNaturaCleanLight() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-mono font-extrabold uppercase tracking-wider border border-amber-400/40">
                     <Palette className="w-3.5 h-3.5" />
-                    <span>OFERTA DEL EPICENTRO</span>
+                    <span>OFERTA DEL EPIZENTRO</span>
                   </span>
                   <span className="text-[11px] font-bold text-amber-400/80 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">
                     Cartelera Abierta
@@ -1249,7 +1249,7 @@ export default function EpicentroNaturaCleanLight() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-[11px] font-mono font-extrabold uppercase tracking-wider border border-blue-400/40">
                     <Megaphone className="w-3.5 h-3.5" />
-                    <span>CANAL DE AVISOS COMUNITARIOS EPICENTRO</span>
+                    <span>AVISOS COMUNITARIOS</span>
                   </span>
                   <span className="text-[11px] font-bold text-blue-400/80 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">
                     Enlace Directo
