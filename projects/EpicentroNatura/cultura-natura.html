@@ -229,8 +229,44 @@
       </div>
     </div>
 
+    <!-- SECCIÓN DE CARTELERA CULTURAL -->
+    <section id="cartelera-section" class="space-y-6">
+      <!-- BOTONES DE FILTRO -->
+      <div class="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
+        <button onclick="setCategoryFilter('all')" id="btn-all" class="cat-filter-btn is-active shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
+          Todas
+        </button>
+        <button onclick="setCategoryFilter('Baile')" id="btn-baile" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
+          Baile
+        </button>
+        <button onclick="setCategoryFilter('Fitness')" id="btn-fitness" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
+          Fitness
+        </button>
+        <button onclick="setCategoryFilter('Deportes')" id="btn-deportes" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
+          Deportes
+        </button>
+        <button onclick="setCategoryFilter('Arte')" id="btn-arte" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
+          Arte
+        </button>
+        <button onclick="setCategoryFilter('Música')" id="btn-musica" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
+          Música
+        </button>
+        <button onclick="setCategoryFilter('Bienestar')" id="btn-bienestar" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
+          Bienestar
+        </button>
+        <button onclick="setCategoryFilter('Eventos')" id="btn-eventos" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
+          Eventos
+        </button>
+      </div>
+
+      <!-- GRID DE EVENTOS CULTURALES -->
+      <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Generado dinámicamente por JavaScript -->
+      </div>
+    </section>
+
     <!-- SECCIÓN EDITORIAL & BLOG: COMUNIDAD NATURA -->
-    <section id="vida-en-comunidad" class="space-y-6 pt-2">
+    <section id="vida-en-comunidad" class="space-y-6 pt-4">
       <span id="cronicas-section" class="sr-only"></span>
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-snow-400 pb-4">
         <div class="space-y-1">
@@ -265,44 +301,6 @@
         <div class="col-span-full py-8 text-center text-xs text-slate-400">
           Cargando publicaciones de la comunidad...
         </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN DE CARTELERA CULTURAL -->
-    <section id="cartelera-section" class="space-y-6">
-      
-
-      <!-- BOTONES DE FILTRO -->
-      <div class="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
-        <button onclick="setCategoryFilter('all')" id="btn-all" class="cat-filter-btn is-active shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
-          Todas
-        </button>
-        <button onclick="setCategoryFilter('Baile')" id="btn-baile" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
-          Baile
-        </button>
-        <button onclick="setCategoryFilter('Fitness')" id="btn-fitness" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
-          Fitness
-        </button>
-        <button onclick="setCategoryFilter('Deportes')" id="btn-deportes" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
-          Deportes
-        </button>
-        <button onclick="setCategoryFilter('Arte')" id="btn-arte" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
-          Arte
-        </button>
-        <button onclick="setCategoryFilter('Música')" id="btn-musica" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
-          Música
-        </button>
-        <button onclick="setCategoryFilter('Bienestar')" id="btn-bienestar" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
-          Bienestar
-        </button>
-        <button onclick="setCategoryFilter('Eventos')" id="btn-eventos" class="cat-filter-btn shrink-0 whitespace-nowrap cursor-pointer px-4 py-2 rounded-full text-xs font-extrabold border transition-all">
-          Eventos
-        </button>
-      </div>
-
-      <!-- GRID DE EVENTOS CULTURALES -->
-      <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Generado dinámicamente por JavaScript -->
       </div>
     </section>
 
