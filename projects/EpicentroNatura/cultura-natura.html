@@ -638,53 +638,44 @@
         const whatsappUrl = `https://wa.me/${waDigits}?text=${whatsappMsg}`;
 
         return `
-          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950/95 to-slate-900 border-2 border-amber-400/70 flex flex-col justify-between shadow-xl hover:shadow-2xl hover:border-amber-300 transition-all group text-white">
-            <div>
-              ${sc.cover ? `
-                <a href="${showcaseUrl}" class="block relative aspect-[16/9] overflow-hidden bg-slate-900">
-                  <img src="${sc.cover}" alt="${sc.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
-                  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent"></div>
-                  <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
-                    <span class="px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-sm text-amber-200 border border-amber-400/40 text-[10px] font-extrabold uppercase tracking-wider">
-                      ${sc.category}
-                    </span>
-                  </div>
-                </a>
-              ` : ""}
+          <div class="relative overflow-hidden rounded-3xl min-h-[300px] bg-slate-950 border-2 border-amber-400/70 flex flex-col justify-between shadow-xl hover:shadow-2xl hover:border-amber-300 transition-all group text-white">
+            ${sc.cover ? `
+              <img src="${sc.cover}" alt="${sc.title}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/35"></div>
+            ` : `
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900"></div>
+            `}
 
-              <div class="p-6 sm:p-7 space-y-3">
-                ${!sc.cover ? `
-                  <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="px-2.5 py-1 rounded-full bg-white/10 text-amber-200 border border-amber-400/30 text-[10px] font-extrabold uppercase tracking-wider">
-                      ${sc.category}
-                    </span>
-                  </div>
-                ` : ""}
+            <div class="relative z-10 p-6 flex flex-col justify-between h-full gap-4">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-slate-950/70 backdrop-blur-sm text-amber-200 border border-amber-400/40 text-[10px] font-extrabold uppercase tracking-wider">
+                    ${sc.category}
+                  </span>
+                </div>
 
-                <h3 class="text-xl font-black text-white group-hover:text-amber-300 transition-colors leading-snug">
+                <h3 class="text-xl font-black text-white group-hover:text-amber-300 transition-colors leading-snug drop-shadow-sm">
                   <a href="${showcaseUrl}">${sc.title}</a>
                 </h3>
 
-                <p class="text-xs text-slate-300 leading-relaxed line-clamp-2">
+                <p class="text-xs text-slate-200 leading-relaxed line-clamp-2 drop-shadow-xs">
                   ${sc.description}
                 </p>
 
-                <div class="pt-3 border-t border-white/10 text-xs text-slate-300">
-                  <div class="flex items-center gap-2">
+                <div class="pt-1 text-xs text-slate-200">
+                  <div class="flex items-center gap-1.5">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
-                    <span class="font-semibold text-slate-200">${sc.location}</span>
+                    <span class="font-semibold text-white/95 truncate">${sc.location}</span>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div class="p-6 sm:p-7 pt-0 mt-2">
-              <div class="pt-4 border-t border-white/10 flex items-center gap-2">
-                <a href="${showcaseUrl}" class="flex-1 py-3.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-all shadow-md active:scale-95 flex items-center justify-center gap-2">
+              <div class="pt-4 border-t border-white/15 flex items-center gap-2">
+                <a href="${showcaseUrl}" class="flex-1 py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-all shadow-md active:scale-95 flex items-center justify-center gap-2">
                   <span>Ver Escaparate</span>
                   <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
-                <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-400/30 transition-all" title="Enviar WhatsApp directo">
+                <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-slate-950/70 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-400/40 backdrop-blur-sm transition-all" title="Enviar WhatsApp directo">
                   <i data-lucide="message-circle" class="w-4 h-4"></i>
                 </a>
               </div>
