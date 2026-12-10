@@ -655,9 +655,11 @@
       const schedHours = document.getElementById("hero-schedule-hours");
       if (schedInfo) schedInfo.textContent = `Horario: ${scheduleStr}`;
       if (schedDesc) {
-        const noteText = customScheduleNote || (isServiceCategory
-          ? "Citas y consultas por WhatsApp activas todo el día"
-          : "Pedidos por WhatsApp activos todo el día");
+        const noteText = customScheduleNote || (isCulturalShowcase
+          ? "Informes e inscripciones por WhatsApp"
+          : (isServiceCategory
+            ? "Citas y consultas por WhatsApp activas todo el día"
+            : "Pedidos por WhatsApp activos todo el día"));
         schedDesc.textContent = `${scheduleStr} (${noteText}).`;
       }
       if (schedHours) {
@@ -668,7 +670,10 @@
       const serviceInfoEl = document.getElementById("hero-service-info");
       const serviceIconRow = document.getElementById("hero-service-info-row");
       const customHeroService = mdata && mdata.hero_service_info ? String(mdata.hero_service_info).trim() : "";
-      if (serviceInfoEl) {
+      if (isCulturalShowcase && serviceIconRow && !customHeroService) {
+        serviceIconRow.classList.add("hidden");
+      } else if (serviceInfoEl) {
+        if (serviceIconRow) serviceIconRow.classList.remove("hidden");
         const isDelivAvailable = isDelivAvailableGlobal;
         let chosenIcon = "truck";
         if (customHeroService) {
@@ -708,6 +713,8 @@
       if (secCobEl) {
         if (customCob) {
           secCobEl.textContent = customCob;
+        } else if (isCulturalShowcase) {
+          secCobEl.textContent = "Ideal si vives en o cerca de Natura Bosque Residencial, Los Robles, Luna Bosque, El Fortín y zona Mariano Otero.";
         } else if (reg.coto_only_delivery && isDelivAvailableGlobal) {
           secCobEl.textContent = `Entregas directas a domicilio únicamente dentro de ${reg.coto_address || "su coto"}. Vecinos de otros cotos o fraccionamientos pueden hacer pedido para recoger en caseta de acceso.`;
         } else if (isServiceCategory) {
@@ -727,6 +734,8 @@
       if (secModEl) {
         if (customModalityDesc) {
           secModEl.textContent = customModalityDesc;
+        } else if (isCulturalShowcase) {
+          secModEl.textContent = "Atención directamente en nuestra sede. No contamos con clases virtuales.";
         } else if (!isDelivAvailableGlobal) {
           secModEl.textContent = "Atención y consumo directamente en nuestro local establecido. No contamos con servicio a domicilio.";
         } else if (reg.coto_only_delivery) {
@@ -740,7 +749,10 @@
       const waBtn = document.getElementById("hero-whatsapp-btn");
       if (waBtn) {
         const customWaMsg = mdata && mdata.whatsapp_message ? String(mdata.whatsapp_message).trim() : "";
-        const waMsg = encodeURIComponent(customWaMsg || `Hola ${bName}, vi su página en Epizentro Natura y me gustaría solicitar información / hacer un pedido.`);
+        const defaultWaMsg = isCulturalShowcase
+          ? `Hola ${bName}, vi su espacio en Epizentro Natura y me gustaría solicitar información sobre las clases.`
+          : `Hola ${bName}, vi su página en Epizentro Natura y me gustaría solicitar información / hacer un pedido.`;
+        const waMsg = encodeURIComponent(customWaMsg || defaultWaMsg);
         waBtn.href = `https://wa.me/52${cleanWa}?text=${waMsg}`;
       }
       const phoneBtn = document.getElementById("hero-phone-btn");

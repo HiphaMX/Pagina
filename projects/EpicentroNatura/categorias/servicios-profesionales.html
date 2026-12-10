@@ -2015,6 +2015,77 @@
         const theme = (typeof CATEGORY_THEMES !== "undefined" && CATEGORY_THEMES[b.category_slug || (typeof currentCategory !== "undefined" && currentCategory && currentCategory.slug)]) ? CATEGORY_THEMES[b.category_slug || (typeof currentCategory !== "undefined" && currentCategory && currentCategory.slug)] : (typeof CATEGORY_THEMES !== "undefined" ? CATEGORY_THEMES["comida-delivery"] : null);
         const ctaButtonHtml = buildBusinessActionButtons(b, theme);
 
+        const normCardName = String(b.name || "").toLowerCase();
+        const isValenciaCard = (b.id === "be9eb029-1bb2-4a50-a9fa-d3de2f9e9322") || normCardName.includes("valencia servicios") || normCardName.includes("valenciaservicios");
+        const isBasicCard = isValenciaCard || (b.payment_status === "free_basic") || (b.payment_status === "basic_approved") || (b.has_microsite === false);
+
+        if (!isBasicCard) {
+          const isSubfolderPath = window.location.pathname.includes("/categorias/");
+          let rawCover = b.cover_photo || (b.microsite_data && b.microsite_data.cover_photo) || (b.photos && b.photos[0]) || "";
+          if (rawCover && rawCover.startsWith("Assets/")) {
+            rawCover = (isSubfolderPath ? "../" : "") + rawCover;
+          }
+          const rawWebCard = String(b.website || "").trim();
+          let showcaseHref = "";
+          if (rawWebCard && (rawWebCard.endsWith(".html") || rawWebCard.startsWith("/natura/"))) {
+            showcaseHref = rawWebCard.startsWith("/") ? rawWebCard : ((isSubfolderPath ? "../" : "") + rawWebCard);
+          } else {
+            const targetSlug = b.slug || b.id;
+            showcaseHref = window.location.protocol === "file:"
+              ? ((isSubfolderPath ? "../" : "") + "negocio.html?id=" + encodeURIComponent(b.id))
+              : ("/natura/" + encodeURIComponent(targetSlug));
+          }
+          const cleanWaCard = String(b.whatsapp || b.phone || "3336762545").replace(/\D/g, "");
+          const waFullCard = cleanWaCard.length === 10 ? "52" + cleanWaCard : cleanWaCard;
+          const waUrlCard = `https://wa.me/${waFullCard}?text=${encodeURIComponent(`Hola ${b.name}, los encontré en Epizentro Natura y me gustaría solicitar informes.`)}`;
+
+          return `
+            <div class="relative overflow-hidden rounded-3xl min-h-[300px] bg-slate-950 border-2 border-amber-400/70 flex flex-col justify-between shadow-xl hover:shadow-2xl hover:border-amber-300 transition-all group text-white">
+              ${rawCover ? `
+                <img src="${rawCover}" alt="${escapeHtml(b.name || '')}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/35"></div>
+              ` : `
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900"></div>
+              `}
+
+              <div class="relative z-10 p-6 flex flex-col justify-between h-full gap-4">
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-1 rounded-full bg-slate-950/70 backdrop-blur-sm text-amber-200 border border-amber-400/40 text-[10px] font-extrabold uppercase tracking-wider">
+                      ${b.subcategory_label || b.category_label}
+                    </span>
+                  </div>
+
+                  <h3 class="text-xl font-black text-white group-hover:text-amber-300 transition-colors leading-snug drop-shadow-sm">
+                    <a href="${showcaseHref}">${b.name}</a>
+                  </h3>
+
+                  <p class="text-xs text-slate-200 leading-relaxed line-clamp-2 drop-shadow-xs">
+                    ${b.description || ""}
+                  </p>
+
+                  <div class="pt-1 text-xs text-slate-200">
+                    <div class="flex items-center gap-1.5">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                      <span class="font-semibold text-white/95 truncate">${b.address || b.community_name || "Natura Bosque Residencial"}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-4 border-t border-white/15 flex items-center gap-2">
+                  <a href="${showcaseHref}" class="flex-1 py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-all shadow-md active:scale-95 flex items-center justify-center gap-2">
+                    <span>Ver Más</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </a>
+                  <a href="${waUrlCard}" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl bg-slate-950/70 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-400/40 backdrop-blur-sm transition-all" title="Enviar WhatsApp directo">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
         return `
           <div class="p-6 rounded-3xl bg-white border border-snow-400 hover:border-brand-emerald shadow-rappi-card hover:shadow-rappi-hover transition-all flex flex-col justify-between group">
             <div class="space-y-3">
