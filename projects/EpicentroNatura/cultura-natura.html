@@ -547,22 +547,66 @@
       }
     ];
 
+    let CULTURAL_SHOWCASES = [];
     let currentCategory = "all";
 
+    function inferCulturalCategory(biz) {
+      const sub = (biz.subcategory_label || biz.subcategory_slug || "").trim().toLowerCase();
+      if (sub.includes("baile")) return "Baile";
+      if (sub.includes("fitness")) return "Fitness";
+      if (sub.includes("deporte") || sub.includes("karate") || sub.includes("dojo") || sub.includes("artes marciales") || sub.includes("futbol")) return "Deportes";
+      if (sub.includes("arte") || sub.includes("foto") || sub.includes("pintura")) return "Arte";
+      if (sub.includes("música") || sub.includes("musica")) return "Música";
+      if (sub.includes("bienestar") || sub.includes("yoga") || sub.includes("medit")) return "Bienestar";
+      if (sub.includes("evento")) return "Eventos";
+      return "Deportes";
+    }
+
+    async function fetchCulturalShowcases() {
+      try {
+        const res = await fetch(`/api/epicentro/businesses/active?_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const list = await res.json();
+        CULTURAL_SHOWCASES = (Array.isArray(list) ? list : [])
+          .filter(b => b && (b.category_slug === "cultura-natura" || b.category_slug === "cultura-deportes") && b.payment_status !== "free_basic")
+          .map(b => ({
+            id: b.id,
+            slug: b.slug,
+            title: b.business_name,
+            category: inferCulturalCategory(b),
+            datetime: b.opening_hours || "Consultar horarios en escaparate",
+            location: b.coto_address || "Natura Bosque Residencial",
+            description: b.description || "Escaparate Cultural verificado en Epizentro Natura.",
+            cover: b.cover_photo || "",
+            whatsapp: (b.whatsapp || b.phone || "3333883199").replace(/\D/g, ""),
+            isShowcase: true
+          }));
+        renderEvents();
+      } catch (err) {
+        console.warn("Nota consultando escaparates culturales:", err);
+      }
+    }
+
     function renderEvents() {
-      const filtered = currentCategory === "all" 
-        ? CULTURAL_EVENTS 
+      const filteredShowcases = currentCategory === "all"
+        ? CULTURAL_SHOWCASES
+        : CULTURAL_SHOWCASES.filter(e => e.category === currentCategory);
+
+      const filteredSimple = currentCategory === "all"
+        ? CULTURAL_EVENTS
         : CULTURAL_EVENTS.filter(e => e.category === currentCategory);
+
+      const totalCount = filteredShowcases.length + filteredSimple.length;
 
       const countBadge = document.getElementById("events-count-badge");
       if (countBadge) {
-        countBadge.textContent = `${filtered.length} clase${filtered.length === 1 ? '' : 's'} activa${filtered.length === 1 ? '' : 's'}`;
+        countBadge.textContent = `${totalCount} actividad${totalCount === 1 ? '' : 'es'} activa${totalCount === 1 ? '' : 's'}`;
       }
 
       const grid = document.getElementById("events-grid");
       if (!grid) return;
 
-      if (filtered.length === 0) {
+      if (totalCount === 0) {
         grid.innerHTML = `
           <div class="col-span-full bg-white rounded-3xl border border-snow-400 p-12 text-center">
             <i data-lucide="palette" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
@@ -574,7 +618,81 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(ev => {
+      const showcaseCardsHtml = filteredShowcases.map(sc => {
+        const showcaseUrl = sc.slug ? `/natura/${encodeURIComponent(sc.slug)}` : "#";
+        const waDigits = sc.whatsapp.length === 10 ? `52${sc.whatsapp}` : sc.whatsapp;
+        const whatsappMsg = encodeURIComponent(`Hola ${sc.title}, vi su Escaparate Cultural en Epizentro Natura y me gustaría recibir informes.`);
+        const whatsappUrl = `https://wa.me/${waDigits}?text=${whatsappMsg}`;
+
+        return `
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950/95 to-slate-900 border-2 border-amber-400/70 flex flex-col justify-between shadow-xl hover:shadow-2xl hover:border-amber-300 transition-all group text-white">
+            <div>
+              ${sc.cover ? `
+                <a href="${showcaseUrl}" class="block relative aspect-[16/9] overflow-hidden bg-slate-900">
+                  <img src="${sc.cover}" alt="${sc.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent"></div>
+                  <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-md">
+                      <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+                      <span>Escaparate Cultural</span>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-sm text-amber-200 border border-amber-400/40 text-[10px] font-bold">
+                      ${sc.category}
+                    </span>
+                  </div>
+                </a>
+              ` : ""}
+
+              <div class="p-6 sm:p-7 space-y-3">
+                ${!sc.cover ? `
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">
+                      <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+                      <span>Escaparate Cultural</span>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-white/10 text-amber-200 border border-amber-400/30 text-[10px] font-bold">
+                      ${sc.category}
+                    </span>
+                  </div>
+                ` : ""}
+
+                <h3 class="text-xl font-black text-white group-hover:text-amber-300 transition-colors leading-snug">
+                  <a href="${showcaseUrl}">${sc.title}</a>
+                </h3>
+
+                <p class="text-xs text-slate-300 leading-relaxed line-clamp-3">
+                  ${sc.description}
+                </p>
+
+                <div class="pt-3 border-t border-white/10 space-y-2 text-xs text-slate-300">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                    <span class="font-bold text-white">${sc.datetime}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                    <span class="font-semibold text-slate-200">${sc.location}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-7 pt-0 mt-2">
+              <div class="pt-4 border-t border-white/10 flex items-center gap-2">
+                <a href="${showcaseUrl}" class="flex-1 py-3.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-all shadow-md active:scale-95 flex items-center justify-center gap-2">
+                  <span>Ver Escaparate</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+                <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-400/30 transition-all" title="Enviar WhatsApp directo">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const simpleCardsHtml = filteredSimple.map(ev => {
         const whatsappMsg = encodeURIComponent(`Hola, me interesa pedir más información sobre la clase de ${ev.title} en Casa de la Cultura`);
         const whatsappUrl = `https://wa.me/523333883199?text=${whatsappMsg}`;
 
@@ -616,6 +734,8 @@
           </div>
         `;
       }).join("");
+
+      grid.innerHTML = showcaseCardsHtml + simpleCardsHtml;
 
       lucide.createIcons();
     }
@@ -825,6 +945,7 @@
     // INICIALIZACIÓN
     window.addEventListener("DOMContentLoaded", () => {
       fetchArticlesFeed();
+      fetchCulturalShowcases();
       renderEvents();
 
       // Cerrar modal al hacer clic en el backdrop

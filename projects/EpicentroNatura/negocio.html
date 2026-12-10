@@ -561,14 +561,21 @@
       const twDesc = document.getElementById("tw-desc");
       if (twDesc) twDesc.setAttribute("content", shareDescText);
 
-      // 4. Categoría y Topbar back link
+      // 4. Categoría y Topbar back link (soporte nativo para Escaparate Cultural)
       const catSlug = reg.category_slug || "comida-delivery";
+      const isCulturalShowcase = (catSlug === "cultura-natura" || catSlug === "cultura-deportes");
       const backLink = document.getElementById("topbar-back-link");
       const backText = document.getElementById("topbar-back-text");
       const footerCat = document.getElementById("footer-cat-link");
-      if (backLink) backLink.href = `categoria.html?cat=${catSlug}`;
-      if (footerCat) footerCat.href = `categoria.html?cat=${catSlug}`;
-      if (backText) backText.textContent = `Volver a ${reg.category_label || "Categoría"}`;
+      if (isCulturalShowcase) {
+        if (backLink) backLink.href = "cultura-natura.html";
+        if (footerCat) footerCat.href = "cultura-natura.html";
+        if (backText) backText.textContent = "Volver a Cultura Natura";
+      } else {
+        if (backLink) backLink.href = `categoria.html?cat=${catSlug}`;
+        if (footerCat) footerCat.href = `categoria.html?cat=${catSlug}`;
+        if (backText) backText.textContent = `Volver a ${reg.category_label || "Categoría"}`;
+      }
 
       // 5. Portada / Cover (sin reasignar src si ya coincide para evitar parpadeo) + Punto focal
       const coverPhoto = reg.cover_photo || (mdata && mdata.cover_photo);
