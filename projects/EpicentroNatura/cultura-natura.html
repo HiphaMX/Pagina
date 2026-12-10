@@ -630,11 +630,7 @@
                   <img src="${sc.cover}" alt="${sc.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
                   <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent"></div>
                   <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow-md">
-                      <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
-                      <span>Escaparate Cultural</span>
-                    </span>
-                    <span class="px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-sm text-amber-200 border border-amber-400/40 text-[10px] font-bold">
+                    <span class="px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-sm text-amber-200 border border-amber-400/40 text-[10px] font-extrabold uppercase tracking-wider">
                       ${sc.category}
                     </span>
                   </div>
@@ -644,11 +640,7 @@
               <div class="p-6 sm:p-7 space-y-3">
                 ${!sc.cover ? `
                   <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">
-                      <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
-                      <span>Escaparate Cultural</span>
-                    </span>
-                    <span class="px-2.5 py-1 rounded-full bg-white/10 text-amber-200 border border-amber-400/30 text-[10px] font-bold">
+                    <span class="px-2.5 py-1 rounded-full bg-white/10 text-amber-200 border border-amber-400/30 text-[10px] font-extrabold uppercase tracking-wider">
                       ${sc.category}
                     </span>
                   </div>
@@ -658,15 +650,11 @@
                   <a href="${showcaseUrl}">${sc.title}</a>
                 </h3>
 
-                <p class="text-xs text-slate-300 leading-relaxed line-clamp-3">
+                <p class="text-xs text-slate-300 leading-relaxed line-clamp-2">
                   ${sc.description}
                 </p>
 
-                <div class="pt-3 border-t border-white/10 space-y-2 text-xs text-slate-300">
-                  <div class="flex items-center gap-2">
-                    <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
-                    <span class="font-bold text-white">${sc.datetime}</span>
-                  </div>
+                <div class="pt-3 border-t border-white/10 text-xs text-slate-300">
                   <div class="flex items-center gap-2">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
                     <span class="font-semibold text-slate-200">${sc.location}</span>
