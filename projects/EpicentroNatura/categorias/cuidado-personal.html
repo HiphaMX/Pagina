@@ -1994,7 +1994,7 @@
           const waUrlCard = `https://wa.me/${waFullCard}?text=${encodeURIComponent(`Hola ${b.name}, los encontré en Epizentro Natura y me gustaría solicitar informes.`)}`;
 
           return `
-            <div class="relative overflow-hidden rounded-3xl min-h-[300px] bg-slate-950 border-2 border-amber-400/70 flex flex-col justify-between shadow-xl hover:shadow-2xl hover:border-amber-300 transition-all group text-white">
+            <div class="relative overflow-hidden rounded-3xl min-h-[300px] bg-slate-950 border-2 border-transparent flex flex-col justify-between shadow-xl hover:shadow-2xl hover:border-amber-400 transition-all group text-white">
               ${rawCover ? `
                 <img src="${rawCover}" alt="${escapeHtml(b.name || '')}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
                 <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/35"></div>

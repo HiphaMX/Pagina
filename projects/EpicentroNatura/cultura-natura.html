@@ -496,7 +496,7 @@
         title: "Baile Trend & Ritmos Modernos",
         category: "Baile",
         datetime: "Miércoles · 19:00 a 20:00 hrs",
-        location: "Casa de la Cultura",
+        location: "Casa de la Cultura Natura",
         description: "Clases dinámicas de ritmos urbanos, coreografías en tendencia y expresión corporal para jóvenes y adultos.",
         cost: "$60 MXN individual / $100 MXN pareja",
         badgeColor: "bg-purple-100 text-purple-800 border-purple-300"
@@ -506,7 +506,7 @@
         title: "Fútbol Infantil (Categoría 4 a 7 años)",
         category: "Deportes",
         datetime: "Viernes · 17:00 a 18:30 hrs",
-        location: "Casa de la Cultura",
+        location: "Casa de la Cultura Natura",
         description: "Iniciación formativa, coordinación motriz, desarrollo técnico de control de balón y compañerismo en equipo.",
         cost: "Consultar informes al WhatsApp",
         badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-300"
@@ -516,7 +516,7 @@
         title: "Latin Fit & Acondicionamiento Físico",
         category: "Fitness",
         datetime: "Martes y Jueves · 08:00 a 09:00 hrs",
-        location: "Casa de la Cultura",
+        location: "Casa de la Cultura Natura",
         description: "Activación física matutina al ritmo de música latina, cardio, tonificación muscular y movilidad articular.",
         cost: "$50 MXN por sesión",
         badgeColor: "bg-rose-100 text-rose-800 border-rose-300"
@@ -526,7 +526,7 @@
         title: "Meditación & Sesiones de Respiración",
         category: "Bienestar",
         datetime: "Sábados · 10:00 a 11:30 hrs",
-        location: "Casa de la Cultura",
+        location: "Casa de la Cultura Natura",
         description: "Sesión de relajación guiada, técnicas de respiración consciente (pranayama) y mindfulness para reducir el estrés.",
         cost: "Consultar informes al WhatsApp",
         badgeColor: "bg-cyan-100 text-cyan-800 border-cyan-300"
@@ -536,7 +536,7 @@
         title: "Taller de Música: Guitarra y Teclado",
         category: "Música",
         datetime: "Sábados · 11:30 a 13:00 hrs",
-        location: "Casa de la Cultura",
+        location: "Casa de la Cultura Natura",
         description: "Iniciación instrumental, lectura de acordes, ritmo y ensambles prácticos para principiantes e intermedios.",
         cost: "Consultar informes al WhatsApp",
         badgeColor: "bg-indigo-100 text-indigo-800 border-indigo-300"
@@ -627,7 +627,7 @@
           const whatsappUrl = `https://wa.me/${waDigits}?text=${whatsappMsg}`;
 
           return `
-            <div class="relative overflow-hidden rounded-3xl min-h-[300px] bg-slate-950 border-2 border-amber-400/70 flex flex-col justify-between shadow-xl hover:shadow-2xl hover:border-amber-300 transition-all group text-white">
+            <div class="relative overflow-hidden rounded-3xl min-h-[300px] bg-slate-950 border-2 border-transparent flex flex-col justify-between shadow-xl hover:shadow-2xl hover:border-amber-400 transition-all group text-white">
               ${sc.cover ? `
                 <img src="${sc.cover}" alt="${sc.title}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
                 <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/35"></div>
@@ -701,7 +701,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                   <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
-                  <span class="font-semibold text-slate-700">Casa de la Cultura</span>
+                  <span class="font-semibold text-slate-700">${ev.location || "Casa de la Cultura Natura"}</span>
                 </div>
               </div>
             </div>
