@@ -657,16 +657,6 @@
       "has": [
         {
           "type": "host",
-          "value": "^(www\\.)?healthyice\\.mx$"
-        }
-      ],
-      "dest": "/projects/HealthyIce/public/$1"
-    },
-    {
-      "src": "/(llms\\.txt|robots\\.txt)",
-      "has": [
-        {
-          "type": "host",
           "value": "^(www\\.)?uro-oncology\\.com\\.mx$"
         }
       ],

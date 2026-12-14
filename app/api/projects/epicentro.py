@@ -11,8 +11,8 @@ from typing import List, Optional, Union
 from pydantic import BaseModel, EmailStr
 from fastapi import APIRouter, Depends, HTTPException, Header, Query, status, Request, BackgroundTasks
 from fastapi.responses import HTMLResponse, Response, RedirectResponse
-from sqlalchemy import func, text
-from sqlalchemy.orm import Session
+from sqlalchemy import case, func, text
+from sqlalchemy.orm import Session, defer
 
 from app.core.database import get_db
 from app.core.config import settings
@@ -34,8 +34,75 @@ ADMIN_SECRET = (
 ).strip()
 
 
+_ENSURED_SCHEMA_BINDS = set()
+_SEEDED_COUPONS_BINDS = set()
+_SEEDED_SHOWCASES_BINDS = set()
+_UNSET = object()
+
+
+def _is_postgres_session(db: Session) -> bool:
+    try:
+        return bool(db and db.bind and "postgres" in str(db.bind.url).lower())
+    except Exception:
+        return False
+
+
+def _defer_heavy_reg_columns():
+    return (
+        defer(EpicentroRegistration.cover_photo),
+        defer(EpicentroRegistration.photos),
+        defer(EpicentroRegistration.microsite_data),
+    )
+
+
+def _lightweight_reg_query(db: Session):
+    """
+    En PostgreSQL (Neon), reemplaza blobs data:image/*;base64 en el servidor SQL antes de enviar
+    por red, reduciendo el egress por consulta de ~6.6 MB a ~15 KB.
+    En SQLite (local/tests), devuelve la consulta ORM estándar.
+    """
+    if _is_postgres_session(db):
+        cover_expr = case(
+            (
+                EpicentroRegistration.cover_photo.like("data:image/%"),
+                func.concat("__B64__:", func.left(func.md5(EpicentroRegistration.cover_photo), 10)),
+            ),
+            else_=EpicentroRegistration.cover_photo,
+        ).label("cover_light")
+        photos_expr = func.regexp_replace(
+            func.coalesce(EpicentroRegistration.photos, ""),
+            r'data:image/[^"]+',
+            "__B64__",
+            "g",
+        ).label("photos_light")
+        microsite_expr = func.regexp_replace(
+            func.coalesce(EpicentroRegistration.microsite_data, ""),
+            r'data:image/[^"]+',
+            "__B64__",
+            "g",
+        ).label("microsite_light")
+        microsite_hash_expr = func.left(
+            func.md5(func.coalesce(EpicentroRegistration.microsite_data, "")),
+            10,
+        ).label("microsite_hash")
+        return (
+            db.query(
+                EpicentroRegistration,
+                cover_expr,
+                photos_expr,
+                microsite_expr,
+                microsite_hash_expr,
+            ).options(*_defer_heavy_reg_columns()),
+            True,
+        )
+    return db.query(EpicentroRegistration), False
+
+
 def ensure_epicentro_schema(db: Session):
     """Garantiza de forma idempotente que las columnas recién agregadas existan en la tabla."""
+    bind_key = id(db.bind) if (db and db.bind) else None
+    if bind_key and bind_key in _ENSURED_SCHEMA_BINDS:
+        return
     try:
         from sqlalchemy import text
         engine_str = str(db.bind.url).lower() if (db and db.bind) else ""
@@ -129,7 +196,7 @@ def ensure_epicentro_schema(db: Session):
 
         # Migración automática de slugs para comercios existentes sin slug
         try:
-            unslugged = db.query(EpicentroRegistration).filter(
+            unslugged = db.query(EpicentroRegistration).options(*_defer_heavy_reg_columns()).filter(
                 (EpicentroRegistration.slug == None) | (EpicentroRegistration.slug == "")
             ).all()
             if unslugged:
@@ -142,6 +209,9 @@ def ensure_epicentro_schema(db: Session):
                 db.rollback()
             except Exception:
                 pass
+
+        if bind_key:
+            _ENSURED_SCHEMA_BINDS.add(bind_key)
 
     except Exception as e:
         logger.warning(f"Nota en verificación de esquema epicentro: {e}")
@@ -1075,8 +1145,11 @@ LEGACY_UNUSED_50_COUPONS = [
 VALID_COUPON_CODES = {}
 
 
-def seed_courtesy_coupons(db: Session):
+def seed_courtesy_coupons(db: Session, force: bool = False):
     """Garantiza que los códigos oficiales de cortesía (100%) y tarifa preferencial Escaparate ($299 MXN) existan en la base de datos."""
+    bind_key = id(db.bind) if (db and db.bind) else None
+    if not force and bind_key and bind_key in _SEEDED_COUPONS_BINDS:
+        return
     try:
         ensure_epicentro_schema(db)
         # Retirar códigos NATURA50-* sin uso reemplazados por tarifa fija $299 MXN
@@ -1114,6 +1187,8 @@ def seed_courtesy_coupons(db: Session):
         if new_coupons:
             db.bulk_save_objects(new_coupons)
         db.commit()
+        if bind_key:
+            _SEEDED_COUPONS_BINDS.add(bind_key)
     except Exception as e:
         logger.warning(f"Nota al sembrar cupones de cortesía ({e})")
         try:
@@ -1497,7 +1572,7 @@ def verify_registration_phone(
     if verify_all and (reg.phone or reg.whatsapp):
         clean_p = re.sub(r"\D", "", reg.phone or "")[-10:]
         clean_w = re.sub(r"\D", "", reg.whatsapp or "")[-10:]
-        all_regs = db.query(EpicentroRegistration).filter(EpicentroRegistration.id != reg.id).all()
+        all_regs = db.query(EpicentroRegistration).options(*_defer_heavy_reg_columns()).filter(EpicentroRegistration.id != reg.id).all()
         for other in all_regs:
             o_p = re.sub(r"\D", "", other.phone or "")[-10:]
             o_w = re.sub(r"\D", "", other.whatsapp or "")[-10:]
@@ -1854,7 +1929,7 @@ def purge_test_registrations(
     ensure_epicentro_schema(db)
     test_keywords = ["%pizzería di vico%", "%di vico%", "%tacos el roble%", "%la pizzería del bosque%", "%test%", "%prueba%"]
     deleted_count = 0
-    all_regs = db.query(EpicentroRegistration).all()
+    all_regs = db.query(EpicentroRegistration).options(*_defer_heavy_reg_columns()).all()
     for reg in all_regs:
         if reg.id in ("reg-chile-chillon", "reg-botica-silvestre", "ac02b6c2-624e-407f-bcfc-7d736dbcbd83", "18315325-717f-4072-86b0-cab5300e0d3f"):
             continue
@@ -1886,8 +1961,11 @@ def purge_test_registrations(
 
 
 
-def seed_official_showcases(db: Session):
+def seed_official_showcases(db: Session, force: bool = False):
     """Garantiza que Botica Silvestre y Chile Chillón existan como comercios verificados y activos con sus micrositios oficiales."""
+    bind_key = id(db.bind) if (db and db.bind) else None
+    if not force and bind_key and bind_key in _SEEDED_SHOWCASES_BINDS:
+        return
     try:
         seed_courtesy_coupons(db)
         BOTICA_DATA = {
@@ -2535,6 +2613,9 @@ def seed_official_showcases(db: Session):
             if updated:
                 db.commit()
 
+        if bind_key:
+            _SEEDED_SHOWCASES_BINDS.add(bind_key)
+
     except Exception as e:
         logger.warning(f"Error seeding official showcases: {e}")
         try:
@@ -2550,18 +2631,34 @@ def _short_media_hash(val: str) -> str:
     return hashlib.md5(val.encode("utf-8")).hexdigest()[:10]
 
 
-def _build_lightweight_public_business(reg: EpicentroRegistration, include_products: bool = True) -> dict:
+def _build_lightweight_public_business(
+    reg: EpicentroRegistration,
+    include_products: bool = True,
+    cover_override=_UNSET,
+    photos_override=_UNSET,
+    microsite_override=_UNSET,
+    microsite_hash: Optional[str] = None,
+) -> dict:
     """
     Serializa un comercio para la API pública y SSR reemplazando blobs base64 (de varios MB)
     por URLs binarias HTTP cacheables (/api/epicentro/og-image/... y /api/epicentro/media/product/...).
     Reduce el payload de /businesses/active de ~6.6 MB a ~10 KB y /businesses/{slug} de ~3.6 MB a ~4 KB.
     """
-    data = _serialize_business_public_ssr(reg)
+    data = _serialize_business_public_ssr(
+        reg,
+        cover_override=cover_override,
+        photos_override=photos_override,
+        microsite_override=microsite_override,
+    )
     slug_key = (reg.slug or reg.id or "").strip()
 
-    # 1. Portada liviana
+    # 1. Portada liviana (soporta tanto data:image/* como marcador __B64__:<hash> precalculado en SQL)
     cp = (data.get("cover_photo") or "").strip()
-    if cp.startswith("data:image/"):
+    if cp.startswith("__B64__:"):
+        cp_hash = cp.split(":", 1)[1] or (microsite_hash or "v1")
+        cp_url = f"/api/epicentro/og-image/{slug_key}?v={cp_hash}"
+        data["cover_photo"] = cp_url
+    elif cp.startswith("data:image/"):
         cp_url = f"/api/epicentro/og-image/{slug_key}?v={_short_media_hash(cp)}"
         data["cover_photo"] = cp_url
     else:
@@ -2578,7 +2675,7 @@ def _build_lightweight_public_business(reg: EpicentroRegistration, include_produ
                     ps = str(p or "").strip()
                     if not ps:
                         continue
-                    if ps.startswith("data:image/"):
+                    if ps.startswith("data:image/") or ps == "__B64__" or ps.startswith("__B64__:"):
                         if cp_url and cp_url not in clean_plist:
                             clean_plist.append(cp_url)
                     else:
@@ -2594,7 +2691,9 @@ def _build_lightweight_public_business(reg: EpicentroRegistration, include_produ
             md = json.loads(raw_md) if isinstance(raw_md, str) else dict(raw_md)
             if isinstance(md, dict):
                 md_cp = (md.get("cover_photo") or "").strip()
-                if md_cp.startswith("data:image/"):
+                if md_cp.startswith("__B64__"):
+                    md["cover_photo"] = cp_url or f"/api/epicentro/og-image/{slug_key}?v={microsite_hash or 'v1'}"
+                elif md_cp.startswith("data:image/"):
                     md["cover_photo"] = f"/api/epicentro/og-image/{slug_key}?v={_short_media_hash(md_cp)}"
 
                 def _rewrite_products(prods, prefix="feat"):
@@ -2606,9 +2705,14 @@ def _build_lightweight_public_business(reg: EpicentroRegistration, include_produ
                             continue
                         p_copy = dict(prod)
                         ph = (p_copy.get("photo") or "").strip()
-                        if ph.startswith("data:image/"):
+                        if ph == "__B64__" or ph.startswith("__B64__:") or ph.startswith("data:image/"):
                             if include_products:
-                                p_copy["photo"] = f"/api/epicentro/media/product/{slug_key}/{idx}?src={prefix}&v={_short_media_hash(ph)}"
+                                v_hash = (
+                                    _short_media_hash(ph)
+                                    if ph.startswith("data:image/")
+                                    else (microsite_hash or "v1")
+                                )
+                                p_copy["photo"] = f"/api/epicentro/media/product/{slug_key}/{idx}?src={prefix}&v={v_hash}"
                             else:
                                 p_copy["photo"] = ""
                         out_prods.append(p_copy)
@@ -2629,26 +2733,48 @@ def _build_lightweight_public_business(reg: EpicentroRegistration, include_produ
     return data
 
 
+def _unpack_lightweight_row(row, is_pg_tuple: bool):
+    if row is None:
+        return None, _UNSET, _UNSET, _UNSET, None
+    if is_pg_tuple:
+        reg, cover_l, photos_l, microsite_l, mhash = row
+        return reg, cover_l, photos_l or None, microsite_l or None, mhash
+    return row, _UNSET, _UNSET, _UNSET, None
+
+
 @router.get("/businesses/active", response_model=List[BusinessPublicOut])
 def list_active_verified_businesses(response: Response, db: Session = Depends(get_db)):
-    """Retorna los comercios reales activos en formato ultra-ligero (~10 KB) para carga instantánea."""
+    """Retorna los comercios reales activos en formato ultra-ligero (~10 KB) sin descargar blobs Base64 desde Neon."""
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     response.headers["Pragma"] = "no-cache"
     response.headers["Expires"] = "0"
     ensure_epicentro_schema(db)
     seed_official_showcases(db)
-    results = (
-        db.query(EpicentroRegistration)
-        .filter(EpicentroRegistration.status == "active")
+    q, is_pg_tuple = _lightweight_reg_query(db)
+    rows = (
+        q.filter(EpicentroRegistration.status == "active")
         .order_by(func.lower(EpicentroRegistration.business_name).asc())
         .all()
     )
-    return [_build_lightweight_public_business(r, include_products=False) for r in results]
+    out = []
+    for row in rows:
+        reg, cov, phs, msd, mhash = _unpack_lightweight_row(row, is_pg_tuple)
+        out.append(
+            _build_lightweight_public_business(
+                reg,
+                include_products=False,
+                cover_override=cov,
+                photos_override=phs,
+                microsite_override=msd,
+                microsite_hash=mhash,
+            )
+        )
+    return out
 
 
 @router.get("/businesses/{slug_or_id}", response_model=BusinessPublicOut)
 def get_business_microsite(slug_or_id: str, response: Response, db: Session = Depends(get_db)):
-    """Retorna los datos de un comercio o micrositio por ID o slug para sincronización en vivo."""
+    """Retorna los datos de un comercio o micrositio por ID o slug para sincronización en vivo sin transferir blobs Base64."""
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     response.headers["Pragma"] = "no-cache"
     response.headers["Expires"] = "0"
@@ -2658,54 +2784,58 @@ def get_business_microsite(slug_or_id: str, response: Response, db: Session = De
     slug_clean = slug_or_id.strip().lower()
     slug_compact = slug_clean.replace("-", "").replace("_", "")
 
+    def _find_one(cond):
+        q, is_pg = _lightweight_reg_query(db)
+        return q.filter(cond).first(), is_pg
+
     # 1. Búsqueda directa por slug o slug compactado
-    reg = db.query(EpicentroRegistration).filter(
+    row, is_pg_tuple = _find_one(
         (EpicentroRegistration.slug == slug_clean) |
         (EpicentroRegistration.slug == slug_compact)
-    ).first()
+    )
 
     # 2. Búsqueda por ID exacto
-    if not reg:
-        reg = db.query(EpicentroRegistration).filter(EpicentroRegistration.id == slug_or_id).first()
-    if not reg:
+    if not row:
+        row, is_pg_tuple = _find_one(EpicentroRegistration.id == slug_or_id)
+    if not row:
         # 3. Búsqueda por ID con prefijo 'reg-'
-        reg = db.query(EpicentroRegistration).filter(EpicentroRegistration.id == f"reg-{slug_clean}").first()
+        row, is_pg_tuple = _find_one(EpicentroRegistration.id == f"reg-{slug_clean}")
 
     # 3. Aliases directos para comercios fundadores y micrositios oficiales
-    if not reg:
+    if not row:
         if slug_clean in ("chile-chillon", "chillon", "el-chile-chillon", "chilechillon", "elchilechillon"):
-            reg = db.query(EpicentroRegistration).filter(
+            row, is_pg_tuple = _find_one(
                 (EpicentroRegistration.business_name.ilike("%chill%")) |
                 (EpicentroRegistration.website.ilike("%chillon%")) |
                 (EpicentroRegistration.id == "reg-chile-chillon")
-            ).first()
+            )
         elif slug_clean in ("botica-silvestre", "botica", "boticasilvestre"):
-            reg = db.query(EpicentroRegistration).filter(
+            row, is_pg_tuple = _find_one(
                 (EpicentroRegistration.business_name.ilike("%botica%")) |
                 (EpicentroRegistration.website.ilike("%botica%")) |
                 (EpicentroRegistration.id == "reg-botica-silvestre")
-            ).first()
+            )
         elif slug_clean in ("amdi", "amdi-diseno-interior", "amdidiseniointerior", "amdi-diseno", "reg-amdi", "ac02b6c2-624e-407f-bcfc-7d736dbcbd83"):
-            reg = db.query(EpicentroRegistration).filter(
+            row, is_pg_tuple = _find_one(
                 (EpicentroRegistration.id == "ac02b6c2-624e-407f-bcfc-7d736dbcbd83") |
                 (EpicentroRegistration.id == "reg-amdi") |
                 (EpicentroRegistration.business_name.ilike("%amdi%")) |
                 (EpicentroRegistration.website.ilike("%amdi%"))
-            ).first()
+            )
 
     # 4. Búsqueda por coincidencia en website o nombre
-    if not reg:
+    if not row:
         slug_no_dash = slug_clean.replace("-", "")
         slug_spaces = slug_clean.replace("-", " ")
-        reg = db.query(EpicentroRegistration).filter(
+        row, is_pg_tuple = _find_one(
             (EpicentroRegistration.website.ilike(f"%{slug_clean}%")) |
             (EpicentroRegistration.website.ilike(f"%{slug_no_dash}%")) |
             (EpicentroRegistration.business_name.ilike(f"%{slug_spaces}%")) |
             (EpicentroRegistration.business_name.ilike(f"%{slug_clean}%"))
-        ).first()
+        )
 
-    # 5. Búsqueda en memoria con normalización Unicode (insensible a acentos, tildes y guiones)
-    if not reg:
+    # 5. Búsqueda en memoria con normalización Unicode (solo columnas id/name/website para evitar escaneo de blobs)
+    if not row:
         def norm(s: str) -> str:
             if not s:
                 return ""
@@ -2714,43 +2844,43 @@ def get_business_microsite(slug_or_id: str, response: Response, db: Session = De
 
         target_norm = norm(slug_clean).replace("-", " ")
         target_compact = target_norm.replace(" ", "")
-        all_active = db.query(EpicentroRegistration).all()
-        for candidate in all_active:
-            cand_name = norm(candidate.business_name or "")
-            cand_web = norm(candidate.website or "")
+        candidates = db.query(
+            EpicentroRegistration.id,
+            EpicentroRegistration.business_name,
+            EpicentroRegistration.website,
+        ).all()
+        matched_id = None
+        for cand_id, cand_bname, cand_w in candidates:
+            cand_name = norm(cand_bname or "")
+            cand_web = norm(cand_w or "")
             cand_compact = cand_name.replace(" ", "")
             cand_web_compact = cand_web.replace(" ", "")
-            if (target_norm in cand_name or 
-                target_compact in cand_compact or 
+            if (target_norm in cand_name or
+                target_compact in cand_compact or
                 target_compact in cand_web_compact or
                 cand_compact in target_compact):
-                reg = candidate
+                matched_id = cand_id
                 break
+        if matched_id:
+            row, is_pg_tuple = _find_one(EpicentroRegistration.id == matched_id)
 
-    if not reg:
+    if not row:
         raise HTTPException(status_code=404, detail="Comercio no encontrado")
 
-    # Si reg.payment_method contiene un código de suscripción del sistema, priorizar los métodos de pago de cara al cliente de microsite_data y jamás exponer códigos internos al público
-    SUBSCRIPTION_SYSTEM_CODES = ("mercadopago_subscription", "mercadopago", "kam_direct", "courtesy_hipha", "free_basic")
-    customer_pm = None
-    if reg.microsite_data:
-        try:
-            md = json.loads(reg.microsite_data) if isinstance(reg.microsite_data, str) else reg.microsite_data
-            if md and md.get("payment_methods"):
-                customer_pm = md["payment_methods"]
-        except Exception:
-            pass
-    if customer_pm:
-        reg.payment_method = customer_pm
-    elif reg.payment_method and reg.payment_method.strip().lower() in SUBSCRIPTION_SYSTEM_CODES:
-        reg.payment_method = None
-
-    return _build_lightweight_public_business(reg, include_products=True)
+    reg, cov, phs, msd, mhash = _unpack_lightweight_row(row, is_pg_tuple)
+    return _build_lightweight_public_business(
+        reg,
+        include_products=True,
+        cover_override=cov,
+        photos_override=phs,
+        microsite_override=msd,
+        microsite_hash=mhash,
+    )
 
 
 @router.api_route("/media/product/{slug}/{idx}", methods=["GET", "HEAD"])
 def get_business_product_image(slug: str, idx: int, src: str = "feat", db: Session = Depends(get_db)):
-    """Sirve la fotografía binaria de un producto del catálogo con caché HTTP agresiva."""
+    """Sirve la fotografía binaria de un producto del catálogo con caché HTTP agresiva y lectura quirúrgica en SQL."""
     import base64
     from fastapi.responses import Response
 
@@ -2758,31 +2888,85 @@ def get_business_product_image(slug: str, idx: int, src: str = "feat", db: Sessi
     slug_clean = (slug or "").strip().lower()
     alias_map = {
         "chile-chillon": "reg-chile-chillon",
+        "chilechillon": "reg-chile-chillon",
         "botica-silvestre": "reg-botica-silvestre",
         "amdi": "ac02b6c2-624e-407f-bcfc-7d736dbcbd83",
     }
     lookup_id = alias_map.get(slug_clean, slug_clean)
-    reg = db.query(EpicentroRegistration).filter(
-        (EpicentroRegistration.id == lookup_id) |
-        (func.lower(EpicentroRegistration.slug) == slug_clean) |
-        (func.lower(EpicentroRegistration.slug) == lookup_id.lower())
-    ).first()
-    if not reg:
-        raise HTTPException(status_code=404, detail="Comercio no encontrado")
-
     photo_val = ""
-    if reg.microsite_data:
+
+    if _is_postgres_session(db) and idx >= 0:
+        # Extraer ÚNICAMENTE la foto solicitada dentro de PostgreSQL vía JSONB (evita transferir todo el catálogo)
         try:
-            md = json.loads(reg.microsite_data) if isinstance(reg.microsite_data, str) else reg.microsite_data
-            if isinstance(md, dict):
-                if src == "legacy":
-                    prods = md.get("featured_products") or []
-                else:
-                    prods = (md.get("featured_section") or {}).get("products") or md.get("featured_products") or []
-                if 0 <= idx < len(prods) and isinstance(prods[idx], dict):
-                    photo_val = (prods[idx].get("photo") or "").strip()
-        except Exception:
-            pass
+            sql_json_expr = (
+                "(CASE WHEN microsite_data IS NOT NULL AND left(btrim(microsite_data), 1) = '{' "
+                "THEN (microsite_data::jsonb -> 'featured_products' -> :idx ->> 'photo') END)"
+                if src == "legacy"
+                else
+                "(CASE WHEN microsite_data IS NOT NULL AND left(btrim(microsite_data), 1) = '{' "
+                "THEN COALESCE(microsite_data::jsonb -> 'featured_section' -> 'products' -> :idx ->> 'photo', "
+                "microsite_data::jsonb -> 'featured_products' -> :idx ->> 'photo') END)"
+            )
+            pg_row = db.execute(
+                text(
+                    f"SELECT id, {sql_json_expr} AS photo_val "
+                    "FROM epicentro_registrations "
+                    "WHERE id = :lookup_id OR lower(slug) = :slug_clean OR lower(slug) = :lookup_lower "
+                    "LIMIT 1"
+                ),
+                {
+                    "idx": idx,
+                    "lookup_id": lookup_id,
+                    "slug_clean": slug_clean,
+                    "lookup_lower": lookup_id.lower(),
+                },
+            ).fetchone()
+            if not pg_row:
+                raise HTTPException(status_code=404, detail="Comercio no encontrado")
+            photo_val = (pg_row[1] or "").strip()
+        except HTTPException:
+            raise
+        except Exception as pg_err:
+            logger.warning(f"Fallback microsite_data en /media/product ({slug_clean}/{idx}): {pg_err}")
+            db.rollback()
+            row_ms = db.query(EpicentroRegistration.microsite_data).filter(
+                (EpicentroRegistration.id == lookup_id) |
+                (func.lower(EpicentroRegistration.slug) == slug_clean) |
+                (func.lower(EpicentroRegistration.slug) == lookup_id.lower())
+            ).first()
+            if not row_ms:
+                raise HTTPException(status_code=404, detail="Comercio no encontrado")
+            raw_ms = row_ms[0]
+            if raw_ms:
+                try:
+                    md = json.loads(raw_ms) if isinstance(raw_ms, str) else raw_ms
+                    if isinstance(md, dict):
+                        prods = (md.get("featured_products") or []) if src == "legacy" else ((md.get("featured_section") or {}).get("products") or md.get("featured_products") or [])
+                        if 0 <= idx < len(prods) and isinstance(prods[idx], dict):
+                            photo_val = (prods[idx].get("photo") or "").strip()
+                except Exception:
+                    pass
+    else:
+        row_ms = db.query(EpicentroRegistration.microsite_data).filter(
+            (EpicentroRegistration.id == lookup_id) |
+            (func.lower(EpicentroRegistration.slug) == slug_clean) |
+            (func.lower(EpicentroRegistration.slug) == lookup_id.lower())
+        ).first()
+        if not row_ms:
+            raise HTTPException(status_code=404, detail="Comercio no encontrado")
+        raw_ms = row_ms[0]
+        if raw_ms:
+            try:
+                md = json.loads(raw_ms) if isinstance(raw_ms, str) else raw_ms
+                if isinstance(md, dict):
+                    if src == "legacy":
+                        prods = md.get("featured_products") or []
+                    else:
+                        prods = (md.get("featured_section") or {}).get("products") or md.get("featured_products") or []
+                    if 0 <= idx < len(prods) and isinstance(prods[idx], dict):
+                        photo_val = (prods[idx].get("photo") or "").strip()
+            except Exception:
+                pass
 
     if not photo_val:
         raise HTTPException(status_code=404, detail="Imagen de producto no encontrada")
@@ -2796,7 +2980,7 @@ def get_business_product_image(slug: str, idx: int, src: str = "feat", db: Sessi
             content=raw_bytes,
             media_type=mime_type,
             headers={
-                "Cache-Control": "public, max-age=86400, s-maxage=86400",
+                "Cache-Control": "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400",
                 "Content-Length": str(len(raw_bytes)),
                 "Access-Control-Allow-Origin": "*",
             }
@@ -3364,14 +3548,23 @@ def render_cultura_article(slug: str, request: Request, db: Session = Depends(ge
     )
 
 
-def _serialize_business_public_ssr(reg: EpicentroRegistration) -> dict:
+def _serialize_business_public_ssr(
+    reg: EpicentroRegistration,
+    cover_override=_UNSET,
+    photos_override=_UNSET,
+    microsite_override=_UNSET,
+) -> dict:
     """Serializa el comercio en el formato exacto de BusinessPublicOut para hidratación SSR sin FOUC."""
     SUBSCRIPTION_SYSTEM_CODES = ("mercadopago_subscription", "mercadopago", "kam_direct", "courtesy_hipha", "free_basic")
+    raw_microsite = reg.microsite_data if microsite_override is _UNSET else microsite_override
+    raw_photos = reg.photos if photos_override is _UNSET else photos_override
+    raw_cover = reg.cover_photo if cover_override is _UNSET else cover_override
+
     pm = reg.payment_method
     customer_pm = None
-    if reg.microsite_data:
+    if raw_microsite:
         try:
-            md = json.loads(reg.microsite_data) if isinstance(reg.microsite_data, str) else reg.microsite_data
+            md = json.loads(raw_microsite) if isinstance(raw_microsite, str) else raw_microsite
             if isinstance(md, dict) and md.get("payment_methods"):
                 customer_pm = md["payment_methods"]
         except Exception:
@@ -3403,9 +3596,9 @@ def _serialize_business_public_ssr(reg: EpicentroRegistration) -> dict:
         "pickup_badge": reg.pickup_badge,
         "website": reg.website,
         "description": reg.description,
-        "photos": reg.photos,
-        "cover_photo": reg.cover_photo,
-        "microsite_data": reg.microsite_data,
+        "photos": raw_photos,
+        "cover_photo": raw_cover,
+        "microsite_data": raw_microsite,
         "payment_method": pm,
         "coverage_zone": reg.coverage_zone,
         "payment_status": reg.payment_status or "free_basic",
@@ -3415,7 +3608,14 @@ def _serialize_business_public_ssr(reg: EpicentroRegistration) -> dict:
     }
 
 
-def render_escaparate_html(html_template: str, reg: EpicentroRegistration, cover_img: str, cover_og: str, canonical_url: str) -> str:
+def render_escaparate_html(
+    html_template: str,
+    reg: EpicentroRegistration,
+    cover_img: str,
+    cover_og: str,
+    canonical_url: str,
+    ssr_payload: Optional[dict] = None,
+) -> str:
     """
     Inyecta dinámicamente metadatos OpenGraph panorámicos, Twitter Cards, Schema.org
     y títulos personalizados en el HTML de la Página Escaparate Individual para que al compartir
@@ -3546,7 +3746,8 @@ def render_escaparate_html(html_template: str, reg: EpicentroRegistration, cover
     )
 
     # 7. Inyección SSR completa del payload JSON liviano del comercio (0ms, 0 repintados, 0 FOUC)
-    ssr_payload = _build_lightweight_public_business(reg, include_products=True)
+    if ssr_payload is None:
+        ssr_payload = _build_lightweight_public_business(reg, include_products=True)
     ssr_json = (
         json.dumps(ssr_payload, ensure_ascii=False)
         .replace("</", "<\\/")
@@ -3610,7 +3811,6 @@ def get_business_og_image(slug: str, db: Session = Depends(get_db)):
     from fastapi.responses import Response
 
     ensure_epicentro_schema(db)
-    seed_official_showcases(db)
 
     slug_clean = (slug or "").strip().replace(".html", "").lower()
     alias_map = {
@@ -3627,26 +3827,70 @@ def get_business_og_image(slug: str, db: Session = Depends(get_db)):
     }
     lookup_id = alias_map.get(slug_clean, slug_clean)
 
-    reg = db.query(EpicentroRegistration).filter(
+    def _fetch_cover_row(cond):
+        # Proyección quirúrgica: jamás descargar todo microsite_data (catálogo de productos) para una portada OG
+        if _is_postgres_session(db):
+            md_cover_expr = text(
+                "CASE WHEN (cover_photo IS NULL OR btrim(cover_photo) = '') "
+                "AND microsite_data IS NOT NULL AND left(btrim(microsite_data), 1) = '{' "
+                "THEN microsite_data::jsonb ->> 'cover_photo' ELSE NULL END"
+            )
+            photos_cond_expr = text(
+                "CASE WHEN (cover_photo IS NULL OR btrim(cover_photo) = '') THEN photos ELSE NULL END"
+            )
+            return db.query(
+                EpicentroRegistration.category_slug,
+                EpicentroRegistration.cover_photo,
+                md_cover_expr,
+                photos_cond_expr,
+            ).filter(cond).first()
+        return db.query(
+            EpicentroRegistration.category_slug,
+            EpicentroRegistration.cover_photo,
+            EpicentroRegistration.microsite_data,
+            EpicentroRegistration.photos,
+        ).filter(cond).first()
+
+    row_og = _fetch_cover_row(
         (EpicentroRegistration.id == lookup_id) |
         (func.lower(EpicentroRegistration.slug) == slug_clean) |
         (func.lower(EpicentroRegistration.slug) == lookup_id.lower()) |
         (func.lower(EpicentroRegistration.business_name) == slug_clean)
-    ).first()
+    )
 
-    if not reg and slug_clean:
+    if not row_og and slug_clean:
         # Búsqueda tolerante para comercios fundadores por nombre parcial si su ID difiere entre entornos
         if "chillon" in slug_clean or "chile" in slug_clean:
-            reg = db.query(EpicentroRegistration).filter(EpicentroRegistration.business_name.ilike("%chill%")).first()
+            row_og = _fetch_cover_row(EpicentroRegistration.business_name.ilike("%chill%"))
         elif "botica" in slug_clean:
-            reg = db.query(EpicentroRegistration).filter(EpicentroRegistration.business_name.ilike("%botica%")).first()
+            row_og = _fetch_cover_row(EpicentroRegistration.business_name.ilike("%botica%"))
         elif "amdi" in slug_clean:
-            reg = db.query(EpicentroRegistration).filter(EpicentroRegistration.business_name.ilike("%amdi%")).first()
+            row_og = _fetch_cover_row(EpicentroRegistration.business_name.ilike("%amdi%"))
 
-    if not reg:
+    if not row_og:
         return RedirectResponse(url=DEFAULT_CURATED_COVER, status_code=302)
 
-    cover = _resolve_business_cover_raw(reg)
+    cat_slug, cov_raw, md_or_cov, photos_raw = row_og
+    cover = (cov_raw or "").strip()
+    if not cover and md_or_cov:
+        if _is_postgres_session(db):
+            cover = str(md_or_cov).strip()
+        else:
+            try:
+                mdata = json.loads(md_or_cov) if isinstance(md_or_cov, str) else md_or_cov
+                if isinstance(mdata, dict):
+                    cover = (mdata.get("cover_photo") or "").strip()
+            except Exception:
+                pass
+    if not cover and photos_raw:
+        try:
+            photos_list = json.loads(photos_raw) if isinstance(photos_raw, str) else photos_raw
+            if isinstance(photos_list, list) and len(photos_list) > 0 and photos_list[0]:
+                cover = str(photos_list[0]).strip()
+        except Exception:
+            pass
+    if not cover:
+        cover = CURATED_COVERS_BY_CATEGORY.get(cat_slug, DEFAULT_CURATED_COVER)
 
     if cover.startswith("data:image/"):
         try:
@@ -3683,7 +3927,7 @@ def get_business_og_image(slug: str, db: Session = Depends(get_db)):
                 content=out_bytes,
                 media_type=out_mime,
                 headers={
-                    "Cache-Control": "public, max-age=3600, s-maxage=3600",
+                    "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
                     "Content-Length": str(len(out_bytes)),
                     "Access-Control-Allow-Origin": "*",
                 }
@@ -3691,7 +3935,7 @@ def get_business_og_image(slug: str, db: Session = Depends(get_db)):
         except Exception as e:
             logger.warning(f"Error decodificando portada base64 para OG ({slug_clean}): {e}")
             return RedirectResponse(
-                url=CURATED_COVERS_BY_CATEGORY.get(reg.category_slug, DEFAULT_CURATED_COVER),
+                url=CURATED_COVERS_BY_CATEGORY.get(cat_slug, DEFAULT_CURATED_COVER),
                 status_code=302
             )
 
@@ -3748,12 +3992,15 @@ def render_escaparate_page(slug: Optional[str] = None, request: Request = None, 
     lookup_id = showcase_alias_map.get(target_id.lower(), target_id)
 
     reg = None
+    cov_ovr, phs_ovr, msd_ovr, mhash = _UNSET, _UNSET, _UNSET, None
     if lookup_id:
-        reg = db.query(EpicentroRegistration).filter(
+        q_ssr, is_pg_ssr = _lightweight_reg_query(db)
+        row_ssr = q_ssr.filter(
             (EpicentroRegistration.id == lookup_id) |
             (func.lower(EpicentroRegistration.slug) == lookup_id.lower()) |
             (func.lower(EpicentroRegistration.business_name) == lookup_id.lower())
         ).first()
+        reg, cov_ovr, phs_ovr, msd_ovr, mhash = _unpack_lightweight_row(row_ssr, is_pg_ssr)
 
     template_candidates = [
         os.path.join(os.path.dirname(__file__), "..", "..", "templates", "negocio.html"),
@@ -3788,24 +4035,41 @@ def render_escaparate_page(slug: Optional[str] = None, request: Request = None, 
             }
         )
 
-    # Determinar imagen de portada de alta resolución
-    import hashlib
-    cover = _resolve_business_cover_raw(reg)
+    # Construir payload SSR liviano sin blobs base64 y resolver URL cacheable de portada
+    ssr_payload = _build_lightweight_public_business(
+        reg,
+        include_products=True,
+        cover_override=cov_ovr,
+        photos_override=phs_ovr,
+        microsite_override=msd_ovr,
+        microsite_hash=mhash,
+    )
+    cover = (ssr_payload.get("cover_photo") or "").strip()
+    if not cover:
+        raw_md_ssr = ssr_payload.get("microsite_data")
+        if raw_md_ssr:
+            try:
+                md_ssr = json.loads(raw_md_ssr) if isinstance(raw_md_ssr, str) else raw_md_ssr
+                if isinstance(md_ssr, dict):
+                    cover = (md_ssr.get("cover_photo") or "").strip()
+            except Exception:
+                pass
+    if not cover:
+        cover = CURATED_COVERS_BY_CATEGORY.get(reg.category_slug, DEFAULT_CURATED_COVER)
 
-    cover_for_img = cover
-    cover_for_og = cover
-    if cover.startswith("data:image/"):
-        cover_for_img = cover
-        cover_hash = hashlib.md5(cover.encode("utf-8")).hexdigest()[:10]
-        og_slug = reg.slug or reg.id
-        cover_for_og = f"https://www.epizentro.com/api/epicentro/og-image/{og_slug}?v={cover_hash}"
-    else:
-        cover_for_img = _normalize_public_asset_url(cover)
-        cover_for_og = cover_for_img
+    cover_for_img = _normalize_public_asset_url(cover)
+    cover_for_og = cover_for_img
 
     canonical_url = f"https://www.epizentro.com/natura/{reg.slug}" if reg.slug else f"https://www.epizentro.com/natura/negocio?id={reg.id}"
 
-    rendered = render_escaparate_html(html_raw, reg, cover_for_img, cover_for_og, canonical_url)
+    rendered = render_escaparate_html(
+        html_raw,
+        reg,
+        cover_for_img,
+        cover_for_og,
+        canonical_url,
+        ssr_payload=ssr_payload,
+    )
 
     return HTMLResponse(
         content=rendered,
