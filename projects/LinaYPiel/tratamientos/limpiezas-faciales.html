@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Limpiezas Faciales | Lina y Piel Cosmetology · Zapopan</title>
+  <meta name="description" content="Cada piel es diferente. Iniciamos con diagnóstico de tu biotipo y estado cutáneo para seleccionar la limpieza facial ideal, desobstruyendo poros sin maltra" />
+  <link rel="canonical" href="https://www.linaypiel.com/tratamientos/limpiezas-faciales" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Questrial&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <style>
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+    .breadcrumb a:hover { color: var(--obsidian); text-decoration: underline; }
+    .detail-hero {
+      padding: 44px 0 64px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .detail-hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .detail-hero-img {
+      position: relative;
+      max-width: 440px;
+      width: 100%;
+      margin-inline: auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 57% 43% 52% 48% / 46% 55% 45% 54%;
+      overflow: hidden;
+      box-shadow: 0 24px 50px -24px rgba(21, 24, 23, 0.24);
+      outline: 1.5px solid rgba(110, 116, 90, 0.32);
+      outline-offset: 10px;
+      transition: border-radius 0.6s ease, transform 0.45s ease;
+    }
+    .detail-hero-img:hover {
+      border-radius: 48% 52% 44% 56% / 54% 46% 54% 46%;
+      transform: scale(1.015);
+    }
+    .detail-hero-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .detail-specs-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 22px 0 26px;
+    }
+    .detail-specs-grid .spec-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .detail-specs-grid .spec-box span {
+      display: inline;
+      margin: 0;
+    }
+    .detail-specs-grid .spec-box strong {
+      display: inline;
+      margin: 0;
+    }
+    .proto-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+    .proto-detail-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+    }
+    .proto-detail-num {
+      font-family: var(--font-display);
+      font-size: 28px;
+      color: var(--olive);
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+    .proto-detail-card h3 {
+      font-family: var(--font-display);
+      font-size: 27px;
+      font-weight: 600;
+      margin: 0 0 10px;
+      color: var(--obsidian);
+      line-height: 1.15;
+    }
+    .proto-detail-card p {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      margin: 0 0 20px;
+      flex: 1;
+    }
+    .proto-detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-sm {
+      padding: 9px 16px;
+      font-size: 13px;
+    }
+    .care-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    .care-box {
+      background: var(--bg-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 28px;
+    }
+    .care-box h3 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      margin: 0 0 14px;
+      color: var(--obsidian);
+    }
+    .care-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 14.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .related-pills-collage {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 34px 38px;
+      max-width: 1100px;
+      margin-inline: auto;
+      padding: 18px 0 26px;
+    }
+    .related-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 290px;
+      min-height: 52px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--obsidian);
+      background: var(--obsidian);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      transition: all 0.25s ease;
+    }
+    @keyframes zeroGravityFloat {
+      0%, 100% {
+        transform: translate(var(--tx, 0px), var(--ty, 0px)) rotate(var(--rot, 0deg));
+      }
+      50% {
+        transform: translate(calc(var(--tx, 0px) + var(--dx, 3px)), calc(var(--ty, 0px) - 7px)) rotate(calc(var(--rot, 0deg) + var(--dr, 0.7deg)));
+      }
+    }
+    .related-pill {
+      will-change: transform;
+      animation: zeroGravityFloat var(--dur, 6s) ease-in-out var(--delay, 0s) infinite;
+    }
+    .related-pill:nth-child(1) { --tx: -14px; --ty: -6px; --rot: -0.8deg; --dx: 4px; --dr: 0.9deg; --dur: 5.8s; --delay: 0s; }
+    .related-pill:nth-child(2) { --tx: 4px; --ty: 6px; --rot: 0.7deg; --dx: -4px; --dr: -0.8deg; --dur: 6.6s; --delay: -1.4s; }
+    .related-pill:nth-child(3) { --tx: 16px; --ty: -5px; --rot: -0.6deg; --dx: -3px; --dr: 0.8deg; --dur: 6.1s; --delay: -2.8s; }
+    .related-pill:nth-child(4) { --tx: 18px; --ty: 5px; --rot: 0.8deg; --dx: 3px; --dr: -0.9deg; --dur: 7.0s; --delay: -0.9s; }
+    .related-pill:nth-child(5) { --tx: -6px; --ty: -6px; --rot: -0.7deg; --dx: -4px; --dr: 0.7deg; --dur: 6.3s; --delay: -3.5s; }
+    .related-pill:nth-child(6) { --tx: -16px; --ty: 6px; --rot: 0.6deg; --dx: 4px; --dr: -0.7deg; --dur: 6.8s; --delay: -2.1s; }
+    .related-pill:nth-child(7) { --tx: 10px; --ty: -4px; --rot: -0.5deg; --dx: -3px; --dr: 0.6deg; --dur: 5.9s; --delay: -4.2s; }
+    .related-pill:hover {
+      animation-play-state: paused;
+      background: var(--bg-white);
+      border-color: var(--obsidian);
+      color: var(--obsidian);
+      box-shadow: 0 14px 28px -12px rgba(21, 24, 23, 0.25);
+      z-index: 2;
+    }
+    @media (max-width: 720px) {
+      .related-pill:nth-child(n) { --tx: 0px; --ty: 0px; --rot: 0deg; --dx: 0px; --dr: 0deg; }
+    }
+    @media (max-width: 900px) {
+      .detail-hero-grid, .proto-detail-grid, .care-grid, .related-grid, .detail-specs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Limpiezas Faciales",
+    "serviceType": "Tratamientos Faciales",
+    "description": "Cada piel es diferente. Iniciamos con diagnóstico de tu biotipo y estado cutáneo para seleccionar la limpieza facial ideal, desobstruyendo poros sin maltratar la barrera cutánea y devolviendo luminosidad real.",
+    "provider": {
+      "@type": "BeautySalon",
+      "name": "Lina y Piel Cosmetology",
+      "url": "https://www.linaypiel.com",
+      "telephone": "+523312438443",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Solares, Zapopan",
+        "addressRegion": "Jalisco",
+        "addressCountry": "MX"
+      }
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../index.html" class="brand-lockup">
+        <img src="../assets/logo-lp.svg" alt="Lina y Piel" class="brand-monogram" />
+        <div class="brand-text">
+          <span class="brand-name">LINA Y PIEL</span>
+          <span class="brand-sub">COSMETOLOGY</span>
+        </div>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+        <div class="nav-dropdown">
+          <button type="button" class="nav-dropdown-trigger" aria-expanded="false">
+            Tratamientos Faciales <span class="nav-caret">▾</span>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a href="limpiezas-faciales.html">Limpiezas Faciales</a>
+            <a href="hidratacion-cuidado-especializado.html">Hidratación y Cuidado</a>
+            <a href="rejuvenecimiento-reafirmacion.html">Rejuvenecimiento y Reafirmación</a>
+            <a href="microneedling-bioestimulacion.html">Microneedling y Bioestimulación</a>
+            <a href="peelings-renovacion-cutanea.html">Peelings y Renovación Cutánea</a>
+            <a href="necesidades-especificas-faciales.html">Necesidades Específicas</a>
+            <a href="tratamientos-especializados-faciales.html">Tratamientos Especializados</a>
+          </div>
+        </div>
+
+        <div class="nav-dropdown">
+          <button type="button" class="nav-dropdown-trigger" aria-expanded="false">
+            Tratamientos Corporales <span class="nav-caret">▾</span>
+          </button>
+          <div class="nav-dropdown-menu">
+            <a href="modelado-reduccion-corporal.html">Modelado y Reducción Corporal</a>
+            <a href="reafirmacion-tonificacion-corporal.html">Reafirmación y Tonificación</a>
+            <a href="tratamientos-anticelulitis.html">Tratamientos Anticelulitis</a>
+            <a href="cuidado-renovacion-corporal.html">Cuidado y Renovación Corporal</a>
+            <a href="tratamientos-espalda.html">Tratamientos de Espalda</a>
+            <a href="bienestar-recuperacion-muscular.html">Bienestar y Recuperación Muscular</a>
+          </div>
+        </div>
+
+        <a href="depilacion-laser-diodo.html">Depilación Láser</a>
+        <a href="../productos.html">Productos</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="#agendar" class="btn btn-primary">Agendar cita</a>
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO DEL TRATAMIENTO -->
+    <section class="detail-hero">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="../index.html">Inicio</a>
+          <span>/</span>
+          <a href="../index.html#tratamientos">Tratamientos Faciales</a>
+          <span>/</span>
+          <strong style="color:var(--obsidian);">Limpiezas Faciales</strong>
+        </div>
+
+        <div class="detail-hero-grid">
+          <div>
+            <span class="eyebrow">Tratamientos Faciales</span>
+            <h1 class="section-title" style="font-size:clamp(38px, 4.8vw, 60px); margin-bottom:16px;">Limpiezas Faciales</h1>
+            <p class="section-desc" style="font-size:16.5px;">Cada piel es diferente. Iniciamos con diagnóstico de tu biotipo y estado cutáneo para seleccionar la limpieza facial ideal, desobstruyendo poros sin maltratar la barrera cutánea y devolviendo luminosidad real.</p>
+
+            <div class="detail-specs-grid">
+              <div class="spec-box">
+                <span>Duración</span>
+                <strong>60 min (aprox.)</strong>
+              </div>
+              <div class="spec-box">
+                <span>Protocolos</span>
+                <strong>6 opciones</strong>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <a href="#agendar" class="btn btn-primary">Agendar en línea</a>
+              <a href="https://wa.me/523312438443?text=Hola%20Lina%2C%20me%20interesa%20conocer%20m%C3%A1s%20sobre%20Limpiezas%20Faciales%20en%20Lina%20y%20Piel." target="_blank" rel="noopener" class="btn btn-outline">Consultar por WhatsApp</a>
+            </div>
+          </div>
+
+          <div class="detail-hero-img">
+            <img src="../assets/img/tratamientos/limpiezas-faciales.jpg" alt="Limpiezas Faciales en Lina y Piel Cosmetology" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROTOCOLOS DETALLADOS -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Protocolos Disponibles</span>
+          <h2 class="section-title">Opciones dentro de Limpiezas Faciales</h2>
+          <p class="section-desc">
+            Cada piel y cuerpo son distintos. Selecciona el protocolo que más te interese para agendarlo directamente o deja que Lina elija el ideal contigo en cabina.
+          </p>
+        </div>
+
+        <div class="proto-detail-grid">
+          
+          <article class="proto-detail-card">
+            <div class="proto-detail-num">01</div>
+            <h3>Limpieza facial</h3>
+            <p>Higiene cutánea completa con diagnóstico personalizado, exfoliación controlada, extracción cuidadosa, alta frecuencia calmante y mascarilla equilibrante.</p>
+            <div class="proto-detail-actions">
+              <a href="#agendar" class="btn btn-primary btn-sm" data-select-proto="Limpieza facial">Agendar este protocolo</a>
+              <a href="https://wa.me/523312438443?text=Hola%20Lina%2C%20me%20gustar%C3%ADa%20recibir%20informaci%C3%B3n%20y%20agendar%3A%20Limpieza%20facial%20%28Limpiezas%20Faciales%29." target="_blank" rel="noopener" class="btn btn-outline btn-sm">Consultar por WhatsApp</a>
+            </div>
+          </article>
+        
+          <article class="proto-detail-card">
+            <div class="proto-detail-num">02</div>
+            <h3>Limpieza facial oxigenante</h3>
+            <p>Enfocada en pieles apagadas, estresadas o expuestas a contaminación urbana; aporta frescura, microcirculación activa y luminosidad inmediata.</p>
+            <div class="proto-detail-actions">
+              <a href="#agendar" class="btn btn-primary btn-sm" data-select-proto="Limpieza facial oxigenante">Agendar este protocolo</a>
+              <a href="https://wa.me/523312438443?text=Hola%20Lina%2C%20me%20gustar%C3%ADa%20recibir%20informaci%C3%B3n%20y%20agendar%3A%20Limpieza%20facial%20oxigenante%20%28Limpiezas%20Faciales%29." target="_blank" rel="noopener" class="btn btn-outline btn-sm">Consultar por WhatsApp</a>
+            </div>
+          </article>
+        
+          <article class="proto-detail-card">
+            <div class="proto-detail-num">03</div>
+            <h3>Limpieza facial hidratante</h3>
+            <p>Combina higiene profunda suave con activos humectantes y restauradores de barrera para pieles secas, tirantes o deshidratadas.</p>
+            <div class="proto-detail-actions">
+              <a href="#agendar" class="btn btn-primary btn-sm" data-select-proto="Limpieza facial hidratante">Agendar este protocolo</a>
+              <a href="https://wa.me/523312438443?text=Hola%20Lina%2C%20me%20gustar%C3%ADa%20recibir%20informaci%C3%B3n%20y%20agendar%3A%20Limpieza%20facial%20hidratante%20%28Limpiezas%20Faciales%29." target="_blank" rel="noopener" class="btn btn-outline btn-sm">Consultar por WhatsApp</a>
+            </div>
+          </article>
+        
+          <article class="proto-detail-card">
+            <div class="proto-detail-num">04</div>
+            <h3>Limpieza facial para piel con acné</h3>
+            <p>Protocolo higienizante y seboregulador con acción antibacteriana, desinflamatoria y extracción técnica para disminuir brotes activos.</p>
+            <div class="proto-detail-actions">
+              <a href="#agendar" class="btn btn-primary btn-sm" data-select-proto="Limpieza facial para piel con acné">Agendar este protocolo</a>
+              <a href="https://wa.me/523312438443?text=Hola%20Lina%2C%20me%20gustar%C3%ADa%20recibir%20informaci%C3%B3n%20y%20agendar%3A%20Limpieza%20facial%20para%20piel%20con%20acn%C3%A9%20%28Limpiezas%20Faciales%29." target="_blank" rel="noopener" class="btn btn-outline btn-sm">Consultar por WhatsApp</a>
+            </div>
+          </article>
+        
+          <article class="proto-detail-card">
+            <div class="proto-detail-num">05</div>
+            <h3>Limpieza facial antimanchas</h3>
+            <p>Limpieza profunda enriquecida con activos iluminadores y renovadores suaves que ayudan a unificar progresivamente el tono.</p>
+            <div class="proto-detail-actions">
+              <a href="#agendar" class="btn btn-primary btn-sm" data-select-proto="Limpieza facial antimanchas">Agendar este protocolo</a>
+              <a href="https://wa.me/523312438443?text=Hola%20Lina%2C%20me%20gustar%C3%ADa%20recibir%20informaci%C3%B3n%20y%20agendar%3A%20Limpieza%20facial%20antimanchas%20%28Limpiezas%20Faciales%29." target="_blank" rel="noopener" class="btn btn-outline btn-sm">Consultar por WhatsApp</a>
+            </div>
+          </article>
+        
+          <article class="proto-detail-card">
+            <div class="proto-detail-num">06</div>
+            <h3>Limpieza facial reafirmante</h3>
+            <p>Higiene facial complementada con activos tensores y masaje revitalizante para mejorar tonicidad y aspecto descansado.</p>
+            <div class="proto-detail-actions">
+              <a href="#agendar" class="btn btn-primary btn-sm" data-select-proto="Limpieza facial reafirmante">Agendar este protocolo</a>
+              <a href="https://wa.me/523312438443?text=Hola%20Lina%2C%20me%20gustar%C3%ADa%20recibir%20informaci%C3%B3n%20y%20agendar%3A%20Limpieza%20facial%20reafirmante%20%28Limpiezas%20Faciales%29." target="_blank" rel="noopener" class="btn btn-outline btn-sm">Consultar por WhatsApp</a>
+            </div>
+          </article>
+        
+        </div>
+      </div>
+    </section>
+
+    <!-- PREPARACIÓN Y CUIDADOS -->
+    <section class="section audience-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Guía de Cabina</span>
+          <h2 class="section-title">Cómo prepararte y cuidados posteriores</h2>
+        </div>
+        <div class="care-grid">
+          <div class="care-box">
+            <h3>Antes de tu cita</h3>
+            <ul><li>Evita exfoliantes físicos, ácidos fuertes o retinoides 48 horas antes de tu cita.</li><li>Acude de preferencia con rostro limpio o con maquillaje ligero.</li><li>No te expongas al sol directo el mismo día del tratamiento.</li></ul>
+          </div>
+          <div class="care-box">
+            <h3>Después de tu sesión</h3>
+            <ul><li>Usa protector solar de amplio espectro diariamente y reaplica cada 3–4 horas.</li><li>Evita maquillaje pesado, alberca, vapor o ejercicio intenso durante las primeras 24 horas.</li><li>No manipules tu piel si notas una ligera purga cutánea temporal; es parte de la renovación.</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OTRAS LÍNEAS RELACIONADAS -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header center">
+          <span class="eyebrow">Explora Más</span>
+          <h2 class="section-title">Otras líneas de Tratamientos Faciales</h2>
+        </div>
+        <div class="related-pills-collage">
+          <a href="hidratacion-cuidado-especializado.html" class="related-pill">Hidratación y Cuidado</a>
+          <a href="rejuvenecimiento-reafirmacion.html" class="related-pill">Rejuvenecimiento y Reafirmación</a>
+          <a href="microneedling-bioestimulacion.html" class="related-pill">Microneedling y Bioestimulación</a>
+          <a href="peelings-renovacion-cutanea.html" class="related-pill">Peelings y Renovación Cutánea</a>
+          <a href="necesidades-especificas-faciales.html" class="related-pill">Necesidades Específicas</a>
+          <a href="tratamientos-especializados-faciales.html" class="related-pill">Tratamientos Especializados</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- AGENDA EN LÍNEA DIRECTA -->
+    <section class="section booking-section" id="agendar" data-treatment-slug="limpiezas-faciales" data-treatment-name="Limpiezas Faciales">
+      <div class="container">
+        <div class="section-header center">
+          <span class="eyebrow">Agenda en Línea</span>
+          <h2 class="section-title">Agenda tu sesión de Limpiezas Faciales</h2>
+          <p class="section-desc">
+            Elige el protocolo, la fecha y el horario disponible en tiempo real sin salir de esta página.
+          </p>
+        </div>
+
+        <div class="booking-layout">
+          <div class="booking-card">
+            <div id="bookingError" class="alert-inline" role="alert"></div>
+
+            <form id="treatmentBookingForm" novalidate>
+              <input type="text" id="hpField" name="honeypot" style="display:none;" tabindex="-1" autocomplete="off" />
+
+              <p class="booking-step-title">1. Tus datos de contacto</p>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="clientName">Nombre completo *</label>
+                  <input type="text" id="clientName" class="form-control" placeholder="Ej. Sofía Martínez" required />
+                </div>
+                <div class="form-group">
+                  <label for="clientPhone">WhatsApp / Teléfono *</label>
+                  <input type="tel" id="clientPhone" class="form-control" placeholder="Ej. 33 1234 5678" required />
+                </div>
+              </div>
+
+              <p class="booking-step-title" style="margin-top:8px;">2. Tratamiento y fecha</p>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="bookingSpecificService">Protocolo de Limpiezas Faciales</label>
+                  <select id="bookingSpecificService" class="form-control">
+                    <option value="">Valoración en cabina (ideal si es tu primera vez)</option>
+                    <option value="Limpieza facial">Limpieza facial</option>
+                    <option value="Limpieza facial oxigenante">Limpieza facial oxigenante</option>
+                    <option value="Limpieza facial hidratante">Limpieza facial hidratante</option>
+                    <option value="Limpieza facial para piel con acné">Limpieza facial para piel con acné</option>
+                    <option value="Limpieza facial antimanchas">Limpieza facial antimanchas</option>
+                    <option value="Limpieza facial reafirmante">Limpieza facial reafirmante</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="bookingDate">Fecha preferida</label>
+                  <input type="date" id="bookingDate" class="form-control" required />
+                </div>
+              </div>
+
+              <p class="booking-step-title" style="margin-top:14px;">3. Horarios disponibles y mensaje</p>
+              <div class="form-group">
+                <div id="slotsContainer">
+                  <div class="slots-empty">Selecciona una fecha para ver los horarios disponibles.</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="clientNotes">Mensaje (opcional)</label>
+                <textarea id="clientNotes" class="form-control" rows="3" placeholder="Cuéntanos si es tu primera vez, si tienes piel sensible o algo que sea importante saber."></textarea>
+              </div>
+
+              <button type="submit" id="bookingSubmitBtn" class="btn btn-primary" style="width:100%; padding:15px;">
+                Solicitar mi cita
+              </button>
+              <p style="font-size:12px; color:#5F645D; margin:12px 0 0; text-align:center;">
+                Lina confirmará tu cita personalmente por WhatsApp, puede requerir el pago por anticipado si es tu primera vez.
+              </p>
+            </form>
+
+            <div id="bookingConfirmation" class="booking-confirmation">
+              <span class="eyebrow" style="margin-bottom:6px;">¡Solicitud registrada!</span>
+              <h3 style="font-family:var(--font-display); font-size:30px; margin:0; color:var(--obsidian); text-transform:uppercase; letter-spacing:0.06em;">Tu espacio ha sido reservado</h3>
+              <div id="confirmCode" class="booking-code-pill">LP-0000</div>
+              <p id="confirmSummary" style="font-size:14.5px; color:var(--text-muted); margin:0 0 22px;"></p>
+              <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
+                <a id="confirmWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-olive">Enviar folio por WhatsApp</a>
+                <button type="button" id="newBookingBtn" class="btn btn-outline">Agendar otra cita</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-lockup" style="margin-bottom:14px;">
+            <img src="../assets/logo-lp.svg" alt="Lina y Piel" class="brand-monogram" />
+            <div class="brand-text">
+              <span class="brand-name" style="color:#F4F3EE;">LINA Y PIEL</span>
+              <span class="brand-sub" style="color:#9DA489;">COSMETOLOGY</span>
+            </div>
+          </div>
+          <p style="font-size:14px; color:#B8BCB2; max-width:340px; margin:0 0 18px;">
+            Tu piel, nuestra obsesión. Cabina de cosmiatría profesional en Solares, Zapopan, Jalisco.
+          </p>
+          <a href="https://www.instagram.com/linaypiel/" target="_blank" rel="noopener" class="footer-social-link" aria-label="Instagram de Lina y Piel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+              <circle cx="12" cy="12" r="4.2" />
+              <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
+            </svg>
+            <span>@linaypiel</span>
+          </a>
+        </div>
+
+        <div>
+          <h4>Tratamientos Faciales</h4>
+          <ul>
+            <li><a href="../tratamientos/limpiezas-faciales.html">Limpiezas Faciales</a></li>
+            <li><a href="../tratamientos/hidratacion-cuidado-especializado.html">Hidratación y Cuidado</a></li>
+            <li><a href="../tratamientos/rejuvenecimiento-reafirmacion.html">Rejuvenecimiento y Reafirmación</a></li>
+            <li><a href="../tratamientos/microneedling-bioestimulacion.html">Microneedling y Bioestimulación</a></li>
+            <li><a href="../tratamientos/peelings-renovacion-cutanea.html">Peelings y Renovación Cutánea</a></li>
+            <li><a href="../tratamientos/necesidades-especificas-faciales.html">Necesidades Específicas</a></li>
+            <li><a href="../tratamientos/tratamientos-especializados-faciales.html">Tratamientos Especializados</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Tratamientos Corporales</h4>
+          <ul>
+            <li><a href="../tratamientos/modelado-reduccion-corporal.html">Modelado y Reducción Corporal</a></li>
+            <li><a href="../tratamientos/reafirmacion-tonificacion-corporal.html">Reafirmación y Tonificación</a></li>
+            <li><a href="../tratamientos/tratamientos-anticelulitis.html">Tratamientos Anticelulitis</a></li>
+            <li><a href="../tratamientos/cuidado-renovacion-corporal.html">Cuidado y Renovación Corporal</a></li>
+            <li><a href="../tratamientos/tratamientos-espalda.html">Tratamientos de Espalda</a></li>
+            <li><a href="../tratamientos/bienestar-recuperacion-muscular.html">Bienestar y Recuperación Muscular</a></li>
+            <li style="margin-top:6px;"><a href="../tratamientos/depilacion-laser-diodo.html" style="color:#F4F3EE; font-weight:600;">Depilación Láser</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Navegación</h4>
+          <ul>
+            <li><a href="../productos.html">Productos</a></li>
+            <li><a href="#agendar">Agendar cita</a></li>
+            <li><a href="../preguntas-frecuentes.html">Preguntas frecuentes</a></li>
+            <li><a href="../aviso-de-privacidad.html">Aviso de privacidad</a></li>
+            <li><a href="../admin.html" style="color:#9DA489;">Acceso Staff</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Copyright 2026 © Lina y Piel Cosmetology | Diseño by</span>
+        <a href="https://www.hipha.mx/" target="_blank" class="subfooter-link" rel="noopener noreferrer">
+          <img src="../assets/img/LogoSubfooter.svg" alt="Hipha" class="subfooter-logo" />
+        </a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function(){
+      var t = document.getElementById("navToggle"), l = document.getElementById("navLinks");
+      if (t && l) { t.addEventListener("click", function(){ l.classList.toggle("mobile-open"); }); }
+      document.querySelectorAll(".nav-dropdown-trigger").forEach(function(btn){
+        btn.addEventListener("click", function(e){
+          e.preventDefault();
+          var p = btn.closest(".nav-dropdown"), open = p.classList.contains("open");
+          document.querySelectorAll(".nav-dropdown").forEach(function(d){ d.classList.remove("open"); });
+          if (!open) p.classList.add("open");
+        });
+      });
+      document.addEventListener("click", function(e){
+        if (!e.target.closest(".nav-dropdown")) {
+          document.querySelectorAll(".nav-dropdown").forEach(function(d){ d.classList.remove("open"); });
+        }
+      });
+    })();
+  </script>
+  <a href="https://wa.me/523312438443?text=Hola%20Lina%2C%20me%20gustar%C3%ADa%20recibir%20informaci%C3%B3n%20sobre%20sus%20tratamientos" target="_blank" rel="noopener" class="whatsapp-float" aria-label="Escribir por WhatsApp a Lina y Piel">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.84 11.84 0 0 0 5.75 1.47h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.44-8.44Zm-8.46 18.32h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.84 9.84 0 0 1-1.52-5.27c0-5.44 4.43-9.87 9.89-9.87 2.64 0 5.12 1.03 6.98 2.9a9.81 9.81 0 0 1 2.9 6.98c0 5.45-4.43 9.89-9.87 9.89Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/>
+    </svg>
+  </a>
+
+  <script src="../assets/js/date-picker.js"></script>
+  <script src="../assets/js/treatment-booking.js"></script>
+</body>
+</html>

@@ -48,6 +48,9 @@
   - Al renderizar fotos de producto de cualquier cliente o comercio (en micrositios, catálogos, menús o galerías de e-commerce), el contenedor de la fotografía DEBE tener fondo blanco puro (`bg-white` / `#ffffff`) y la imagen debe configurarse con fondo blanco o `object-contain bg-white`.
   - Queda estrictamente prohibido utilizar fondos tintados o grisáceos (como `bg-emerald-950/5`, `bg-slate-100`, etc.) detrás de fotografías de producto con fondo blanco, para evitar que se marquen los recuadros o bordes cuadrados ("los cuadros") de las imágenes de los clientes y asegurar una integración visual limpia y profesional.
 
+- **Regla de Orden de Secciones en Páginas Web (Formulario de Contacto / Agenda)**:
+  - En todas las páginas web de clientes (home y páginas internas de servicios o tratamientos), el formulario de contacto o agenda de citas DEBE ubicarse siempre como la última sección del `<main>`, **justo antes del `<footer>`**.
+
 - **Estándar de Persistencia y Sincronización en Tiempo Real (Epizentro Natura y Plataformas)**:
   - **Idempotencia Estricta en Semillas (`seed_*`)**: Las funciones de siembra de base de datos NUNCA deben sobrescribir registros que ya cuenten con información en SQLite o PostgreSQL. Cualquier mutación debe condicionarse estrictamente a campos vacíos o nulos (`if not obj.field:`). Queda prohibido comparar por desigualdad (`!=`) para forzar textos iniciales.
   - **Prioridad de Base de Datos sobre Plantillas Estáticas**: Los valores editados por clientes o administradores guardados en la base de datos tienen prelación absoluta sobre cualquier copia estática hardcodeada en HTML. El frontend tiene estrictamente prohibido rechazar o descartar campos guardados mediante filtros o formateos arbitrarios (ej. exigir `·` en horarios).
@@ -58,6 +61,11 @@
   - **Responsabilidad Integral del KAM**: El Key Account Manager asume la responsabilidad total de los resultados técnicos y la experiencia de usuario del cliente. No se aceptan excusas teóricas ni entregas parciales.
   - **Certificación Obligatoria Cero Defectos**: Antes de dar por resuelto cualquier requerimiento o corrección, es obligatorio ejecutar la suite automatizada completa (`projects/EpicentroNatura/backend/tests/verify_all_epizentro.py`) y lograr el 100% de pruebas aprobadas (0 fallos).
   - **Prueba End-to-End en Base de Datos**: Es mandatorio simular la mutación real en base de datos mediante la API y verificar que llamadas repetidas mantengan la persistencia sin reversiones automáticas.
+
+- **Protocolo de FlowCast en Modo Híbrido (Google Flow Ingredients + MCP `flow`)**:
+  - **Dirección Creativa y Prompts (Avatar Real):** Para video podcasts o piezas con el avatar humano real del creador, **FlowCast** (`AGENT_FLOWCAST.md`) entrega la Shotlist con prompts ultra-específicos de 5 partes (+ Negative Prompt) para que el creador opere sus **Ingredients** directamente en Google Flow UI con control creativo al 100%. No redibujar el rostro del creador con Nano Banana ni `flow_character` salvo petición explícita.
+  - **Operación y Postproducción Autónoma (MCP `flow` · `0 créditos`):** Todo lo operativo sobre Google Flow — revisar sesión/créditos (`flow_status`), listar assets (`flow_assets`), descargar clips en 1080p (`flow_download`), ensamblar el MP4 normalizado (`flow_assemble`), narrar (`flow_narrate`), transcribir (`flow_transcribe`) y quemar subtítulos (`flow_captions`) — se delega directamente al subagente **`flowcast`** vía MCP `flow`.
+  - **Compuertas de Aprobación Obligatorias:** Si el usuario solicita explícitamente generar B-roll o video vía MCP (`flow_generate` / `flow_edit`), `flowcast` debe informar el total estimado de créditos y esperar confirmación. Antes de quemar subtítulos (`flow_captions`), debe ejecutar `flow_transcribe` y obtener confirmación del texto transcrito.
 
 
 

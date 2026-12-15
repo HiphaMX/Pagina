@@ -40,7 +40,7 @@
       ]
     },
     {
-      "source": "/(dashboard|dashboard/.*|projects/HiphaMX/dashboard/.*|tukipa/dashboard|tukipa/dashboard/.*)",
+      "source": "/(dashboard|dashboard/.*|projects/HiphaMX/dashboard/.*|tukipa/dashboard|tukipa/dashboard/.*|lina-y-piel/admin|projects/LinaYPiel/admin\\.html)",
       "headers": [
         { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0" },
         { "key": "Pragma", "value": "no-cache" },
@@ -1113,6 +1113,135 @@
     {
       "src": "/tukipa/(.*)",
       "dest": "/projects/TukipaFitness/web/$1"
+    },
+    {
+      "src": "/(llms\\.txt|robots\\.txt|sitemap\\.xml|favicon\\.svg)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?linaypiel\\.com$"
+        }
+      ],
+      "dest": "/projects/LinaYPiel/$1"
+    },
+    {
+      "src": "/admin/?",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?linaypiel\\.com$"
+        }
+      ],
+      "dest": "/projects/LinaYPiel/admin.html"
+    },
+    {
+      "src": "/productos/?",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?linaypiel\\.com$"
+        }
+      ],
+      "dest": "/projects/LinaYPiel/productos.html"
+    },
+    {
+      "src": "/preguntas-frecuentes/?",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?linaypiel\\.com$"
+        }
+      ],
+      "dest": "/projects/LinaYPiel/preguntas-frecuentes.html"
+    },
+    {
+      "src": "/aviso-de-privacidad/?",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?linaypiel\\.com$"
+        }
+      ],
+      "dest": "/projects/LinaYPiel/aviso-de-privacidad.html"
+    },
+    {
+      "src": "/tratamientos/([^/]+)\\.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?linaypiel\\.com$"
+        }
+      ],
+      "dest": "/projects/LinaYPiel/tratamientos/$1.html"
+    },
+    {
+      "src": "/tratamientos/([^/]+)/?",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?linaypiel\\.com$"
+        }
+      ],
+      "dest": "/projects/LinaYPiel/tratamientos/$1.html"
+    },
+    {
+      "src": "/assets/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?linaypiel\\.com$"
+        }
+      ],
+      "dest": "/projects/LinaYPiel/assets/$1"
+    },
+    {
+      "src": "/projects/LinaYPiel/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?linaypiel\\.com$"
+        }
+      ],
+      "dest": "/projects/LinaYPiel/$1"
+    },
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?linaypiel\\.com$"
+        }
+      ],
+      "dest": "/projects/LinaYPiel/index.html"
+    },
+    {
+      "src": "/lina-y-piel",
+      "status": 308,
+      "headers": { "Location": "/lina-y-piel/" }
+    },
+    {
+      "src": "/lina-y-piel/admin/?",
+      "dest": "/projects/LinaYPiel/admin.html"
+    },
+    {
+      "src": "/lina-y-piel/productos/?",
+      "dest": "/projects/LinaYPiel/productos.html"
+    },
+    {
+      "src": "/lina-y-piel/preguntas-frecuentes/?",
+      "dest": "/projects/LinaYPiel/preguntas-frecuentes.html"
+    },
+    {
+      "src": "/lina-y-piel/aviso-de-privacidad/?",
+      "dest": "/projects/LinaYPiel/aviso-de-privacidad.html"
+    },
+    {
+      "src": "/lina-y-piel/",
+      "dest": "/projects/LinaYPiel/index.html"
+    },
+    {
+      "src": "/lina-y-piel/(.*)",
+      "dest": "/projects/LinaYPiel/$1"
     },
     {
       "handle": "filesystem"

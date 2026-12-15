@@ -3896,6 +3896,127 @@ async def send_epizentro_sentinel_alert_team(reg, violation_details: dict, level
         return False
 
 
+async def send_linaypiel_appointment_confirmation(appointment) -> bool:
+    """Envía confirmación de solicitud de cita al paciente de Lina y Piel."""
+    if not getattr(appointment, "client_email", None):
+        return False
+
+    fecha_fmt = format_spanish_date(appointment.appointment_date)
+    html_content = f"""
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8">
+      <style>
+        body {{ font-family: 'Helvetica Neue', Arial, sans-serif; background: #F4F3EE; color: #151817; margin: 0; padding: 24px; }}
+        .card {{ max-width: 580px; margin: 0 auto; background: #ffffff; border: 1px solid #E5E3DA; border-radius: 16px; overflow: hidden; }}
+        .header {{ background: #151817; color: #F4F3EE; padding: 32px 28px; text-align: center; }}
+        .brand {{ font-size: 22px; letter-spacing: 0.22em; font-weight: 500; margin: 0; }}
+        .sub {{ font-size: 11px; letter-spacing: 0.28em; color: #9DA489; margin-top: 6px; text-transform: uppercase; }}
+        .body {{ padding: 32px 28px; line-height: 1.65; color: #2D312E; }}
+        .badge {{ display: inline-block; background: #6E745A; color: #ffffff; padding: 6px 14px; border-radius: 999px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }}
+        .box {{ background: #F4F3EE; border-radius: 12px; padding: 20px; margin: 20px 0; }}
+        .row {{ margin: 8px 0; font-size: 14px; }}
+        .label {{ color: #6E745A; font-weight: 600; }}
+        .btn {{ display: inline-block; background: #6E745A; color: #ffffff !important; text-decoration: none; padding: 13px 26px; border-radius: 999px; font-size: 14px; font-weight: 600; margin-top: 10px; }}
+        .footer {{ padding: 20px 28px; background: #F4F3EE; text-align: center; font-size: 12px; color: #6E745A; }}
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <div class="header">
+          <p class="brand">LINA Y PIEL</p>
+          <p class="sub">Cosmetology · Solares, Zapopan</p>
+        </div>
+        <div class="body">
+          <span class="badge">Solicitud de cita recibida</span>
+          <h2 style="margin: 16px 0 8px; color: #151817; font-weight: 500;">Hola {appointment.client_name},</h2>
+          <p>Gracias por confiar el cuidado de tu piel en <strong>Lina y Piel Cosmetology</strong>. Hemos registrado tu solicitud de cita con los siguientes datos:</p>
+          <div class="box">
+            <div class="row"><span class="label">Folio:</span> {appointment.booking_code}</div>
+            <div class="row"><span class="label">Tratamiento:</span> {appointment.treatment_name}</div>
+            <div class="row"><span class="label">Fecha:</span> {fecha_fmt}</div>
+            <div class="row"><span class="label">Horario:</span> {appointment.start_time} – {appointment.end_time} hrs ({appointment.duration_minutes} min)</div>
+            <div class="row"><span class="label">Ubicación:</span> Cabina Lina y Piel · Solares, Zapopan, Jal.</div>
+          </div>
+          <p>Lina Arroyo confirmará tu horario a la brevedad vía WhatsApp. Si necesitas ajustar tu cita, escríbenos directamente:</p>
+          <div style="text-align: center;">
+            <a class="btn" href="https://wa.me/523312438443?text=Hola%20Lina%2C%20acabo%20de%20agendar%20mi%20cita%20con%20folio%20{appointment.booking_code}">Escribir por WhatsApp</a>
+          </div>
+        </div>
+        <div class="footer">
+          Tu piel, nuestra obsesión · www.linaypiel.com
+        </div>
+      </div>
+    </body>
+    </html>
+    """
+
+    message, smtp_host, smtp_port, smtp_user, smtp_password = _prepare_project_email(
+        project_prefix="LINAYPIEL",
+        from_name=settings.LINAYPIEL_EMAILS_FROM_NAME or "Lina y Piel Cosmetology",
+        from_email=settings.LINAYPIEL_EMAILS_FROM_EMAIL or "citas@linaypiel.com",
+        to_email=appointment.client_email,
+        subject=f"Tu cita en Lina y Piel ({appointment.booking_code}) · {appointment.treatment_name}",
+        html_content=html_content,
+        domain="linaypiel.com",
+    )
+    try:
+        await _send_smtp(message, smtp_host=smtp_host, smtp_port=smtp_port, smtp_user=smtp_user, smtp_password=smtp_password)
+        return True
+    except Exception as e:
+        logger.warning(f"[LINAYPIEL] No se pudo enviar correo de confirmación al paciente: {e}")
+        return False
+
+
+async def send_linaypiel_appointment_team_notification(appointment) -> bool:
+    """Envía notificación de nueva cita a Lina y Piel / equipo."""
+    to_email = settings.LINAYPIEL_NOTIFICATION_EMAIL or "hola@hipha.mx"
+    fecha_fmt = format_spanish_date(appointment.appointment_date)
+    html_content = f"""
+    <!DOCTYPE html>
+    <html lang="es">
+    <head><meta charset="UTF-8"></head>
+    <body style="font-family: Arial, sans-serif; background: #F4F3EE; padding: 24px; color: #151817;">
+      <div style="max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 14px; border: 1px solid #E5E3DA; overflow: hidden;">
+        <div style="background: #6E745A; color: #ffffff; padding: 22px 26px;">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 600;">Nueva Cita Agendada · Lina y Piel</h2>
+          <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.9;">Folio {appointment.booking_code}</p>
+        </div>
+        <div style="padding: 24px 26px; font-size: 14px; line-height: 1.6;">
+          <p><strong>Paciente:</strong> {appointment.client_name}</p>
+          <p><strong>WhatsApp / Tel:</strong> {appointment.client_phone}</p>
+          <p><strong>Correo:</strong> {appointment.client_email or 'No proporcionado'}</p>
+          <p><strong>Tratamiento:</strong> {appointment.treatment_name} ({appointment.duration_minutes} min)</p>
+          <p><strong>Fecha y hora:</strong> {fecha_fmt} · {appointment.start_time} – {appointment.end_time} hrs</p>
+          <p><strong>Perfil / Grupo:</strong> {appointment.client_age_group or 'No especificado'}</p>
+          <p><strong>Notas del paciente:</strong> {appointment.notes or 'Sin notas'}</p>
+          <div style="margin-top: 20px;">
+            <a href="https://wa.me/52{''.join(filter(str.isdigit, appointment.client_phone or ''))[-10:]}" style="display:inline-block; background:#151817; color:#ffffff; text-decoration:none; padding:10px 18px; border-radius:999px; font-size:13px;">Confirmar por WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </body>
+    </html>
+    """
+    message, smtp_host, smtp_port, smtp_user, smtp_password = _prepare_project_email(
+        project_prefix="LINAYPIEL",
+        from_name=settings.LINAYPIEL_EMAILS_FROM_NAME or "Lina y Piel Cosmetology",
+        from_email=settings.LINAYPIEL_EMAILS_FROM_EMAIL or "citas@linaypiel.com",
+        to_email=to_email,
+        subject=f"Nueva cita {appointment.booking_code}: {appointment.client_name} · {appointment.treatment_name}",
+        html_content=html_content,
+        domain="linaypiel.com",
+    )
+    try:
+        await _send_smtp(message, smtp_host=smtp_host, smtp_port=smtp_port, smtp_user=smtp_user, smtp_password=smtp_password)
+        return True
+    except Exception as e:
+        logger.warning(f"[LINAYPIEL] No se pudo enviar notificación de cita al equipo: {e}")
+        return False
+
+
+
 
 
 

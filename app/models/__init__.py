@@ -12,6 +12,12 @@ from app.models.epicentro_article import EpicentroArticle
 from app.models.epicentro_media import EpicentroMedia
 from app.models.epicentro_coupon import EpicentroCoupon
 from app.models.letrerama_lead import LetreramaLead
+from app.models.lina_y_piel import (
+    LinaYPielTreatment,
+    LinaYPielScheduleRule,
+    LinaYPielBlockedSlot,
+    LinaYPielAppointment,
+)
 
 __all__ = [
     "User",
@@ -32,6 +38,10 @@ __all__ = [
     "EpicentroMedia",
     "EpicentroCoupon",
     "LetreramaLead",
+    "LinaYPielTreatment",
+    "LinaYPielScheduleRule",
+    "LinaYPielBlockedSlot",
+    "LinaYPielAppointment",
 ]
 
 

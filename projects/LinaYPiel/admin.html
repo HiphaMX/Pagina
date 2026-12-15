@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Citas | Lina y Piel Cosmetology</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Questrial&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    .admin-login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--obsidian);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 36px 32px;
+      box-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+    .admin-shell {
+      display: none;
+      min-height: 100vh;
+    }
+    .admin-shell.visible {
+      display: block;
+    }
+    .admin-topbar {
+      background: var(--obsidian);
+      color: var(--bg-cream);
+      padding: 16px 0;
+    }
+    .admin-topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 26px 0;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .kpi-card span {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--olive);
+      font-weight: 700;
+    }
+    .kpi-card strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 40px;
+      line-height: 1.1;
+      color: var(--obsidian);
+      margin-top: 6px;
+    }
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: #fff;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      color: #fff;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    .panel-box {
+      background: #fff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+    .filters-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr auto;
+      gap: 12px;
+      margin-bottom: 20px;
+      align-items: end;
+    }
+    .appt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .appt-item {
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 20px;
+      background: var(--bg-cream);
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .status-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .status-pending { background: #FEF3C7; color: #92400E; }
+    .status-confirmed { background: #DCFCE7; color: #166534; }
+    .status-completed { background: #E8EAE1; color: #3F4433; }
+    .status-cancelled, .status-no_show { background: #FEE2E2; color: #991B1B; }
+    .appt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 12.5px;
+    }
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .schedule-table th, .schedule-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+    .schedule-table input[type="time"],
+    .schedule-table select {
+      padding: 7px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: #fff;
+      font-family: inherit;
+    }
+    .toast-bar {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--obsidian);
+      color: #fff;
+      padding: 13px 20px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+      display: none;
+      z-index: 200;
+    }
+    .toast-bar.visible { display: block; }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .filters-row, .appt-item { grid-template-columns: 1fr; }
+      .appt-actions { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <section id="loginView" class="admin-login-wrap">
+    <div class="login-card">
+      <img src="assets/logo-lp.svg" alt="Lina y Piel" style="width:48px; margin:0 auto 14px;" />
+      <h1 style="font-family:var(--font-display); font-size:32px; margin:0 0 6px; color:var(--obsidian);">Panel de Citas</h1>
+      <p style="font-size:13.5px; color:var(--text-muted); margin:0 0 24px;">Lina y Piel Cosmetology · Acceso privado</p>
+
+      <div id="loginError" class="alert-inline"></div>
+
+      <form id="loginForm">
+        <div class="form-group" style="text-align:left;">
+          <label for="adminPassword">Contraseña de administración</label>
+          <input type="password" id="adminPassword" class="form-control" placeholder="Ingresa tu contraseña" required />
+        </div>
+        <button type="submit" id="loginBtn" class="btn btn-primary" style="width:100%;">Ingresar al panel</button>
+      </form>
+      <p style="margin-top:18px; font-size:12.5px;">
+        <a href="index.html" style="color:var(--olive);">← Volver al sitio público</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <div id="adminShell" class="admin-shell">
+    <header class="admin-topbar">
+      <div class="container admin-topbar-inner">
+        <div class="brand-lockup">
+          <img src="assets/logo-lp.svg" alt="Lina y Piel" class="brand-monogram" />
+          <div class="brand-text">
+            <span class="brand-name" style="color:#F4F3EE;">LINA Y PIEL</span>
+            <span class="brand-sub" style="color:#9DA489;">ADMINISTRACIÓN DE CITAS</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <a href="index.html" target="_blank" class="btn btn-ghost-light btn-sm">Ver sitio web</a>
+          <button type="button" id="logoutBtn" class="btn btn-olive btn-sm">Cerrar sesión</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" style="padding-bottom:60px;">
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span>Citas Hoy</span>
+          <strong id="kpiToday">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Por Confirmar</span>
+          <strong id="kpiPending">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Confirmadas</span>
+          <strong id="kpiConfirmed">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Próximas Activas</span>
+          <strong id="kpiUpcoming">0</strong>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="appointments">Citas Agendadas</button>
+        <button type="button" class="tab-btn" data-tab="schedule">Horarios de Cabina</button>
+        <button type="button" class="tab-btn" data-tab="blocks">Días y Horas Bloqueadas</button>
+        <button type="button" class="tab-btn" data-tab="treatments">Tratamientos</button>
+      </div>
+
+      <!-- TAB 1: CITAS -->
+      <section class="tab-panel active" id="tab-appointments">
+        <div class="panel-box">
+          <div class="filters-row">
+            <div class="form-group" style="margin:0;">
+              <label for="filterSearch">Buscar paciente, teléfono o folio</label>
+              <input type="text" id="filterSearch" class="form-control" placeholder="Ej. Sofía, 3312..., LP-..." />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="filterStatus">Estado</label>
+              <select id="filterStatus" class="form-control">
+                <option value="all">Todos los estados</option>
+                <option value="pending">Pendientes</option>
+                <option value="confirmed">Confirmadas</option>
+                <option value="completed">Completadas</option>
+                <option value="cancelled">Canceladas</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="filterDate">Filtrar por fecha</label>
+              <input type="date" id="filterDate" class="form-control" />
+            </div>
+            <button type="button" id="refreshApptsBtn" class="btn btn-outline">Actualizar</button>
+          </div>
+
+          <div id="appointmentsList" class="appt-list">
+            <p style="color:var(--text-muted);">Cargando citas...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: HORARIOS -->
+      <section class="tab-panel" id="tab-schedule">
+        <div class="panel-box">
+          <h2 style="font-family:var(--font-display); font-size:30px; margin:0 0 6px;">Horarios de Atención en Cabina</h2>
+          <p style="font-size:14px; color:var(--text-muted); margin:0 0 20px;">
+            Los cambios se reflejan automáticamente en el calendario público de <strong>www.linaypiel.com</strong>.
+          </p>
+          <div style="overflow-x:auto;">
+            <table class="schedule-table">
+              <thead>
+                <tr>
+                  <th>Día</th>
+                  <th>Abierto</th>
+                  <th>Apertura</th>
+                  <th>Cierre</th>
+                  <th>Descanso (opcional)</th>
+                  <th>Intervalo</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleTableBody"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:20px; display:flex; justify-content:flex-end;">
+            <button type="button" id="saveScheduleBtn" class="btn btn-primary">Guardar horarios</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BLOQUEOS -->
+      <section class="tab-panel" id="tab-blocks">
+        <div class="panel-box">
+          <h2 style="font-family:var(--font-display); font-size:30px; margin:0 0 6px;">Bloquear Días o Franjas Horarias</h2>
+          <p style="font-size:14px; color:var(--text-muted); margin:0 0 18px;">
+            Deja las horas vacías para bloquear el día completo (ej. vacaciones, congreso o día festivo).
+          </p>
+          <form id="blockForm" class="form-grid" style="grid-template-columns: repeat(4, 1fr); align-items:end;">
+            <div class="form-group" style="margin:0;">
+              <label for="blockDate">Fecha *</label>
+              <input type="date" id="blockDate" class="form-control" required />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="blockStart">Hora inicio (opc.)</label>
+              <input type="time" id="blockStart" class="form-control" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="blockEnd">Hora fin (opc.)</label>
+              <input type="time" id="blockEnd" class="form-control" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="blockReason">Motivo</label>
+              <input type="text" id="blockReason" class="form-control" placeholder="Ej. Curso / Comida / Festivo" />
+            </div>
+            <div style="grid-column: 1 / -1; display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn-olive">Agregar bloqueo</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-box">
+          <h3 style="font-family:var(--font-display); font-size:24px; margin:0 0 14px;">Bloqueos activos</h3>
+          <div id="blocksList" class="appt-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TRATAMIENTOS -->
+      <section class="tab-panel" id="tab-treatments">
+        <div class="panel-box">
+          <h2 style="font-family:var(--font-display); font-size:30px; margin:0 0 6px;">Catálogo de Tratamientos</h2>
+          <p style="font-size:14px; color:var(--text-muted); margin:0 0 18px;">
+            Ajusta la duración estimada o activa/desactiva tratamientos mostrados en el sitio público.
+          </p>
+          <div id="adminTreatmentsList" class="appt-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastBar" class="toast-bar"></div>
+
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
