@@ -12,7 +12,6 @@ from app.api.projects import oncologia_robotica as oncologia_robotica_project
 from app.api.projects import jairo_dominguez as jairo_dominguez_project
 from app.api.projects import epicentro as epicentro_project
 from app.api.projects import jessica_mendoza as jessica_mendoza_project
-from app.api.projects import lina_y_piel as lina_y_piel_project
 from app.api.dashboard import routes as dashboard_routes
 from app.api.dashboard import reconciliation_routes
 from app.api.dashboard import web_health_routes
@@ -295,8 +294,6 @@ app.include_router(oncologia_robotica_project.router, prefix="/api/oncologia-rob
 app.include_router(jairo_dominguez_project.router, prefix="/api/jairo-dominguez", tags=["jairo-dominguez"])
 app.include_router(jairo_dominguez_project.router, prefix="/api/projects/jairo-dominguez", tags=["jairo-dominguez"])
 app.include_router(epicentro_project.router, prefix="/api/epicentro", tags=["epicentro"])
-app.include_router(lina_y_piel_project.router, prefix="/api/lina-y-piel", tags=["lina-y-piel"])
-app.include_router(lina_y_piel_project.router, prefix="/api/projects/lina-y-piel", tags=["lina-y-piel"])
 
 
 @app.api_route("/natura/cultura/{slug}", methods=["GET", "HEAD"], response_class=HTMLResponse)
@@ -344,8 +341,7 @@ HOST_PROJECT_MAP = {
     "oncologiarobotica": "OncologiaRobotica",
     "oncologia-robotica": "OncologiaRobotica",
     "jairodominguez-urologo": "Dr. Jairo Dominguez",
-    "jairo-dominguez": "Dr. Jairo Dominguez",
-    "linaypiel": "LinaYPiel"
+    "jairo-dominguez": "Dr. Jairo Dominguez"
 }
 
 @app.get("/")
@@ -374,38 +370,6 @@ def serve_dashboard_static(path_name: str):
         return FileResponse(file_path)
     from fastapi import HTTPException
     raise HTTPException(status_code=404, detail="Not Found")
-
-@app.get("/lina-y-piel")
-@app.get("/lina-y-piel/")
-def serve_lina_y_piel_index():
-    index_path = os.path.join("projects", "LinaYPiel", "index.html")
-    if os.path.exists(index_path):
-        return FileResponse(index_path)
-    from fastapi import HTTPException
-    raise HTTPException(status_code=404, detail="Lina y Piel not found")
-
-
-@app.get("/lina-y-piel/admin")
-@app.get("/lina-y-piel/admin/")
-def serve_lina_y_piel_admin():
-    admin_path = os.path.join("projects", "LinaYPiel", "admin.html")
-    if os.path.exists(admin_path):
-        return FileResponse(admin_path)
-    from fastapi import HTTPException
-    raise HTTPException(status_code=404, detail="Admin not found")
-
-
-@app.get("/lina-y-piel/{path_name:path}")
-def serve_lina_y_piel_static(path_name: str):
-    file_path = os.path.join("projects", "LinaYPiel", path_name)
-    if os.path.exists(file_path) and os.path.isfile(file_path):
-        return FileResponse(file_path)
-    html_path = f"{file_path}.html"
-    if os.path.exists(html_path) and os.path.isfile(html_path):
-        return FileResponse(html_path)
-    from fastapi import HTTPException
-    raise HTTPException(status_code=404, detail="Not Found")
-
 
 @app.get("/{path_name:path}")
 def serve_client_static(request: Request, path_name: str):
