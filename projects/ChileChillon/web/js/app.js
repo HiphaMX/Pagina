@@ -922,17 +922,17 @@ function initCart() {
       const costoEnvio = subtotal > 599 ? 0 : 160;
       const total = subtotal + costoEnvio;
 
-      // Validación mínimo 6 salsas
-      const totalSalsas = cart.reduce((sum, item) => sum + (item.id !== 'semillas_enchiladas' ? item.quantity : 0), 0);
+      // Validación monto mínimo de envío ($240 MXN, equivalente a 6 salsas — combinable con semillas enchiladas)
+      const MINIMO_ENVIO = 240;
       const warningBanner = document.getElementById("cart-warning");
       const warningText = document.getElementById("cart-warning-text");
       const cartTotal = document.getElementById("cart-total");
       const cartShipping = document.getElementById("cart-shipping");
 
       if (warningBanner && warningText && cartCheckoutBtn) {
-        if (totalSalsas < 6) {
-          const faltantes = 6 - totalSalsas;
-          warningText.innerText = `Mínimo para envío: 6 salsas (te faltan ${faltantes})`;
+        if (subtotal < MINIMO_ENVIO) {
+          const faltante = MINIMO_ENVIO - subtotal;
+          warningText.innerText = `Mínimo para envío: $${MINIMO_ENVIO}.00 MXN (te faltan $${faltante}.00 MXN)`;
           warningBanner.classList.remove("hidden");
           cartCheckoutBtn.disabled = true;
           cartCheckoutBtn.classList.add("opacity-50", "pointer-events-none");
@@ -1029,6 +1029,15 @@ function initCart() {
   // Procesamiento del Pedido (Checkout simulado premium con integración WhatsApp)
   if (cartCheckoutBtn) {
     cartCheckoutBtn.addEventListener("click", () => {
+      const currentSubtotal = cart.reduce((sum, item) => {
+        const prod = products[item.id];
+        return sum + (prod ? prod.price * item.quantity : 0);
+      }, 0);
+      if (currentSubtotal < 240) {
+        showToast("Mínimo de envío", "El pedido mínimo para envío es de $240.00 MXN.", "info");
+        return;
+      }
+
       const originalText = cartCheckoutBtn.innerHTML;
       cartCheckoutBtn.disabled = true;
       cartCheckoutBtn.innerHTML = `
