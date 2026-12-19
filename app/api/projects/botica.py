@@ -22,10 +22,6 @@ DEFAULT_BOTICA_CATALOG = [
     {"slug": "emuna-tintura", "base_name": "Emuná", "format": "Tintura", "display_name": "Emuná - Tintura", "category": "Soul Shine", "price": 490.0, "stock": 10, "image_url": "assets/images/Product Shots/Emuna 01.webp"},
     {"slug": "emuna-oleato", "base_name": "Emuná", "format": "Oleato", "display_name": "Emuná - Oleato", "category": "Soul Shine", "price": 490.0, "stock": 10, "image_url": "assets/images/Product Shots/Emuna 01.webp"},
     {"slug": "mindii-tintura", "base_name": "Mindii", "format": "Tintura", "display_name": "Mindii - Tintura", "category": "Soul Shine", "price": 490.0, "stock": 10, "image_url": "assets/images/Product Shots/Mindii 01.webp"},
-    {"slug": "smile-tintura", "base_name": "Smile", "format": "Tintura", "display_name": "Smile - Tintura", "category": "Soul Shine", "price": 690.0, "stock": 10, "image_url": "assets/images/Product Shots/Smile 01.webp"},
-    {"slug": "smile-oleato", "base_name": "Smile", "format": "Oleato", "display_name": "Smile - Oleato", "category": "Soul Shine", "price": 690.0, "stock": 10, "image_url": "assets/images/Product Shots/Smile 01.webp"},
-    {"slug": "mystic-tintura", "base_name": "Mystic", "format": "Tintura", "display_name": "Mystic - Tintura", "category": "Soul Shine", "price": 990.0, "stock": 0, "image_url": "assets/images/Product Shots/Mystic 01.webp"},
-    {"slug": "mystic-oleato", "base_name": "Mystic", "format": "Oleato", "display_name": "Mystic - Oleato", "category": "Soul Shine", "price": 990.0, "stock": 0, "image_url": "assets/images/Product Shots/Mystic 01.webp"},
     {"slug": "armonizador-spray", "base_name": "Armonizador", "format": "Spray", "display_name": "Armonizador - Spray", "category": "Soul Shine", "price": 190.0, "stock": 10, "image_url": "assets/images/Product Shots/Armonizador1.webp"},
 
     # Sabina
@@ -98,6 +94,12 @@ def get_botica_stock(response: Response, db: Session = Depends(get_db)):
     response.headers["Expires"] = "0"
     Base.metadata.create_all(bind=engine)
     seed_botica_catalog(db)
+
+    # Eliminar productos descontinuados del catálogo existente
+    removed_slugs = ("smile-tintura", "smile-oleato", "mystic-tintura", "mystic-oleato")
+    removed = db.query(BoticaProduct).filter(BoticaProduct.slug.in_(removed_slugs)).delete(synchronize_session=False)
+    if removed:
+        db.commit()
 
     # Asegurar precio actualizado en catálogo existente
     armonizador = db.query(BoticaProduct).filter(BoticaProduct.slug == "armonizador-spray").first()

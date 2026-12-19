@@ -5,8 +5,6 @@ const PRODUCTS_DB = {
     { id: 'energy', label: 'Energy+', product: 'Energy+ (Microdosis de Cordyceps)', desc: 'Oxigenación celular y vigor.', price: 490, image: 'assets/images/Product Shots/Energy 01.webp', benefits: ['Aumento de la energía y resistencia', 'Mejora del rendimiento atlético', 'Apoyo a la salud respiratoria'] },
     { id: 'emuna', label: 'Emuná', product: 'Emuná (Microdosis de Cola de Pavo)', desc: 'Inteligencia inmunológica.', price: 490, image: 'assets/images/Product Shots/Emuna 01.webp', benefits: ['Refuerzo del sistema inmunológico', 'Apoyo en tratamientos oncológicos', 'Salud digestiva e intestinal'] },
     { id: 'mindii', label: 'Mindii', product: 'Mindii (Microdosis de Melena + Mucuna + AMLA)', desc: 'Sinergia dopaminérgica y cognitiva.', price: 490, image: 'assets/images/Product Shots/Mindii 01.webp', benefits: ['Estimula la función cognitiva', 'Neuroprotección a largo plazo', 'Elevación natural de dopamina'] },
-    { id: 'smile', label: 'Smile', product: 'Smile (Microdosis de Psilocibina)', desc: 'Bienestar emocional y apertura.', price: 690, image: 'assets/images/Product Shots/Smile 01.webp', benefits: ['Mejora del estado de ánimo', 'Aumento de la creatividad', 'Claridad mental'] },
-    { id: 'mystic', label: 'Mystic', product: 'Mystic (Dosis concentrada de Psilocibina)', desc: 'Exploración profunda del ser.', price: 990, image: 'assets/images/Product Shots/Mystic 01.webp', benefits: ['Mejora del estado de ánimo', 'Aumento de la creatividad', 'Claridad mental'] },
   ],
   step2: [
     { id: 'rana', product: 'Colita de Rana', subtitle: 'Aceite de coco + Cera de abeja + Herbolaria', icon: 'activity', desc: 'Dolor muscular con la actividad física', price: 190, image: 'assets/images/Product Shots/Colita de rana1.webp' },
@@ -22,16 +20,16 @@ const PRODUCTS_DB = {
 };
 
 const QUIZ_QUESTIONS = [
-  { id: 1, text: "¿Qué nivel de estrés percibes en tu día a día?", labelMin: "POCO", labelMax: "DEMASIADO", targets: { balance: 1.5, focus: 1.5, energy: 1.5, mindii: 1.5, smile: 2, mystic: 2 } },
-  { id: 2, text: "¿Cómo calificarías tu calidad de descanso?", labelMin: "MALO", labelMax: "EXCELENTE", targets: { balance: 1.5, smile: 1.2, mystic: 1 }, inverse: true },
+  { id: 1, text: "¿Qué nivel de estrés percibes en tu día a día?", labelMin: "POCO", labelMax: "DEMASIADO", targets: { balance: 1.5, focus: 1.5, energy: 1.5, mindii: 1.5 } },
+  { id: 2, text: "¿Cómo calificarías tu calidad de descanso?", labelMin: "MALO", labelMax: "EXCELENTE", targets: { balance: 1.5 }, inverse: true },
   { id: 3, text: "¿Cómo está tu nivel de energía física al despertar?", labelMin: "MUY BAJA", labelMax: "AL MÁXIMO", targets: { energy: 2 }, inverse: true },
   { id: 4, text: "¿Sientes que te falta enfoque o tienes 'niebla mental'?", labelMin: "CASI NUNCA", labelMax: "MUCHAS VECES", targets: { focus: 1.5, mindii: 1.2 } },
   { id: 5, text: "¿Con qué frecuencia sientes tus defensas bajas?", labelMin: "CASI NUNCA", labelMax: "TODO EL TIEMPO", targets: { emuna: 2, energy: 1.5, focus: 1.5, mindii: 1.5 } },
-  { id: 6, text: "¿Qué tan presente está la ansiedad rumiante?", labelMin: "CASI NUNCA", labelMax: "MUY PRESENTE", targets: { balance: 1.2, focus: 2, smile: 2, mystic: 2 } },
-  { id: 7, text: "¿Te sientes desconectado de tu propósito?", labelMin: "CASI NUNCA", labelMax: "MUCHAS VECES", targets: { smile: 1.5, mystic: 1.5 } },
-  { id: 8, text: "¿Sientes fatiga muscular o pesadez física?", labelMin: "CASI NUNCA", labelMax: "MUCHAS VECES", targets: { energy: 1.5, emuna: 0.5, smile: 1, mystic: 1 } },
-  { id: 9, text: "¿Necesitas impulsar tu creatividad y abrirte a cosas nuevas?", labelMin: "CASI NUNCA", labelMax: "MUCHAS VECES", targets: { mindii: 1, smile: 1.5, mystic: 1.2, focus: 1 } },
-  { id: 10, text: "¿Te permites sentir plenamente y expresas tus emociones?", labelMin: "CASI NUNCA", labelMax: "TODO EL TIEMPO", targets: { balance: 1.5, focus: 1, energy: 1, mindii: 1, smile: 1.5, mystic: 1.5 }, inverse: true },
+  { id: 6, text: "¿Qué tan presente está la ansiedad rumiante?", labelMin: "CASI NUNCA", labelMax: "MUY PRESENTE", targets: { balance: 1.2, focus: 2 } },
+  { id: 7, text: "¿Te sientes desconectado de tu propósito?", labelMin: "CASI NUNCA", labelMax: "MUCHAS VECES", targets: { mindii: 1.5, balance: 1.2 } },
+  { id: 8, text: "¿Sientes fatiga muscular o pesadez física?", labelMin: "CASI NUNCA", labelMax: "MUCHAS VECES", targets: { energy: 1.5, emuna: 0.5 } },
+  { id: 9, text: "¿Necesitas impulsar tu creatividad y abrirte a cosas nuevas?", labelMin: "CASI NUNCA", labelMax: "MUCHAS VECES", targets: { mindii: 1.5, focus: 1 } },
+  { id: 10, text: "¿Te permites sentir plenamente y expresas tus emociones?", labelMin: "CASI NUNCA", labelMax: "TODO EL TIEMPO", targets: { balance: 1.5, focus: 1, energy: 1, mindii: 1 }, inverse: true },
 ];
 
 let state = {
@@ -196,7 +194,7 @@ function handlePrev() {
 }
 
 function calculateScores() {
-    let scores = { focus: 0, balance: 0, energy: 0, emuna: 0, mindii: 0, smile: 0, mystic: 0 };
+    let scores = { focus: 0, balance: 0, energy: 0, emuna: 0, mindii: 0 };
     state.answers.forEach((val, idx) => {
         const question = QUIZ_QUESTIONS[idx];
         if(!question) return;

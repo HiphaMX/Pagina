@@ -32,7 +32,11 @@ def test_get_stock_auto_seeds():
     assert response.status_code == 200
     data = response.json()
     assert data["success"] is True
-    assert len(data["items"]) >= 24
+    assert len(data["items"]) == 20
+    slugs = {item["slug"] for item in data["items"]}
+    for removed in ("smile-tintura", "smile-oleato", "mystic-tintura", "mystic-oleato"):
+        assert removed not in slugs
+        assert removed not in data["stock_map"]
     assert "Focus - Tintura" in data["stock_map"]
     assert data["stock_map"]["Focus - Tintura"]["stock"] == 0
     assert data["stock_map"]["Balance - Tintura"]["stock"] == 10
