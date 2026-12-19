@@ -3365,6 +3365,17 @@ async def send_ieer_notification_team(form_data):
 
     sector_label = form_data.sector or "No especificado"
     ubicacion_label = getattr(form_data, "ubicacion", None) or "No especificada"
+    solucion_label = getattr(form_data, "solucion", None) or "No especificada"
+    detalles_solucion = getattr(form_data, "detalles_solucion", None) or {}
+    detalles_rows_html = ""
+    if isinstance(detalles_solucion, dict):
+        for k, v in detalles_solucion.items():
+            if v:
+                detalles_rows_html += f"""
+                    <tr style="border-bottom: 1px solid #232c2e;">
+                        <td style="padding: 10px 0; font-weight: bold; color: #a98567;">{k}:</td>
+                        <td style="padding: 10px 0; color: #e3ddd5;">{v}</td>
+                    </tr>"""
 
     html_content = f"""
     <!DOCTYPE html>
@@ -3409,6 +3420,10 @@ async def send_ieer_notification_team(form_data):
                         <td style="padding: 10px 0; font-weight: bold; color: #a98567;">Ubicación:</td>
                         <td style="padding: 10px 0; color: #e3ddd5;">{ubicacion_label}</td>
                     </tr>
+                    <tr style="border-bottom: 1px solid #232c2e;">
+                        <td style="padding: 10px 0; font-weight: bold; color: #a98567;">Tipo de Solución:</td>
+                        <td style="padding: 10px 0; color: #e3ddd5;">{solucion_label}</td>
+                    </tr>{detalles_rows_html}
                     <tr>
                         <td style="padding: 10px 0; font-weight: bold; color: #a98567; vertical-align: top;">Descripción de Carga:</td>
                         <td style="padding: 10px 0; color: #e3ddd5; line-height: 1.5;">{form_data.mensaje or 'Sin mensaje adicional'}</td>

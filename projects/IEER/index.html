@@ -364,7 +364,7 @@
             display: flex;
             align-items: center;
             overflow: hidden;
-            padding: 8rem 0 4rem 0;
+            padding: 6.25rem 0 3rem 0;
         }
 
         /* Timelapse Background Container */
@@ -415,7 +415,7 @@
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            gap: 2.25rem;
+            gap: 1.65rem;
         }
 
         .badge {
@@ -448,12 +448,12 @@
         }
 
         .hero-desc {
-            font-size: 1.15rem;
+            font-size: 1.05rem;
             color: var(--color-alabaster);
-            opacity: 0.8;
+            opacity: 0.85;
             font-weight: 200;
-            line-height: 1.9;
-            max-width: 600px;
+            line-height: 1.75;
+            max-width: 620px;
         }
 
         .hero-actions {
@@ -469,22 +469,76 @@
             border-radius: var(--radius-lg);
             backdrop-filter: blur(var(--blur-glass));
             -webkit-backdrop-filter: blur(var(--blur-glass));
-            padding: 2.25rem;
+            padding: 1.55rem 1.75rem;
             box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7), inset 0 0 25px rgba(255, 255, 255, 0.02);
             display: flex;
             flex-direction: column;
-            gap: 1.75rem;
+            gap: 1.05rem;
             width: 100%;
-            max-width: 380px;
+            max-width: 410px;
             margin-left: auto;
+        }
+
+        .hud-subtitle {
+            font-family: var(--font-tech);
+            font-size: 0.64rem;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        .hud-virtual-clock {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-tech);
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            background: rgba(169, 133, 103, 0.06);
+            border: 1px solid rgba(169, 133, 103, 0.16);
+            border-radius: 10px;
+            padding: 0.5rem 0.85rem;
+        }
+
+        .hud-case-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.55rem;
+        }
+
+        .hud-case-pill {
+            background: rgba(227, 221, 213, 0.03);
+            border: 1px solid rgba(169, 133, 103, 0.14);
+            border-radius: 10px;
+            padding: 0.55rem 0.6rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .hud-case-label {
+            font-family: var(--font-tech);
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+        }
+
+        .hud-case-val {
+            font-family: var(--font-tech);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--color-bronze);
         }
 
         .hud-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
+            gap: 0.75rem;
             border-bottom: 1px solid rgba(227, 221, 213, 0.06);
-            padding-bottom: 1rem;
+            padding-bottom: 0.85rem;
         }
 
         .hud-title {
@@ -563,7 +617,7 @@
             background: rgba(10, 14, 15, 0.75);
             border: 1px solid rgba(169, 133, 103, 0.08);
             border-radius: var(--radius-md);
-            height: 64px;
+            height: 48px;
             width: 100%;
             overflow: hidden;
             display: flex;
@@ -1876,6 +1930,70 @@
             grid-column: span 2;
         }
 
+        .form-section-heading {
+            grid-column: span 2;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            font-family: var(--font-tech);
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--color-alabaster);
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(169, 133, 103, 0.22);
+            margin-top: 0.5rem;
+        }
+
+        .form-section-heading span {
+            color: var(--color-bronze);
+        }
+
+        .conditional-field {
+            display: none;
+        }
+
+        .conditional-field.is-visible {
+            display: flex;
+        }
+
+        .solution-branch {
+            display: none;
+            grid-column: span 2;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem 4.5rem;
+            padding: 1.75rem 2rem;
+            background: rgba(169, 133, 103, 0.04);
+            border: 1px solid rgba(169, 133, 103, 0.22);
+            border-radius: 14px;
+            animation: fadeInBranch 0.28s ease;
+        }
+
+        .solution-branch.is-visible {
+            display: grid;
+        }
+
+        .solution-branch-title {
+            grid-column: span 2;
+            font-family: var(--font-tech);
+            font-size: 0.76rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--color-bronze);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(169, 133, 103, 0.15);
+        }
+
+        @keyframes fadeInBranch {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .professional-group {
             display: flex;
             flex-direction: column;
@@ -2371,7 +2489,7 @@
             position: relative;
             width: 100%;
             aspect-ratio: 16 / 10;
-            border-radius: var(--radius-sm);
+            border-radius: 10px;
             overflow: hidden;
             border: 1px solid rgba(227, 221, 213, 0.08);
             margin-bottom: 2rem;
@@ -3016,7 +3134,17 @@
                 grid-template-columns: 1fr;
                 gap: 1.5rem;
             }
-            .inquiry-grid-form .form-column-full {
+            .inquiry-grid-form .form-column-full,
+            .inquiry-grid-form .form-section-heading,
+            .inquiry-grid-form .solution-branch {
+                grid-column: span 1;
+            }
+            .solution-branch {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                padding: 1.25rem;
+            }
+            .solution-branch-title {
                 grid-column: span 1;
             }
             .submit-container {
@@ -3409,8 +3537,11 @@
             .hero-desc { font-size: 1rem; line-height: 1.6; }
             .btn { padding: 0.8rem 1.5rem; font-size: 0.75rem; width: 100%; justify-content: center; }
             .hero-actions { flex-direction: column; width: 100%; gap: 1rem; }
-            .hero-hud-card { padding: 1.5rem; }
-            .hud-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+            .hero-hud-card { padding: 1.35rem; }
+            .hud-case-metrics { gap: 0.4rem; }
+            .hud-case-pill { padding: 0.5rem 0.4rem; text-align: center; }
+            .hud-case-val { font-size: 0.82rem; }
+            .hud-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
             .blog-post-title { font-size: 1.15rem; }
             .section-desc { font-size: 1rem; line-height: 1.6; }
             .nav-links { gap: 1rem; }
@@ -3669,29 +3800,52 @@
         <div class="container hero-grid">
             <div class="hero-content">
                 <div class="badge">
-                    <i class="ph ph-shield-check"></i> Micro-Redes de Lujo
+                    <i class="ph ph-shield-check"></i> Plantas de luz con baterías de litio
                 </div>
-                <h1 class="hero-title"><span class="gradient-text-alabaster">Naturaleza y Tecnología.</span><br><span class="gradient-text-bronze">Energía sin límites.</span></h1>
-                <p class="hero-desc">Despacho de ingeniería especializado en energías renovables y sistemas eléctricos autónomos, híbridos, interconectados, bombeo de pozo, superficie solar o híbrido y análisis de calidad de energía industrial.</p>
+                <h1 class="hero-title"><span class="gradient-text-alabaster">Energía</span> <span class="gradient-text-bronze">sin límites</span></h1>
+                <p class="hero-desc">Despacho de ingeniería especializada en sistemas de respaldo energético, sistemas de paneles solares interconectados a la red (On Grid), sistemas de plantas de luz autónomos (Off Grid), sistemas híbridos, bombeo solar o transformamos tu motor a solar y análisis de la calidad de energía de tu empresa.</p>
                 <div class="hero-actions">
-                    <a href="#contacto" class="btn btn-primary">Consultar Proyecto</a>
+                    <a href="#contacto" class="btn btn-primary">Inicia tu proyecto aquí</a>
                     <a href="#sectores" class="btn btn-secondary">Ver Soluciones</a>
                 </div>
             </div>
 
-            <!-- Inverter Live Dashboard (HUD) -->
+            <!-- Inverter Live Dashboard (HUD) — Caso Real: Hacienda Los Lobos -->
             <div class="hero-hud-card">
                 <div class="hud-header">
-                    <div class="hud-title">IEER Core Monitor</div>
+                    <div>
+                        <div class="hud-title">Hacienda Los Lobos</div>
+                        <div class="hud-subtitle">Caso Real · 20 paneles de 710 W · Tarifa DAC</div>
+                    </div>
                     <div class="hud-status">
                         <div class="hud-status-dot"></div>
                         Live
                     </div>
                 </div>
 
+                <div class="hud-virtual-clock">
+                    <span>Reloj Solar Virtual:</span>
+                    <span id="virtual-time" style="color: var(--color-bronze); font-weight: 500;">06:00 AM</span>
+                </div>
+
                 <div>
-                    <div class="hud-ticker-label">Valor Generado Acumulado</div>
-                    <div class="hud-ticker-val" id="money-saved">$184,312.45 MXN</div>
+                    <div class="hud-ticker-label">Ahorro Acumulado por Bimestre</div>
+                    <div class="hud-ticker-val" id="money-saved">$25,740.00 MXN</div>
+                </div>
+
+                <div class="hud-case-metrics">
+                    <div class="hud-case-pill">
+                        <span class="hud-case-label">Energía / Día</span>
+                        <span class="hud-case-val">78 kWh</span>
+                    </div>
+                    <div class="hud-case-pill">
+                        <span class="hud-case-label">Precio kWh</span>
+                        <span class="hud-case-val">$5.50</span>
+                    </div>
+                    <div class="hud-case-pill">
+                        <span class="hud-case-label">Ahorro / Día</span>
+                        <span class="hud-case-val">$429</span>
+                    </div>
                 </div>
 
                 <div class="hud-grid">
@@ -3708,11 +3862,6 @@
                 <!-- Live Oscilloscope monitor -->
                 <div class="hud-oscilloscope">
                     <canvas id="live-wave"></canvas>
-                </div>
-
-                <div style="display: flex; justify-content: space-between; font-family: var(--font-tech); font-size: 0.7rem; color: var(--text-muted); border-top: 1px solid rgba(227, 221, 213, 0.06); padding-top: 0.85rem;">
-                    <span>Reloj Solar Virtual:</span>
-                    <span id="virtual-time" style="color: var(--color-bronze);">06:00 AM</span>
                 </div>
             </div>
         </div>
@@ -4415,49 +4564,202 @@
     <section class="inquiry" id="contacto">
         <div class="container" style="max-width: 1200px;">
             <div style="margin-bottom: 4.5rem; text-align: left;">
-                <span class="badge" style="margin-bottom: 1rem;"><i class="ph ph-envelope-open"></i> Consulta Técnica</span>
-                <h2 class="section-title">Energía <span>infinita</span></h2>
+                <span class="badge" style="margin-bottom: 1rem;"><i class="ph ph-lightning"></i> Energía Infinita</span>
+                <h2 class="section-title">Arma tu <span>proyecto</span></h2>
                 <p class="section-desc" style="max-width: 700px; margin-left: 0;">Estás a un paso de mantener tu operación eléctrica en cualquier situación y ubicación, sin depender de las redes comerciales con completa autonomía, completa el formulario para recibir un estudio de factibilidad técnica por parte de nuestro equipo de ingeniería.</p>
             </div>
 
             <form id="ieer-contact-form" class="inquiry-grid-form" onsubmit="handleContactSubmit(event)">
                 <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+
+                <div class="form-section-heading"><span>01</span> Datos Generales</div>
+
                 <div class="professional-group">
-                    <label for="contact-name">Nombre completo / Organización</label>
-                    <input type="text" id="contact-name" name="name" placeholder="Ej. Ing. Alejandro Garza / Rancho Santo Tomás" required autocomplete="name">
+                    <label for="contact-name">Nombre / Organización</label>
+                    <input type="text" id="contact-name" name="name" placeholder="Ej. Ing. Alejandro Garza / Hacienda Los Lobos" required autocomplete="name" maxlength="120">
                 </div>
 
                 <div class="professional-group">
-                    <label for="contact-email">Correo electrónico corporativo</label>
-                    <input type="email" id="contact-email" name="email" placeholder="Ej. alejandro@ranchosantotomas.com" required autocomplete="email">
+                    <label for="contact-email">Correo electrónico</label>
+                    <input type="email" id="contact-email" name="email" placeholder="Ej. contacto@empresa.com" required autocomplete="email">
                 </div>
 
                 <div class="professional-group">
                     <label for="contact-phone">Teléfono de contacto</label>
-                    <input type="tel" id="contact-phone" name="phone" placeholder="Ej. +52 33 3302 5665" required autocomplete="tel">
+                    <input type="tel" id="contact-phone" name="phone" inputmode="numeric" pattern="[0-9+\s\-()]{10,20}" placeholder="Ej. 33 3302 5665" required autocomplete="tel">
                 </div>
 
                 <div class="professional-group">
-                    <label for="contact-sector">Sector / Tipo de Proyecto (opcional)</label>
-                    <select id="contact-sector" name="sector">
-                        <option value="" disabled selected>Selecciona una opción (opcional)</option>
+                    <label for="contact-sector">Sector / Tipo de proyecto</label>
+                    <select id="contact-sector" name="sector" required onchange="toggleSectorOtro(this.value)">
+                        <option value="" disabled selected>Selecciona un sector</option>
                         <option value="Sector Industrial">Sector Industrial</option>
                         <option value="Residencial">Residencial</option>
-                        <option value="Rancho / Campo">Rancho / Campo / Bombeo</option>
-                        <option value="Comercial / Negocio">Comercial / Restaurante</option>
+                        <option value="Rancho / Campo / Agrícola">Rancho / Campo / Agrícola</option>
+                        <option value="Comercial / Negocio">Comercial / Negocio</option>
                         <option value="Hotelería / Spa / Wellness">Hotelería / Spa / Wellness</option>
                         <option value="Hospitales / UCIs / Laboratorios">Hospitales / UCIs / Laboratorios</option>
+                        <option value="Otro">Otro</option>
                     </select>
                 </div>
 
-                <div class="professional-group form-column-full">
-                    <label for="contact-location">Ubicación del proyecto (opcional)</label>
-                    <input type="text" id="contact-location" name="location" placeholder="Ciudad, Municipio y Estado (Ej. Valle de Bravo, Estado de México)">
+                <div class="professional-group form-column-full conditional-field" id="sector-otro-group">
+                    <label for="contact-sector-otro">Especifica el sector / tipo de proyecto</label>
+                    <input type="text" id="contact-sector-otro" name="sector_otro" placeholder="Ej. Centro educativo, bodega logística, club deportivo..." maxlength="100">
                 </div>
 
                 <div class="professional-group form-column-full">
-                    <label for="contact-message">Descripción y Necesidades de Carga (opcional)</label>
-                    <textarea id="contact-message" name="message" placeholder="Describe las cargas críticas que requieres respaldar (ej. bombas de riego, sistemas de refrigeración, aire acondicionado, casa de campo con cero apagones)..."></textarea>
+                    <label for="contact-location">Ubicación del proyecto</label>
+                    <input type="text" id="contact-location" name="location" placeholder="Ciudad, Municipio y Estado (Ej. Zapopan, Jalisco)" required maxlength="140">
+                </div>
+
+                <div class="form-section-heading"><span>02</span> Tipo de solución que necesitas</div>
+
+                <div class="professional-group form-column-full">
+                    <label for="contact-solution">Tipo de solución</label>
+                    <select id="contact-solution" name="solucion" required onchange="toggleSolutionBranch(this.value)">
+                        <option value="" disabled selected>Selecciona el tipo de solución</option>
+                        <option value="Interconexión (On Grid)">Interconexión (On Grid)</option>
+                        <option value="Aislado (Off Grid)">Aislado (Off Grid)</option>
+                        <option value="Bombeo solar">Bombeo solar</option>
+                        <option value="Respaldo">Respaldo</option>
+                        <option value="Híbrido (interconexión + baterías)">Híbrido (interconexión + baterías)</option>
+                        <option value="Estudio de calidad de energía">Estudio de calidad de energía</option>
+                    </select>
+                </div>
+
+                <!-- 3.1 INTERCONEXIÓN (ON GRID) -->
+                <div class="solution-branch" data-branch="Interconexión (On Grid)">
+                    <div class="solution-branch-title"><i class="ph ph-sun"></i> Especificaciones · Interconexión (On Grid)</div>
+                    <div class="professional-group">
+                        <label for="ongrid-servicio">Número de servicio CFE</label>
+                        <input type="text" id="ongrid-servicio" data-field-label="Número de servicio CFE" inputmode="numeric" placeholder="Ej. 123456789012" maxlength="30">
+                    </div>
+                    <div class="professional-group">
+                        <label for="ongrid-tarifa">Tarifa CFE *</label>
+                        <select id="ongrid-tarifa" data-field-label="Tarifa CFE" data-required="true">
+                            <option value="" disabled selected>Selecciona tu tarifa</option>
+                            <option value="Tarifa 1 (Doméstica)">Tarifa 1 (Doméstica)</option>
+                            <option value="Tarifa DAC (Doméstica Alto Consumo)">Tarifa DAC (Doméstica Alto Consumo)</option>
+                            <option value="PDBT (Pequeña Demanda Baja Tensión)">PDBT (Pequeña Demanda Baja Tensión)</option>
+                            <option value="GDBT (Gran Demanda Baja Tensión)">GDBT (Gran Demanda Baja Tensión)</option>
+                            <option value="GDMTO (Media Tensión Ordinaria)">GDMTO (Media Tensión Ordinaria)</option>
+                            <option value="GDMTH (Media Tensión Horaria)">GDMTH (Media Tensión Horaria)</option>
+                            <option value="DIST / DIT">DIST / DIT</option>
+                            <option value="No la conozco">No la conozco</option>
+                        </select>
+                    </div>
+                    <div class="professional-group">
+                        <label for="ongrid-periodo">Periodo de facturación</label>
+                        <select id="ongrid-periodo" data-field-label="Periodo de facturación">
+                            <option value="" disabled selected>Selecciona periodo</option>
+                            <option value="Mensual">Mensual</option>
+                            <option value="Bimestral">Bimestral</option>
+                        </select>
+                    </div>
+                    <div class="professional-group">
+                        <label for="ongrid-pago">¿Cuánto pagas aprox.? (MXN)</label>
+                        <input type="number" id="ongrid-pago" data-field-label="Pago aproximado (MXN)" min="0" step="any" placeholder="Ej. 8500">
+                    </div>
+                </div>
+
+                <!-- 3.2 AISLADO (OFF GRID) -->
+                <div class="solution-branch" data-branch="Aislado (Off Grid)">
+                    <div class="solution-branch-title"><i class="ph ph-battery-charging"></i> Especificaciones · Sistema Aislado (Off Grid)</div>
+                    <div class="professional-group">
+                        <label for="offgrid-alimenta">¿Qué alimenta el sistema?</label>
+                        <input type="text" id="offgrid-alimenta" data-field-label="Qué alimenta" placeholder="Ej. Casa de campo, cabaña, rancho, bodega..." maxlength="150">
+                    </div>
+                    <div class="professional-group">
+                        <label for="offgrid-autonomia">Autonomía deseada</label>
+                        <input type="text" id="offgrid-autonomia" data-field-label="Autonomía" placeholder="Ej. 24 horas / 2 días sin sol" maxlength="80">
+                    </div>
+                    <div class="professional-group form-column-full">
+                        <label for="offgrid-aparatos">Aparatos y horas de uso al día</label>
+                        <textarea id="offgrid-aparatos" data-field-label="Aparatos y horas de uso" placeholder="Ej. Refrigerador 24h, iluminación LED 6h, bomba de agua 2h, internet 24h..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 3.3 BOMBEO SOLAR -->
+                <div class="solution-branch" data-branch="Bombeo solar">
+                    <div class="solution-branch-title"><i class="ph ph-drop"></i> Especificaciones · Bombeo Solar</div>
+                    <div class="professional-group">
+                        <label for="bombeo-profundidad">Profundidad del pozo (metros)</label>
+                        <input type="number" id="bombeo-profundidad" data-field-label="Profundidad del pozo (m)" min="0" step="any" placeholder="Ej. 120">
+                    </div>
+                    <div class="professional-group">
+                        <label for="bombeo-cantidad">Cantidad de agua requerida</label>
+                        <input type="text" id="bombeo-cantidad" data-field-label="Cantidad de agua" placeholder="Ej. 40,000 litros/día o 5 pulgadas" maxlength="100">
+                    </div>
+                    <div class="professional-group form-column-full">
+                        <label for="bombeo-superficie">Superficie / aspersores o cañones</label>
+                        <input type="text" id="bombeo-superficie" data-field-label="Superficie / aspersores o cañones" placeholder="Ej. 15 hectáreas, riego por goteo, 4 aspersores o cañón viajero" maxlength="160">
+                    </div>
+                </div>
+
+                <!-- 3.4 RESPALDO -->
+                <div class="solution-branch" data-branch="Respaldo">
+                    <div class="solution-branch-title"><i class="ph ph-shield-check"></i> Especificaciones · Sistema de Respaldo</div>
+                    <div class="professional-group">
+                        <label for="respaldo-cargas">Cargas críticas a respaldar</label>
+                        <input type="text" id="respaldo-cargas" data-field-label="Cargas críticas" placeholder="Ej. Servidores, refrigeración, quirófano, línea crítica..." maxlength="160">
+                    </div>
+                    <div class="professional-group">
+                        <label for="respaldo-horas">Horas de respaldo</label>
+                        <input type="number" id="respaldo-horas" data-field-label="Horas de respaldo" min="1" step="any" placeholder="Ej. 8">
+                    </div>
+                    <div class="professional-group form-column-full">
+                        <label for="respaldo-equipo">Equipo existente</label>
+                        <input type="text" id="respaldo-equipo" data-field-label="Equipo existente" placeholder="Ej. Planta de emergencia diésel, banco UPS, ninguno..." maxlength="140">
+                    </div>
+                </div>
+
+                <!-- 3.5 HÍBRIDO -->
+                <div class="solution-branch" data-branch="Híbrido (interconexión + baterías)">
+                    <div class="solution-branch-title"><i class="ph ph-arrows-merge"></i> Especificaciones · Sistema Híbrido</div>
+                    <div class="professional-group">
+                        <label for="hibrido-tarifa">Tarifa CFE</label>
+                        <select id="hibrido-tarifa" data-field-label="Tarifa CFE">
+                            <option value="" disabled selected>Selecciona tu tarifa</option>
+                            <option value="Tarifa 1 (Doméstica)">Tarifa 1 (Doméstica)</option>
+                            <option value="Tarifa DAC (Doméstica Alto Consumo)">Tarifa DAC (Doméstica Alto Consumo)</option>
+                            <option value="PDBT (Pequeña Demanda Baja Tensión)">PDBT (Pequeña Demanda Baja Tensión)</option>
+                            <option value="GDBT (Gran Demanda Baja Tensión)">GDBT (Gran Demanda Baja Tensión)</option>
+                            <option value="GDMTO (Media Tensión Ordinaria)">GDMTO (Media Tensión Ordinaria)</option>
+                            <option value="GDMTH (Media Tensión Horaria)">GDMTH (Media Tensión Horaria)</option>
+                            <option value="No la conozco">No la conozco</option>
+                        </select>
+                    </div>
+                    <div class="professional-group">
+                        <label for="hibrido-horas">Horas de respaldo</label>
+                        <input type="number" id="hibrido-horas" data-field-label="Horas de respaldo" min="1" step="any" placeholder="Ej. 12">
+                    </div>
+                    <div class="professional-group form-column-full">
+                        <label for="hibrido-cargas">Cargas críticas</label>
+                        <input type="text" id="hibrido-cargas" data-field-label="Cargas críticas" placeholder="Ej. Iluminación, refrigeración, internet, climatización, bombas..." maxlength="160">
+                    </div>
+                </div>
+
+                <!-- 3.6 ESTUDIO DE CALIDAD DE ENERGÍA -->
+                <div class="solution-branch" data-branch="Estudio de calidad de energía">
+                    <div class="solution-branch-title"><i class="ph ph-pulse"></i> Especificaciones · Estudio de Calidad de Energía</div>
+                    <div class="professional-group">
+                        <label for="calidad-giro">Giro de la empresa</label>
+                        <input type="text" id="calidad-giro" data-field-label="Giro de la empresa" placeholder="Ej. Manufactura, alimentos, inyección de plástico..." maxlength="120">
+                    </div>
+                    <div class="professional-group">
+                        <label for="calidad-problema">Problema detectado</label>
+                        <input type="text" id="calidad-problema" data-field-label="Problema" placeholder="Ej. Multas Código de Red, armónicos, bajo factor de potencia..." maxlength="160">
+                    </div>
+                    <div class="professional-group form-column-full">
+                        <label for="calidad-equipos">Equipos sensibles</label>
+                        <input type="text" id="calidad-equipos" data-field-label="Equipos sensibles" placeholder="Ej. CNC, variadores de frecuencia, PLCs, equipo médico..." maxlength="160">
+                    </div>
+                </div>
+
+                <div class="professional-group form-column-full">
+                    <label for="contact-message">Descripción y necesidades adicionales (opcional)</label>
+                    <textarea id="contact-message" name="message" placeholder="Compártenos detalles adicionales sobre tu proyecto o cargas críticas..."></textarea>
                 </div>
 
                 <div class="form-column-full submit-container" style="margin-top: 1.5rem;">
@@ -5050,6 +5352,56 @@
             updatePromiseStickyScroll();
         });
         
+        // Toggle conditional "Otro" sector text field
+        function toggleSectorOtro(value) {
+            const otroGroup = document.getElementById('sector-otro-group');
+            const otroInput = document.getElementById('contact-sector-otro');
+            if (!otroGroup || !otroInput) return;
+            if (value === 'Otro') {
+                otroGroup.classList.add('is-visible');
+                otroInput.required = true;
+                otroInput.focus();
+            } else {
+                otroGroup.classList.remove('is-visible');
+                otroInput.required = false;
+                otroInput.value = '';
+            }
+        }
+
+        // Toggle conditional solution-specific branch fields
+        function toggleSolutionBranch(selectedSolution) {
+            const branches = document.querySelectorAll('.solution-branch');
+            branches.forEach(branch => {
+                const isMatch = branch.getAttribute('data-branch') === selectedSolution;
+                branch.classList.toggle('is-visible', isMatch);
+                const inputs = branch.querySelectorAll('input, select, textarea');
+                inputs.forEach(el => {
+                    if (isMatch) {
+                        if (el.getAttribute('data-required') === 'true') {
+                            el.required = true;
+                        }
+                    } else {
+                        el.required = false;
+                    }
+                });
+            });
+        }
+
+        // Collect filled fields from the active solution branch
+        function collectSolutionDetails(selectedSolution) {
+            const details = {};
+            const activeBranch = document.querySelector(`.solution-branch[data-branch="${selectedSolution}"]`);
+            if (!activeBranch) return details;
+            const fields = activeBranch.querySelectorAll('[data-field-label]');
+            fields.forEach(el => {
+                const val = (el.value || '').trim();
+                if (val) {
+                    details[el.getAttribute('data-field-label')] = val;
+                }
+            });
+            return details;
+        }
+
         // Contact Form submission
         async function handleContactSubmit(event) {
             event.preventDefault();
@@ -5069,8 +5421,12 @@
             const name = document.getElementById('contact-name').value.trim();
             const email = document.getElementById('contact-email').value.trim();
             const phone = document.getElementById('contact-phone').value.trim();
-            const sector = document.getElementById('contact-sector') ? document.getElementById('contact-sector').value : '';
+            const sectorVal = document.getElementById('contact-sector') ? document.getElementById('contact-sector').value : '';
+            const sectorOtro = document.getElementById('contact-sector-otro') ? document.getElementById('contact-sector-otro').value.trim() : '';
+            const sector = (sectorVal === 'Otro' && sectorOtro) ? `Otro: ${sectorOtro}` : sectorVal;
             const location = document.getElementById('contact-location') ? document.getElementById('contact-location').value.trim() : '';
+            const solucion = document.getElementById('contact-solution') ? document.getElementById('contact-solution').value : '';
+            const detallesSolucion = collectSolutionDetails(solucion);
             const message = document.getElementById('contact-message') ? document.getElementById('contact-message').value.trim() : '';
 
             if (name && email && phone) {
@@ -5090,7 +5446,10 @@
                             email: email,
                             telefono: phone,
                             sector: sector,
+                            sector_otro: sectorOtro,
                             ubicacion: location,
+                            solucion: solucion,
+                            detalles_solucion: detallesSolucion,
                             mensaje: message
                         })
                     });
@@ -5124,16 +5483,19 @@
         const moneyLabel = document.getElementById('money-saved');
         const batteryIcon = document.getElementById('battery-icon');
         
-        // Initial setup for metrics simulation
+        // Initial setup for metrics simulation — Caso Real: Hacienda Los Lobos
+        // 20 paneles x 710 W (14.2 kWp) | Tarifa DAC ($5.50/kWh) | 78 kWh/día | $429/día | $25,740/bimestre
+        const HLL_PEAK_KW = 10.21; // Integral de 6:00 a 18:00 = 78.0 kWh/día exactos
+        const HLL_KWH_PRICE = 5.50;
         let virtualHour = 6.0; // Day starts at 6:00 AM (sunrise)
-        let moneyAccumulated = 184312.45;
+        let moneyAccumulated = 25740.00;
         
         // Oscilloscope Canvas setup
         const oscCanvas = document.getElementById('live-wave');
         const oscCtx = oscCanvas.getContext('2d');
         
         let waveWidth = oscCanvas.width = oscCanvas.offsetWidth || 330;
-        let waveHeight = oscCanvas.height = oscCanvas.offsetHeight || 64;
+        let waveHeight = oscCanvas.height = oscCanvas.offsetHeight || 48;
         let waveOffset = 0;
 
         function runTimelapseCycle() {
@@ -5141,15 +5503,15 @@
             // 24 virtual hours cycle takes about 28.8 seconds.
             virtualHour = (virtualHour + 0.05) % 24;
 
-            // 1. Calculate Solar Inverter Generation (kW)
+            // 1. Calculate Solar Inverter Generation (kW) — Hacienda Los Lobos (20 x 710 W)
             // Bell curve peaking at 12:00 PM (noon)
             let generationKw = 0;
             if (virtualHour >= 6.0 && virtualHour <= 18.0) {
                 // Peak at 12.0
                 let distFromNoon = Math.abs(virtualHour - 12.0);
-                generationKw = 82.4 * Math.cos((distFromNoon / 6.0) * (Math.PI / 2));
+                generationKw = HLL_PEAK_KW * Math.cos((distFromNoon / 6.0) * (Math.PI / 2));
                 // Add minor electric micro-noise
-                generationKw += (Math.random() - 0.5) * 1.5;
+                generationKw += (Math.random() - 0.5) * 0.2;
                 generationKw = Math.max(0, generationKw);
             }
 
@@ -5165,10 +5527,9 @@
             }
             soc = Math.min(100, Math.max(0, soc));
 
-            // 3. Accumulate savings ticker ($ MXN)
-            // Save more money during peak generation, minor trickle during battery usage
-            let generationScale = generationKw > 0 ? (generationKw * 0.015) : 0.002;
-            moneyAccumulated += generationScale;
+            // 3. Accumulate bimestral savings ticker ($ MXN) at Tarifa DAC ($5.50/kWh)
+            let kwhStep = generationKw * 0.05;
+            moneyAccumulated += kwhStep * HLL_KWH_PRICE;
 
             // 4. Timelapse Lighting filter styling
             let brightness = 1.0;
@@ -5267,7 +5628,7 @@
             
             // Adjust wave parameters dynamically based on current generation level
             // If kw = 0 (night), wave is flat representing battery storage base
-            let amplitude = currentKw > 0 ? (currentKw / 82.4) * 16 + 2 : 1; 
+            let amplitude = currentKw > 0 ? (currentKw / HLL_PEAK_KW) * 14 + 2 : 1; 
             let frequency = currentKw > 0 ? 0.08 : 0.02;
             let speed = currentKw > 0 ? 0.25 : 0.05;
 

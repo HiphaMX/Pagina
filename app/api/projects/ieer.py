@@ -1,7 +1,7 @@
 import logging
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, EmailStr
-from typing import Optional
+from typing import Optional, Dict
 from app.core.config import settings
 from app.core.security import verify_recaptcha
 from app.core.mailer import (
@@ -17,7 +17,10 @@ class IEERContactForm(BaseModel):
     email: EmailStr
     telefono: str
     sector: Optional[str] = ""
+    sector_otro: Optional[str] = ""
     ubicacion: Optional[str] = ""
+    solucion: Optional[str] = ""
+    detalles_solucion: Optional[Dict[str, str]] = None
     mensaje: Optional[str] = ""
     honeypot: Optional[str] = None
     recaptcha_token: Optional[str] = None

@@ -4,7 +4,7 @@
 
 **Proyecto ID:** `IEER-202611`  
 **Fecha de inicio:** Noviembre 2026  
-**Última actualización:** 2026-12-09  
+**Última actualización:** 2026-12-18  
 **Responsable KAM:** KAM v2.0  
 **Estado:** `[x] Discovery` → `[x] Estrategia (BrandMind)` → `[x] Producción Web (DesignFlow)` → `[x] Modo Demo Desactivado` → `[x] Alta como Cliente en Firme` → `[ ] Validación DNS Dominio Propio`  
 
@@ -117,3 +117,12 @@
 - **2026-12-09 (Secciones "Servicios que respaldan" y "Tecnología que integramos"):**
   - **Servicios que respaldan (`#respaldo`):** Integración debajo de `#soluciones` y antes de `#blog` en `index.html`, con badge `RESPALDO`, grid 2×2 (*Análisis de ingeniería*, *Gestoría ante CFE*, *Monitoreo y mantenimiento*, *Garantías extendidas*) y banner destacado de *Soporte técnico con folio y reporte firmado*, todo centrado y con estética *Luxury Tech*.
   - **Tecnología que integramos (`#tecnologia`):** Banda institucional previa al Blog destacando *Growatt · Victron Energy · Lorenz · Luxen · Jinko Solar* y la premisa de selección por ingeniería.
+- **2026-12-18 (Ajustes Hero1 - Copy, CTA y Reloj Solar Virtual):**
+  - **Párrafo descriptivo Hero1 (`index.html`):** Actualizado con el texto oficial detallando respaldo energético, paneles solares On Grid, plantas de luz autónomas Off Grid, sistemas híbridos, bombeo solar / conversión de motor a solar y análisis de calidad de energía.
+  - **CTA Principal Hero1:** Botón `Consultar Proyecto` sustituido por `Inicia tu proyecto aquí`.
+  - **Reloj Solar Virtual visible above-the-fold:** Reubicado en la parte superior de `.hero-hud-card` (justo debajo de `Hacienda Los Lobos | Live`, con banda destacada `.hud-virtual-clock`) y optimizado el espaciado vertical de `.hero`, `.hero-content` y `.hero-hud-card` para que el reloj y el monitor sean visibles de inmediato al abrir la página.
+  - **Título Hero1:** Simplificado a `Energía sin límites` (combinando alabastro y bronce).
+  - **Monitor Hero — Caso Real Hacienda Los Lobos:** Sustituido `IEER Core Monitor` por `Hacienda Los Lobos` (`Caso Real · 20 paneles de 710 W · Tarifa DAC`), incorporando métricas reales en cápsulas (`78 kWh/día`, `$5.50/kWh`, `$429/día`), ticker en vivo `Ahorro Acumulado por Bimestre` (`$25,740.00 MXN`) y curva solar calibrada a `10.21 kW` pico (`78.0 kWh/día` exactos) en tarifa DAC.
+  - **Badge Hero1:** Reemplazado `Micro-Redes de Lujo` por `Plantas de luz con baterías de litio`.
+  - **Formulario Dinámico `#contacto` ("Arma tu proyecto"):** Invertidos badge (`ENERGÍA INFINITA`) y título (`Arma tu proyecto`). Reestructurado en `01 Datos Generales` (+ campo condicional `Otro` en Sector) y `02 Tipo de solución que necesitas` con 6 ramas condicionales técnicas (`Interconexión (On Grid)`, `Aislado (Off Grid)`, `Bombeo solar`, `Respaldo`, `Híbrido` y `Estudio de calidad de energía`), conectado a `/api/contact/ieer` y correo de notificación en `mailer.py`.
+  - **Asset Industrial (`Assets/industrial_storage.jpg`):** Reemplazado logotipo `AURUM ENERGY` por **BALDOR** en verde neón manteniendo intacto el gabinete, iluminación y encuadre (actualizado automáticamente en Home, `industrial.html`, `blog.html` y `articulo-autonomia.html`).
