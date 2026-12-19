@@ -4,7 +4,7 @@ const PRODUCTS_DB = {
     { id: 'balance', label: 'Balance', product: 'Balance (Microdosis de Reishi)', desc: 'Homeostasis y regulación del cortisol.', price: 490, image: 'assets/images/Product Shots/Balance 01.webp', benefits: ['Fortalecimiento del sistema inmunológico', 'Reducción del estrés y mejora del sueño', 'Propiedades antiinﬂamatorias'] },
     { id: 'energy', label: 'Energy+', product: 'Energy+ (Microdosis de Cordyceps)', desc: 'Oxigenación celular y vigor.', price: 490, image: 'assets/images/Product Shots/Energy 01.webp', benefits: ['Aumento de la energía y resistencia', 'Mejora del rendimiento atlético', 'Apoyo a la salud respiratoria'] },
     { id: 'emuna', label: 'Emuná', product: 'Emuná (Microdosis de Cola de Pavo)', desc: 'Inteligencia inmunológica.', price: 490, image: 'assets/images/Product Shots/Emuna 01.webp', benefits: ['Refuerzo del sistema inmunológico', 'Apoyo en tratamientos oncológicos', 'Salud digestiva e intestinal'] },
-    { id: 'mindii', label: 'Mindii', product: 'Mindii (Microdosis de Melena + Mucuna + AMLA)', desc: 'Sinergia dopaminérgica y cognitiva.', price: 490, image: 'assets/images/Product Shots/Mindii 01.webp', benefits: ['Estimula la función cognitiva', 'Neuroprotección a largo plazo', 'Elevación natural de dopamina'] },
+    { id: 'mindii', label: 'Mindii', product: 'Mindii (Microdosis de Melena + Mucuna + AMLA)', desc: 'Sinergia dopaminérgica y cognitiva.', price: 490, availableFormats: ['Tintura'], image: 'assets/images/Product Shots/Mindii 01.webp', benefits: ['Estimula la función cognitiva', 'Neuroprotección a largo plazo', 'Elevación natural de dopamina'] },
   ],
   step2: [
     { id: 'rana', product: 'Colita de Rana', subtitle: 'Aceite de coco + Cera de abeja + Herbolaria', icon: 'activity', desc: 'Dolor muscular con la actividad física', price: 190, image: 'assets/images/Product Shots/Colita de rana1.webp' },
@@ -241,6 +241,14 @@ function selectValue(val) {
     }, 500);
 }
 
+function getRecommendedFormat(product, index) {
+    const preferred = index === 1 ? 'Oleato' : (state.format || 'Tintura');
+    if (product && Array.isArray(product.availableFormats) && product.availableFormats.length > 0) {
+        return product.availableFormats.includes(preferred) ? preferred : product.availableFormats[0];
+    }
+    return preferred;
+}
+
 function isPomadaOutOfStock(opt) {
     if (!opt || !opt.product) return false;
     const stockMap = window.boticaStockMap || {};
@@ -284,10 +292,7 @@ window.alquimia = {
         if (typeof window.addToCart === 'function' && typeof window.openCartView === 'function') {
             if (step1 && step1.length > 0) {
                 step1.forEach((p, index) => {
-                    let currentFormat = state.format || 'Tintura';
-                    if (index === 1) {
-                        currentFormat = 'Oleato';
-                    }
+                    const currentFormat = getRecommendedFormat(p, index);
                     const productNameWithFormat = `${p.product} (${currentFormat})`;
                     if (p.price) window.addToCart(productNameWithFormat, p.price, p.image);
                 });
@@ -363,10 +368,7 @@ function getWhatsAppUrl() {
     if (step1 && step1.length > 0) {
         text += "🌿 *Tintura Ideal:*\n";
         step1.forEach((p, index) => {
-            let currentFormat = state.format || 'Tintura';
-            if (index === 1) {
-                currentFormat = 'Oleato';
-            }
+            const currentFormat = getRecommendedFormat(p, index);
             text += `- ${p.product} (${currentFormat})\n`;
         });
         text += "\n";
@@ -574,10 +576,10 @@ function render() {
         let step1Html = '';
         if (step1 && step1.length > 0) {
             step1.forEach((p, index) => {
-                let currentFormat = state.format || 'Tintura';
-                if (index === 1) {
-                    currentFormat = 'Oleato';
-                }
+                const currentFormat = getRecommendedFormat(p, index);
+                const onlyTinturaNote = (p.availableFormats && p.availableFormats.length === 1 && p.availableFormats[0] === 'Tintura' && (state.format === 'Oleato' || index === 1))
+                    ? ' (única presentación disponible)'
+                    : '';
                 
                 let benefitsHtml = '';
                 if (p.benefits && p.benefits.length > 0) {
@@ -592,7 +594,7 @@ function render() {
                     <div class="result-item-content">
                         <div>
                             <h3 class="result-item-title font-serif">${p.product}</h3>
-                            <div class="result-item-subtitle">Formato recomendado: ${currentFormat}</div>
+                            <div class="result-item-subtitle">Formato recomendado: ${currentFormat}${onlyTinturaNote}</div>
                             <p class="result-item-desc">${p.desc}</p>
                             ${benefitsHtml}
                         </div>
