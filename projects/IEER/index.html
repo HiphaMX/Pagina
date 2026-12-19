@@ -3830,7 +3830,7 @@
 
                 <div>
                     <div class="hud-ticker-label">Ahorro Acumulado por Bimestre</div>
-                    <div class="hud-ticker-val" id="money-saved">$25,740.00 MXN</div>
+                    <div class="hud-ticker-val" id="money-saved">$22,740.00 MXN</div>
                 </div>
 
                 <div class="hud-case-metrics">
@@ -5487,8 +5487,10 @@
         // 20 paneles x 710 W (14.2 kWp) | Tarifa DAC ($5.50/kWh) | 78 kWh/día | $429/día | $25,740/bimestre
         const HLL_PEAK_KW = 10.21; // Integral de 6:00 a 18:00 = 78.0 kWh/día exactos
         const HLL_KWH_PRICE = 5.50;
+        const HLL_BIMESTER_START = 22740.00;
+        const HLL_BIMESTER_MAX = 25740.00; // 60 días x $429/día
         let virtualHour = 6.0; // Day starts at 6:00 AM (sunrise)
-        let moneyAccumulated = 25740.00;
+        let moneyAccumulated = HLL_BIMESTER_START;
         
         // Oscilloscope Canvas setup
         const oscCanvas = document.getElementById('live-wave');
@@ -5528,8 +5530,12 @@
             soc = Math.min(100, Math.max(0, soc));
 
             // 3. Accumulate bimestral savings ticker ($ MXN) at Tarifa DAC ($5.50/kWh)
+            // Bounded strictly between $22,740 and $25,740 (60 días x $429/día)
             let kwhStep = generationKw * 0.05;
             moneyAccumulated += kwhStep * HLL_KWH_PRICE;
+            if (moneyAccumulated >= HLL_BIMESTER_MAX) {
+                moneyAccumulated = HLL_BIMESTER_START;
+            }
 
             // 4. Timelapse Lighting filter styling
             let brightness = 1.0;
