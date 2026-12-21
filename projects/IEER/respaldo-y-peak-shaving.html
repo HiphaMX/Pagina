@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Respaldo y Peak Shaving | IEER Ingeniería Especializada en Energías Renovables</title>
+    <meta name="description" content="Bancos inteligentes de almacenamiento en baterías de litio LFP que protegen tus cargas críticas con transferencia imperceptible ante apagones y reducen los picos de demanda en horario punta (Peak Shaving), eliminando penalizaciones y costos excesivos en tu recibo CFE.">
+    <meta name="keywords" content="Respaldo y peak shaving, energía solar, baterías de litio, micro-redes, IEER, México">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://ieer.com.mx/respaldo-y-peak-shaving">
+    <link rel="icon" type="image/svg+xml" href="/Assets/Logotipo/ICO.svg">
+    <link rel="apple-touch-icon" href="/Assets/Logotipo/ICO.svg">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ieer.com.mx/respaldo-y-peak-shaving">
+    <meta property="og:title" content="Respaldo y Peak Shaving | IEER Ingeniería Especializada en Energías Renovables">
+    <meta property="og:description" content="Bancos inteligentes de almacenamiento en baterías de litio LFP que protegen tus cargas críticas con transferencia imperceptible ante apagones y reducen los picos de demanda en horario punta (Peak Shaving), eliminando penalizaciones y costos excesivos en tu recibo CFE.">
+    <meta property="og:image" content="https://ieer.com.mx/Assets/industrial_storage.jpg">
+    <meta property="og:site_name" content="IEER">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@100;200;300;400;600;700&family=Space+Grotesk:wght@400;500;600&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        @font-face {
+            font-family: 'Zerafoc';
+            src: url('Assets/fonts/Zerafoc.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'Zerafoc';
+            src: url('Assets/fonts/Zerafoc-Italic.ttf') format('truetype');
+            font-weight: normal;
+            font-style: italic;
+        }
+
+        :root {
+            --bg-nature: #080b0c;
+            --bg-nature-accent: #040607;
+            --color-forest: #222d2f;
+            --color-bronze: #a98567;
+            --color-bronze-glow: rgba(169, 133, 103, 0.25);
+            --color-alabaster: #e3ddd5;
+            --color-border: rgba(169, 133, 103, 0.12);
+            --color-border-active: rgba(227, 221, 213, 0.25);
+            --color-card-bg: rgba(12, 16, 18, 0.65);
+            --text-main: #e3ddd5;
+            --text-muted: #7e8d90;
+            
+            --font-display: 'Outfit', sans-serif;
+            --font-tech: 'Space Grotesk', sans-serif;
+            --font-future: 'Syncopate', sans-serif;
+            --font-accent: 'Google Sans Flex', 'Zerafoc', sans-serif;
+            --font-body: 'Outfit', sans-serif;
+            
+            --transition-premium: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --radius-full: 9999px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            width: 100%;
+            overflow-x: clip;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-nature);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: clip;
+            -webkit-font-smoothing: antialiased;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(169, 133, 103, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(34, 45, 47, 0.08) 0%, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* Capsule Nav Bar */
+        header {
+            position: fixed;
+            top: 2rem;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            pointer-events: none;
+            transition: var(--transition-premium);
+        }
+
+        header.scrolled {
+            top: 1.25rem;
+        }
+
+        .nav-wrapper {
+            pointer-events: auto;
+            margin: 0 auto;
+            width: fit-content;
+            max-width: calc(100% - 2rem);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%), rgba(8, 11, 12, 0.45);
+            border: 1px solid rgba(227, 221, 213, 0.08);
+            border-radius: var(--radius-full);
+            backdrop-filter: blur(28px) saturate(220%);
+            -webkit-backdrop-filter: blur(28px) saturate(220%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 2.25rem;
+            box-shadow: 
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                0 15px 35px rgba(0, 0, 0, 0.35);
+            transition: var(--transition-premium);
+        }
+
+        header.scrolled .nav-wrapper {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.01) 100%), rgba(8, 11, 12, 0.75);
+            border-color: rgba(169, 133, 103, 0.25);
+            padding: 0.55rem 2.25rem;
+        }
+
+        .nav-brand-link {
+            display: none;
+            align-items: center;
+            text-decoration: none;
+            transition: var(--transition-premium);
+        }
+
+        .nav-brand-logo {
+            height: 25px;
+            width: auto;
+            max-height: 28px;
+            object-fit: contain;
+            display: block;
+            transition: var(--transition-premium);
+        }
+
+        .nav-brand-link:hover .nav-brand-logo {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+
+        .hamburger-btn {
+            display: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: clamp(1.5rem, 2.5vw, 2.5rem);
+            list-style: none;
+            white-space: nowrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: rgba(227, 221, 213, 0.85);
+            font-family: var(--font-tech);
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.28em;
+            transition: var(--transition-premium);
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            padding: 0.2rem 0;
+        }
+
+        .nav-links a:hover {
+            color: var(--color-bronze);
+            text-shadow: 0 0 12px var(--color-bronze-glow);
+        }
+
+        /* Sector Hero */
+        .sector-hero {
+            position: relative;
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            padding: 12rem 2rem 6rem;
+            background: radial-gradient(ellipse at 50% 30%, rgba(169, 133, 103, 0.1) 0%, transparent 70%);
+            overflow: hidden;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        .hero-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.24) contrast(1.18);
+        }
+
+        .hero-vignette {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, var(--bg-nature) 0%, rgba(8, 11, 12, 0.6) 50%, rgba(8, 11, 12, 0.88) 100%);
+            z-index: 2;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 1100px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-tech);
+            font-size: 0.72rem;
+            letter-spacing: 0.22em;
+            color: var(--color-bronze);
+            text-transform: uppercase;
+            padding: 0.45rem 1.1rem;
+            border-radius: var(--radius-full);
+            background: rgba(169, 133, 103, 0.08);
+            border: 1px solid rgba(169, 133, 103, 0.25);
+            margin-bottom: 1.75rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 5.5vw, 4.8rem);
+            font-weight: 200;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+            color: var(--color-alabaster);
+        }
+
+        .hero-title span {
+            font-family: var(--font-accent);
+            font-weight: 600;
+            font-style: normal;
+            color: var(--color-bronze);
+        }
+
+        .hero-desc {
+            font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+            line-height: 1.8;
+            color: rgba(227, 221, 213, 0.8);
+            max-width: 860px;
+            margin: 0 auto 3rem;
+            font-weight: 250;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 2.2rem;
+            background: linear-gradient(135deg, rgba(169, 133, 103, 0.35) 0%, rgba(169, 133, 103, 0.15) 100%), rgba(12, 16, 18, 0.95);
+            border: 1px solid var(--color-bronze);
+            border-radius: var(--radius-full);
+            color: #fff;
+            font-family: var(--font-tech);
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: var(--transition-premium);
+            box-shadow: 0 15px 35px rgba(169, 133, 103, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 45px rgba(169, 133, 103, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 2.2rem;
+            background: transparent;
+            border: 1px solid rgba(227, 221, 213, 0.2);
+            border-radius: var(--radius-full);
+            color: var(--color-alabaster);
+            font-family: var(--font-tech);
+            font-size: 0.8rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: var(--transition-premium);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--color-bronze);
+            color: var(--color-bronze);
+            background: rgba(169, 133, 103, 0.08);
+        }
+
+        /* Metrics Bar */
+        .metrics-section {
+            padding: 5rem 2rem;
+            border-bottom: 1px solid var(--color-border);
+            background: rgba(12, 16, 18, 0.4);
+        }
+
+        .metrics-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2.5rem;
+        }
+
+        .metric-card {
+            background: rgba(12, 16, 18, 0.6);
+            border: 1px solid rgba(227, 221, 213, 0.06);
+            border-radius: var(--radius-md);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            transition: var(--transition-premium);
+        }
+
+        .metric-card:hover {
+            border-color: rgba(169, 133, 103, 0.35);
+            transform: translateY(-4px);
+        }
+
+        .metric-num {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 4vw, 3.5rem);
+            font-weight: 200;
+            color: var(--color-bronze);
+            line-height: 1;
+            margin-bottom: 0.75rem;
+        }
+
+        .metric-label {
+            font-family: var(--font-tech);
+            font-size: 0.78rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--color-alabaster);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-sub {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-weight: 250;
+        }
+
+        /* Content & Solutions Section */
+        .solutions-section {
+            padding: 8rem 2rem;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 5rem;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 4.5vw, 3.5rem);
+            line-height: 1.15;
+            font-weight: 100;
+            color: var(--color-alabaster);
+            margin-bottom: 1.25rem;
+        }
+
+        .section-title span {
+            font-family: var(--font-accent);
+            font-weight: 600;
+            font-style: normal;
+            color: var(--color-bronze);
+        }
+
+        .section-desc {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            font-weight: 200;
+            line-height: 1.8;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .solutions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2.5rem;
+        }
+
+        .solution-card {
+            background: rgba(12, 16, 18, 0.6);
+            border: 1px solid rgba(227, 221, 213, 0.08);
+            border-radius: var(--radius-lg);
+            padding: 3rem 2.2rem;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition-premium);
+        }
+
+        .solution-card:hover {
+            border-color: rgba(169, 133, 103, 0.35);
+            transform: translateY(-6px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        .solution-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: rgba(169, 133, 103, 0.1);
+            border: 1px solid rgba(169, 133, 103, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-bronze);
+            font-size: 1.6rem;
+            margin-bottom: 2rem;
+        }
+
+        .solution-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
+            font-weight: 300;
+            color: var(--color-alabaster);
+            margin-bottom: 1rem;
+        }
+
+        .solution-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            font-weight: 250;
+            margin-bottom: 2rem;
+            flex-grow: 1;
+        }
+
+        .solution-specs {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(227, 221, 213, 0.06);
+            font-family: var(--font-tech);
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            color: var(--color-bronze);
+            text-transform: uppercase;
+        }
+
+        .solution-specs li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Sector Contact Section */
+        .sector-inquiry {
+            padding: 8rem 2rem;
+            background: radial-gradient(circle at 50% 50%, #121b1d 0%, #070b0c 85%);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .inquiry-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .inquiry-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.75rem;
+            margin-top: 3.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        .form-section-heading {
+            grid-column: span 2;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            font-family: var(--font-tech);
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--color-alabaster);
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(169, 133, 103, 0.22);
+            margin-top: 0.5rem;
+        }
+
+        .form-section-heading span {
+            color: var(--color-bronze);
+        }
+
+        .conditional-field {
+            display: none;
+        }
+
+        .conditional-field.is-visible {
+            display: flex;
+        }
+
+        .solution-branch {
+            display: none;
+            grid-column: span 2;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem 1.75rem;
+            padding: 1.5rem 1.75rem;
+            background: rgba(169, 133, 103, 0.04);
+            border: 1px solid rgba(169, 133, 103, 0.22);
+            border-radius: 14px;
+            animation: fadeInBranch 0.28s ease;
+        }
+
+        .solution-branch.is-visible {
+            display: grid;
+        }
+
+        .solution-branch-title {
+            grid-column: span 2;
+            font-family: var(--font-tech);
+            font-size: 0.76rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--color-bronze);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(169, 133, 103, 0.15);
+        }
+
+        @keyframes fadeInBranch {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group label {
+            font-family: var(--font-tech);
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            color: var(--color-bronze);
+            text-transform: uppercase;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            background: rgba(20, 27, 28, 0.45);
+            border: 1px solid rgba(227, 221, 213, 0.1);
+            border-radius: 8px;
+            padding: 1.1rem 1.4rem;
+            color: var(--color-alabaster);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 300;
+            transition: var(--transition-premium);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--color-bronze);
+            box-shadow: 0 0 15px rgba(169, 133, 103, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Footer */
+        #interactive-reveal-footer {
+            position: relative;
+            width: 100%;
+            z-index: 10;
+            background-color: #040607;
+            color: var(--color-alabaster);
+            padding: 8rem 4rem 4rem 4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-top: 1px solid rgba(227, 221, 213, 0.08);
+        }
+
+        .footer-inner-content {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 4rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 4rem;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 5;
+        }
+
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .footer-brand-title {
+            font-family: var(--font-future);
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            color: var(--color-alabaster);
+            text-decoration: none;
+            text-transform: uppercase;
+            display: inline-block;
+            transition: var(--transition-premium);
+        }
+
+        .footer-brand-title:hover {
+            color: var(--color-bronze);
+            text-shadow: 0 0 15px var(--color-bronze-glow);
+        }
+
+        .footer-brand-link {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            transition: var(--transition-premium);
+        }
+
+        .footer-brand-link:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+
+        .footer-brand-logo {
+            height: 40px;
+            width: auto;
+            max-width: 220px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .footer-brand-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            font-weight: 200;
+            color: rgba(227, 221, 213, 0.6);
+            max-width: 380px;
+        }
+
+        .footer-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .footer-col-title {
+            font-family: var(--font-tech);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--color-alabaster);
+            font-weight: 350;
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-links li {
+            list-style: none;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: rgba(227, 221, 213, 0.6);
+            font-weight: 200;
+            font-size: 0.9rem;
+            transition: var(--transition-premium);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--color-bronze);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(227, 221, 213, 0.08);
+            padding-top: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-weight: 200;
+            font-size: 0.85rem;
+            position: relative;
+            z-index: 5;
+            color: rgba(227, 221, 213, 0.4);
+            font-family: var(--font-body);
+        }
+
+        .subfooter-link {
+            display: inline-flex;
+            align-items: center;
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+        }
+
+        .subfooter-link:hover {
+            opacity: 1;
+        }
+
+        .subfooter-logo {
+            height: 1.25rem;
+            width: auto;
+        }
+
+        /* Floating WhatsApp Button (HUD Obsidian Luxury) */
+        .floating-whatsapp {
+            position: fixed;
+            bottom: 2.5rem;
+            right: 2.5rem;
+            width: 58px;
+            height: 58px;
+            background: rgba(16, 23, 24, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(37, 211, 102, 0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #3bf274;
+            font-size: 1.85rem;
+            text-decoration: none;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.5),
+                0 0 15px rgba(37, 211, 102, 0.2),
+                inset 0 0 10px rgba(37, 211, 102, 0.1);
+            z-index: 99;
+            transition: var(--transition-premium);
+        }
+
+        .floating-whatsapp::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border: 1px solid rgba(169, 133, 103, 0.45);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: whatsapp-bronze-pulse 3s infinite ease-in-out;
+            transition: var(--transition-premium);
+        }
+
+        .floating-whatsapp::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 7px;
+            height: 7px;
+            background-color: #e3ddd5;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #e3ddd5;
+            animation: whatsapp-dot-flash 2s infinite alternate;
+        }
+
+        @keyframes whatsapp-bronze-pulse {
+            0% { transform: scale(0.9); opacity: 0.2; border-color: rgba(169, 133, 103, 0.2); }
+            50% { transform: scale(1.05); opacity: 0.8; border-color: rgba(169, 133, 103, 0.6); }
+            100% { transform: scale(1.2); opacity: 0; border-color: rgba(169, 133, 103, 0); }
+        }
+
+        @keyframes whatsapp-dot-flash {
+            0% { opacity: 0.4; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+
+        .floating-whatsapp i {
+            filter: drop-shadow(0 0 5px rgba(37, 211, 102, 0.6));
+            transition: var(--transition-premium);
+        }
+
+        .floating-whatsapp:hover {
+            transform: scale(1.08) translateY(-2px);
+            border-color: #3bf274;
+            color: #ffffff;
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.6),
+                0 0 25px rgba(37, 211, 102, 0.5),
+                inset 0 0 15px rgba(37, 211, 102, 0.25);
+        }
+
+        .floating-whatsapp:hover i {
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
+        }
+
+        .floating-whatsapp:hover::before {
+            border-color: rgba(37, 211, 102, 0.6);
+            inset: -12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .metrics-grid,
+            .solutions-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            .inquiry-form {
+                grid-template-columns: 1fr;
+            }
+            .form-group.full-width,
+            .form-section-heading,
+            .solution-branch {
+                grid-column: span 1;
+            }
+            .solution-branch {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+                padding: 1.25rem;
+            }
+            .solution-branch-title {
+                grid-column: span 1;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                top: 1rem;
+                padding: 0 1rem;
+            }
+            .nav-wrapper {
+                padding: 0.6rem 1.25rem;
+                width: 100% !important;
+                max-width: 480px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .nav-brand-link {
+                display: flex;
+                align-items: center;
+            }
+            .hamburger-btn {
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                width: 22px;
+                height: 14px;
+                background: none;
+                border: none;
+                cursor: pointer;
+                padding: 0;
+            }
+            .hamburger-bar {
+                width: 100%;
+                height: 2px;
+                background-color: var(--color-alabaster);
+                border-radius: 2px;
+                transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .hamburger-btn.active .hamburger-bar:nth-child(1) {
+                transform: translateY(6px) rotate(45deg);
+                background-color: var(--color-bronze);
+            }
+            .hamburger-btn.active .hamburger-bar:nth-child(2) {
+                opacity: 0;
+            }
+            .hamburger-btn.active .hamburger-bar:nth-child(3) {
+                transform: translateY(-6px) rotate(-45deg);
+                background-color: var(--color-bronze);
+            }
+            .nav-menu {
+                position: absolute;
+                top: calc(100% + 10px);
+                left: 0;
+                right: 0;
+                background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%), rgba(8, 11, 12, 0.96);
+                border: 1px solid rgba(227, 221, 213, 0.08);
+                border-radius: 20px;
+                backdrop-filter: blur(25px) saturate(180%);
+                -webkit-backdrop-filter: blur(25px) saturate(180%);
+                display: none;
+                flex-direction: column;
+                padding: 1.5rem;
+                gap: 1.25rem;
+                box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+            }
+            .nav-menu.active {
+                display: flex;
+            }
+            .nav-links {
+                flex-direction: column;
+                align-items: center;
+                gap: 1.25rem;
+                width: 100%;
+            }
+            .sector-hero {
+                padding: 9rem 1rem 4rem;
+                text-align: center;
+                justify-content: center;
+            }
+            .hero-content {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                margin: 0 auto;
+            }
+            .hero-content .badge {
+                margin: 0 auto 1.5rem auto;
+                align-self: center;
+            }
+            .hero-title {
+                text-align: center;
+            }
+            .hero-desc {
+                text-align: center;
+                margin: 0 auto 2.5rem auto;
+            }
+            .hero-actions {
+                flex-direction: column;
+                width: 100%;
+                align-items: center;
+                justify-content: center;
+            }
+            .section-header {
+                text-align: center;
+                margin: 0 auto 3rem auto;
+            }
+            .section-title {
+                text-align: center;
+            }
+            .section-desc {
+                text-align: center;
+                margin: 0 auto;
+            }
+            .solution-card {
+                text-align: center;
+                align-items: center;
+            }
+            .solution-icon {
+                margin: 0 auto 1.75rem auto;
+            }
+            .solution-card h3 {
+                text-align: center;
+            }
+            .solution-card p {
+                text-align: center;
+            }
+            .solution-specs {
+                align-items: center;
+                text-align: center;
+                width: 100%;
+            }
+            .solution-specs li {
+                justify-content: center;
+                text-align: center;
+            }
+            .inquiry-form {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .form-group {
+                text-align: center;
+                align-items: center;
+            }
+            .form-group label {
+                text-align: center;
+                width: 100%;
+            }
+            .form-group input, .form-group select, .form-group textarea {
+                text-align: center;
+                text-align-last: center;
+            }
+            .form-guarantees {
+                justify-content: center;
+                text-align: center;
+            }
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+            }
+            #interactive-reveal-footer {
+                padding: 4rem 1.5rem 2.5rem 1.5rem;
+                text-align: center;
+            }
+            .footer-inner-content {
+                text-align: center;
+                align-items: center;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+                text-align: center;
+                justify-items: center;
+            }
+            .footer-brand {
+                align-items: center;
+                text-align: center;
+                margin: 0 auto;
+            }
+            .footer-brand-title {
+                margin: 0 auto;
+                text-align: center;
+            }
+            .footer-brand-link {
+                margin: 0 auto;
+                justify-content: center;
+            }
+            .footer-brand-logo {
+                margin: 0 auto;
+            }
+            .footer-brand-text {
+                text-align: center;
+                margin: 0 auto;
+                max-width: 440px;
+            }
+            .footer-col {
+                align-items: center;
+                text-align: center;
+            }
+            .footer-col-title {
+                text-align: center;
+            }
+            .footer-links {
+                align-items: center;
+                text-align: center;
+                padding: 0;
+            }
+            .footer-links li {
+                justify-content: center;
+                text-align: center;
+            }
+            .footer-links a {
+                justify-content: center;
+                text-align: center;
+            }
+            .footer-bottom {
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+            }
+            .floating-whatsapp {
+                bottom: 1.5rem;
+                right: 1.5rem;
+                width: 48px;
+                height: 48px;
+                font-size: 1.5rem;
+            }
+            .floating-whatsapp::before {
+                inset: -6px;
+            }
+        }
+    
+        /* Soluciones Dropdown Submenu (Desktop & Mobile) */
+        .nav-dropdown {
+            position: relative;
+        }
+
+        .nav-dropdown-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: rgba(227, 221, 213, 0.85);
+            font-family: var(--font-tech);
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.28em;
+            transition: var(--transition-premium);
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            padding: 0.2rem 0;
+            text-decoration: none;
+        }
+
+        .nav-dropdown-trigger i {
+            font-size: 0.72rem;
+            transition: transform 0.25s ease;
+        }
+
+        .nav-dropdown:hover .nav-dropdown-trigger,
+        .nav-dropdown.open .nav-dropdown-trigger {
+            color: var(--color-bronze);
+            text-shadow: 0 0 12px var(--color-bronze-glow);
+        }
+
+        .nav-dropdown:hover .nav-dropdown-trigger i,
+        .nav-dropdown.open .nav-dropdown-trigger i {
+            transform: rotate(180deg);
+        }
+
+        .nav-submenu {
+            position: absolute;
+            top: calc(100% + 14px);
+            left: 50%;
+            transform: translateX(-50%) translateY(8px);
+            min-width: 520px;
+            background: rgba(10, 14, 15, 0.96);
+            backdrop-filter: blur(28px) saturate(200%);
+            -webkit-backdrop-filter: blur(28px) saturate(200%);
+            border: 1px solid rgba(169, 133, 103, 0.24);
+            border-radius: 18px;
+            padding: 1rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.35rem;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+            z-index: 1200;
+            list-style: none;
+        }
+
+        .nav-submenu::before {
+            content: '';
+            position: absolute;
+            top: -18px;
+            left: 0;
+            right: 0;
+            height: 18px;
+        }
+
+        .nav-dropdown:hover .nav-submenu,
+        .nav-dropdown.open .nav-submenu {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .nav-submenu li {
+            list-style: none;
+            width: 100%;
+        }
+
+        .nav-submenu a {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.65rem 0.85rem !important;
+            border-radius: 10px;
+            text-transform: none !important;
+            letter-spacing: 0.02em !important;
+            font-size: 0.82rem !important;
+            font-weight: 400 !important;
+            color: rgba(227, 221, 213, 0.88) !important;
+            text-shadow: none !important;
+            transition: background 0.2s ease, color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-submenu a i {
+            color: var(--color-bronze);
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .nav-submenu a:hover {
+            background: rgba(169, 133, 103, 0.12);
+            color: var(--color-alabaster) !important;
+        }
+
+        /* Minimal Solution Hero */
+        .solution-intro-hero {
+            position: relative;
+            padding: 11.5rem 2rem 5.5rem;
+            background: radial-gradient(ellipse at 50% 20%, rgba(169, 133, 103, 0.12) 0%, transparent 65%);
+            border-bottom: 1px solid var(--color-border);
+            text-align: center;
+        }
+
+        .solution-intro-inner {
+            max-width: 820px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .solution-hero-icon-box {
+            width: 74px;
+            height: 74px;
+            border-radius: 20px;
+            background: rgba(169, 133, 103, 0.08);
+            border: 1px solid rgba(169, 133, 103, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-bronze);
+            font-size: 2.1rem;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+        }
+
+        .solution-intro-hero .hero-title {
+            margin-bottom: 0;
+        }
+
+        .solution-intro-hero .hero-desc {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 900px) {
+            .nav-dropdown {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .nav-dropdown-trigger {
+                width: 100%;
+                justify-content: center;
+                padding: 0.75rem 0;
+                font-size: 0.9rem;
+            }
+            .nav-submenu {
+                position: static;
+                transform: none !important;
+                min-width: 0;
+                width: 100%;
+                grid-template-columns: 1fr;
+                background: rgba(169, 133, 103, 0.05);
+                border: 1px solid rgba(169, 133, 103, 0.15);
+                border-radius: 12px;
+                padding: 0.5rem;
+                margin-top: 0.4rem;
+                box-shadow: none;
+                display: none;
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+            }
+            .nav-submenu::before {
+                display: none;
+            }
+            .nav-dropdown.open .nav-submenu {
+                display: grid;
+            }
+            .nav-submenu a {
+                justify-content: center;
+                font-size: 0.85rem !important;
+                padding: 0.6rem 0.75rem !important;
+            }
+            .solution-intro-hero {
+                padding: 9rem 1.5rem 4rem;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header id="main-header">
+        <div class="nav-wrapper">
+            <a href="/" class="nav-brand-link" aria-label="IEER Inicio">
+                <img src="/Assets/Logotipo/ICO.svg" alt="IEER" class="nav-brand-logo" width="66" height="26">
+            </a>
+            <button class="hamburger-btn" aria-label="Menu" aria-expanded="false">
+                <span class="hamburger-bar"></span>
+                <span class="hamburger-bar"></span>
+                <span class="hamburger-bar"></span>
+            </button>
+            <nav class="nav-menu">
+                <ul class="nav-links">
+                    <li><a href="/">Inicio</a></li>
+                    <li><a href="/#autonomia">Servicios</a></li>
+                    <li class="nav-dropdown">
+                        <a href="/#sectores" class="nav-dropdown-trigger" aria-haspopup="true" aria-expanded="false">Soluciones <i class="ph ph-caret-down"></i></a>
+                        <ul class="nav-submenu">
+                            <li><a href="/residencial"><i class="ph ph-house-line"></i> Residencial</a></li>
+                            <li><a href="/comercial"><i class="ph ph-buildings"></i> Comercial</a></li>
+                            <li><a href="/industrial"><i class="ph ph-factory"></i> Industrial</a></li>
+                            <li><a href="/media-tension"><i class="ph ph-lightning"></i> Media tensión</a></li>
+                            <li><a href="/bombeo-solar"><i class="ph ph-drop"></i> Bombeo solar</a></li>
+                            <li><a href="/respaldo-y-peak-shaving"><i class="ph ph-battery-charging"></i> Respaldo y peak shaving</a></li>
+                            <li><a href="/sistemas-hibridos"><i class="ph ph-sun-horizon"></i> Sistemas híbridos</a></li>
+                            <li><a href="/sistemas-aislados"><i class="ph ph-lightning-slash"></i> Sistemas aislados</a></li>
+                            <li><a href="/proyectos-especificos"><i class="ph ph-compass-tool"></i> Proyectos específicos</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="/blog">Blog</a></li>
+                    <li><a href="#contacto">Contacto</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+    <!-- Solution Intro Hero -->
+    <section class="solution-intro-hero">
+        <div class="solution-intro-inner">
+            <div class="solution-hero-icon-box" aria-hidden="true">
+                <i class="ph ph-battery-charging"></i>
+            </div>
+            <div class="badge"><i class="ph ph-shield-check"></i> Bancos a la medida</div>
+            <h1 class="hero-title">Respaldo y <span>peak shaving</span></h1>
+            <p class="hero-desc">Bancos inteligentes de almacenamiento en baterías de litio LFP que protegen tus cargas críticas con transferencia imperceptible ante apagones y reducen los picos de demanda en horario punta (Peak Shaving), eliminando penalizaciones y costos excesivos en tu recibo CFE.</p>
+        </div>
+    </section>
+
+    <!-- Sector Contact Section -->
+    <section class="sector-inquiry" id="contacto">
+        <div class="inquiry-container">
+            <div style="text-align: center;">
+                <span class="badge"><i class="ph ph-lightning"></i> Energía Infinita</span>
+                <h2 class="section-title">Arma tu <span>proyecto</span></h2>
+                <p class="section-desc">Estás a un paso de mantener tu operación eléctrica en cualquier situación y ubicación, sin depender de las redes comerciales con completa autonomía, completa el formulario para recibir un estudio de factibilidad técnica por parte de nuestro equipo de ingeniería.</p>
+            </div>
+
+            <form id="respaldo-y-peak-shaving-contact-form" class="inquiry-form" onsubmit="handleContactSubmit(event)">
+                <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+
+                <div class="form-section-heading"><span>01</span> Datos Generales</div>
+
+                <div class="form-group">
+                    <label for="contact-name">Nombre / Organización</label>
+                    <input type="text" id="contact-name" name="name" placeholder="Ej. Grupo Industrial del Bajío S.A. de C.V." required autocomplete="name" maxlength="120">
+                </div>
+                <div class="form-group">
+                    <label for="contact-email">Correo electrónico</label>
+                    <input type="email" id="contact-email" name="email" placeholder="Ej. contacto@empresa.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="contact-phone">Teléfono de contacto</label>
+                    <input type="tel" id="contact-phone" name="phone" inputmode="numeric" pattern="[0-9+\s\-()]{10,20}" placeholder="Ej. 33 3302 5665" required autocomplete="tel">
+                </div>
+                <div class="form-group">
+                    <label for="contact-sector">Sector / Tipo de proyecto</label>
+                    <select id="contact-sector" name="sector" required onchange="toggleSectorOtro(this.value)">
+                        <option value="" disabled>Selecciona un sector</option>
+                        <option value="Sector Industrial" selected>Sector Industrial</option>
+                        <option value="Residencial">Residencial</option>
+                        <option value="Rancho / Campo / Agrícola">Rancho / Campo / Agrícola</option>
+                        <option value="Comercial / Negocio">Comercial / Negocio</option>
+                        <option value="Hotelería / Spa / Wellness">Hotelería / Spa / Wellness</option>
+                        <option value="Hospitales / UCIs / Laboratorios">Hospitales / UCIs / Laboratorios</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+                <div class="form-group full-width conditional-field" id="sector-otro-group">
+                    <label for="contact-sector-otro">Especifica el sector / tipo de proyecto</label>
+                    <input type="text" id="contact-sector-otro" name="sector_otro" placeholder="Ej. Centro educativo, bodega logística, club deportivo..." maxlength="100">
+                </div>
+                <div class="form-group full-width">
+                    <label for="contact-location">Ubicación del proyecto</label>
+                    <input type="text" id="contact-location" name="location" placeholder="Ciudad, Municipio y Estado (Ej. Parque Industrial Querétaro)" required maxlength="140">
+                </div>
+
+                <div class="form-section-heading"><span>02</span> Tipo de solución que necesitas</div>
+
+                <div class="form-group full-width">
+                    <label for="contact-solution">Tipo de solución</label>
+                    <select id="contact-solution" name="solucion" required onchange="toggleSolutionBranch(this.value)">
+                        <option value="" disabled selected>Selecciona el tipo de solución</option>
+                        <option value="Interconexión (On Grid)">Interconexión (On Grid)</option>
+                        <option value="Aislado (Off Grid)">Aislado (Off Grid)</option>
+                        <option value="Bombeo solar">Bombeo solar</option>
+                        <option value="Respaldo">Respaldo</option>
+                        <option value="Híbrido (interconexión + baterías)">Híbrido (interconexión + baterías)</option>
+                        <option value="Estudio de calidad de energía">Estudio de calidad de energía</option>
+                    </select>
+                </div>
+
+                <!-- 3.1 INTERCONEXIÓN (ON GRID) -->
+                <div class="solution-branch" data-branch="Interconexión (On Grid)">
+                    <div class="solution-branch-title"><i class="ph ph-sun"></i> Especificaciones · Interconexión (On Grid)</div>
+                    <div class="form-group">
+                        <label for="ongrid-servicio">Número de servicio CFE</label>
+                        <input type="text" id="ongrid-servicio" data-field-label="Número de servicio CFE" inputmode="numeric" placeholder="Ej. 123456789012" maxlength="30">
+                    </div>
+                    <div class="form-group">
+                        <label for="ongrid-tarifa">Tarifa CFE *</label>
+                        <select id="ongrid-tarifa" data-field-label="Tarifa CFE" data-required="true">
+                            <option value="" disabled selected>Selecciona tu tarifa</option>
+                            <option value="Tarifa 1 (Doméstica)">Tarifa 1 (Doméstica)</option>
+                            <option value="Tarifa DAC (Doméstica Alto Consumo)">Tarifa DAC (Doméstica Alto Consumo)</option>
+                            <option value="PDBT (Pequeña Demanda Baja Tensión)">PDBT (Pequeña Demanda Baja Tensión)</option>
+                            <option value="GDBT (Gran Demanda Baja Tensión)">GDBT (Gran Demanda Baja Tensión)</option>
+                            <option value="GDMTO (Media Tensión Ordinaria)">GDMTO (Media Tensión Ordinaria)</option>
+                            <option value="GDMTH (Media Tensión Horaria)">GDMTH (Media Tensión Horaria)</option>
+                            <option value="DIST / DIT">DIST / DIT</option>
+                            <option value="No la conozco">No la conozco</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ongrid-periodo">Periodo de facturación</label>
+                        <select id="ongrid-periodo" data-field-label="Periodo de facturación">
+                            <option value="" disabled selected>Selecciona periodo</option>
+                            <option value="Mensual">Mensual</option>
+                            <option value="Bimestral">Bimestral</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ongrid-pago">¿Cuánto pagas aprox.? (MXN)</label>
+                        <input type="number" id="ongrid-pago" data-field-label="Pago aproximado (MXN)" min="0" step="any" placeholder="Ej. 8500">
+                    </div>
+                </div>
+
+                <!-- 3.2 AISLADO (OFF GRID) -->
+                <div class="solution-branch" data-branch="Aislado (Off Grid)">
+                    <div class="solution-branch-title"><i class="ph ph-battery-charging"></i> Especificaciones · Sistema Aislado (Off Grid)</div>
+                    <div class="form-group">
+                        <label for="offgrid-alimenta">¿Qué alimenta el sistema?</label>
+                        <input type="text" id="offgrid-alimenta" data-field-label="Qué alimenta" placeholder="Ej. Casa de campo, cabaña, rancho, bodega..." maxlength="150">
+                    </div>
+                    <div class="form-group">
+                        <label for="offgrid-autonomia">Autonomía deseada</label>
+                        <input type="text" id="offgrid-autonomia" data-field-label="Autonomía" placeholder="Ej. 24 horas / 2 días sin sol" maxlength="80">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="offgrid-aparatos">Aparatos y horas de uso al día</label>
+                        <textarea id="offgrid-aparatos" data-field-label="Aparatos y horas de uso" placeholder="Ej. Refrigerador 24h, iluminación LED 6h, bomba de agua 2h, internet 24h..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 3.3 BOMBEO SOLAR -->
+                <div class="solution-branch" data-branch="Bombeo solar">
+                    <div class="solution-branch-title"><i class="ph ph-drop"></i> Especificaciones · Bombeo Solar</div>
+                    <div class="form-group">
+                        <label for="bombeo-profundidad">Profundidad del pozo (metros)</label>
+                        <input type="number" id="bombeo-profundidad" data-field-label="Profundidad del pozo (m)" min="0" step="any" placeholder="Ej. 120">
+                    </div>
+                    <div class="form-group">
+                        <label for="bombeo-cantidad">Cantidad de agua requerida</label>
+                        <input type="text" id="bombeo-cantidad" data-field-label="Cantidad de agua" placeholder="Ej. 40,000 litros/día o 5 pulgadas" maxlength="100">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="bombeo-superficie">Superficie / aspersores o cañones</label>
+                        <input type="text" id="bombeo-superficie" data-field-label="Superficie / aspersores o cañones" placeholder="Ej. 15 hectáreas, riego por goteo, 4 aspersores o cañón viajero" maxlength="160">
+                    </div>
+                </div>
+
+                <!-- 3.4 RESPALDO -->
+                <div class="solution-branch" data-branch="Respaldo">
+                    <div class="solution-branch-title"><i class="ph ph-shield-check"></i> Especificaciones · Sistema de Respaldo</div>
+                    <div class="form-group">
+                        <label for="respaldo-cargas">Cargas críticas a respaldar</label>
+                        <input type="text" id="respaldo-cargas" data-field-label="Cargas críticas" placeholder="Ej. Servidores, refrigeración, quirófano, línea crítica..." maxlength="160">
+                    </div>
+                    <div class="form-group">
+                        <label for="respaldo-horas">Horas de respaldo</label>
+                        <input type="number" id="respaldo-horas" data-field-label="Horas de respaldo" min="1" step="any" placeholder="Ej. 8">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="respaldo-equipo">Equipo existente</label>
+                        <input type="text" id="respaldo-equipo" data-field-label="Equipo existente" placeholder="Ej. Planta de emergencia diésel, banco UPS, ninguno..." maxlength="140">
+                    </div>
+                </div>
+
+                <!-- 3.5 HÍBRIDO -->
+                <div class="solution-branch" data-branch="Híbrido (interconexión + baterías)">
+                    <div class="solution-branch-title"><i class="ph ph-arrows-merge"></i> Especificaciones · Sistema Híbrido</div>
+                    <div class="form-group">
+                        <label for="hibrido-tarifa">Tarifa CFE</label>
+                        <select id="hibrido-tarifa" data-field-label="Tarifa CFE">
+                            <option value="" disabled selected>Selecciona tu tarifa</option>
+                            <option value="Tarifa 1 (Doméstica)">Tarifa 1 (Doméstica)</option>
+                            <option value="Tarifa DAC (Doméstica Alto Consumo)">Tarifa DAC (Doméstica Alto Consumo)</option>
+                            <option value="PDBT (Pequeña Demanda Baja Tensión)">PDBT (Pequeña Demanda Baja Tensión)</option>
+                            <option value="GDBT (Gran Demanda Baja Tensión)">GDBT (Gran Demanda Baja Tensión)</option>
+                            <option value="GDMTO (Media Tensión Ordinaria)">GDMTO (Media Tensión Ordinaria)</option>
+                            <option value="GDMTH (Media Tensión Horaria)">GDMTH (Media Tensión Horaria)</option>
+                            <option value="No la conozco">No la conozco</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="hibrido-horas">Horas de respaldo</label>
+                        <input type="number" id="hibrido-horas" data-field-label="Horas de respaldo" min="1" step="any" placeholder="Ej. 12">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="hibrido-cargas">Cargas críticas</label>
+                        <input type="text" id="hibrido-cargas" data-field-label="Cargas críticas" placeholder="Ej. Iluminación, refrigeración, internet, climatización, bombas..." maxlength="160">
+                    </div>
+                </div>
+
+                <!-- 3.6 ESTUDIO DE CALIDAD DE ENERGÍA -->
+                <div class="solution-branch" data-branch="Estudio de calidad de energía">
+                    <div class="solution-branch-title"><i class="ph ph-pulse"></i> Especificaciones · Estudio de Calidad de Energía</div>
+                    <div class="form-group">
+                        <label for="calidad-giro">Giro de la empresa</label>
+                        <input type="text" id="calidad-giro" data-field-label="Giro de la empresa" placeholder="Ej. Manufactura, alimentos, inyección de plástico..." maxlength="120">
+                    </div>
+                    <div class="form-group">
+                        <label for="calidad-problema">Problema detectado</label>
+                        <input type="text" id="calidad-problema" data-field-label="Problema" placeholder="Ej. Multas Código de Red, armónicos, bajo factor de potencia..." maxlength="160">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="calidad-equipos">Equipos sensibles</label>
+                        <input type="text" id="calidad-equipos" data-field-label="Equipos sensibles" placeholder="Ej. CNC, variadores de frecuencia, PLCs, equipo médico..." maxlength="160">
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="contact-message">Descripción y necesidades adicionales (opcional)</label>
+                    <textarea id="contact-message" name="message" placeholder="Compártenos detalles adicionales sobre tu proyecto o cargas críticas..."></textarea>
+                </div>
+                <div class="form-group full-width" style="text-align: center; margin-top: 1rem;">
+                    <button type="submit" class="btn-primary" style="margin: 0 auto; cursor: pointer;">
+                        <span>Enviar solicitud</span>
+                        <i class="ph ph-paper-plane-tilt"></i>
+                    </button>
+                </div>
+            </form>
+
+            <div id="contact-success" style="display: none; text-align: center; margin-top: 2rem; padding: 2rem; background: rgba(169, 133, 103, 0.1); border: 1px solid var(--color-bronze); border-radius: var(--radius-md);">
+                <i class="ph ph-check-circle" style="font-size: 2.5rem; color: #25d366; margin-bottom: 0.5rem; display: block;"></i>
+                <h3 style="color: var(--color-alabaster); margin-bottom: 0.5rem;">Solicitud Enviada Correctamente</h3>
+                <p style="color: var(--text-muted);">Un asesor se pondrá en contacto con usted para analizar su proyecto.</p>
+            </div>
+        </div>
+    </section>
+    
+    </main>
+
+<!-- Footer -->
+    <footer id="interactive-reveal-footer">
+        <div class="footer-inner-content">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="/#inicio" class="footer-brand-link" aria-label="IEER Inicio">
+                        <img src="/Assets/LogoIEER.svg" alt="IEER - Ingeniería Especializada en Energías Renovables" class="footer-brand-logo" width="201" height="40">
+                    </a>
+                    <p class="footer-brand-text">Despacho de ingeniería especializado en energías renovables y sistemas eléctricos autónomos, híbridos, interconectados, bombeo de pozo, superficie solar o híbrido y análisis de calidad de energía industrial.</p>
+                </div>
+                
+                <div class="footer-col">
+                    <h4 class="footer-col-title">Soluciones</h4>
+                    <ul class="footer-links">
+                        <li><a href="/industrial">Industrial</a></li>
+                        <li><a href="/comercial">Comercial & Servicios</a></li>
+                        <li><a href="/agricola">Agrícola</a></li>
+                        <li><a href="/residencial">Residencial</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h4 class="footer-col-title">Navegación</h4>
+                    <ul class="footer-links">
+                        <li><a href="/">Inicio</a></li>
+                        <li><a href="/blog">Blog</a></li>
+                        <li><a href="/preguntas-frecuentes">Preguntas Frecuentes</a></li>
+                        <li><a href="/aviso-de-privacidad">Aviso de Privacidad</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h4 class="footer-col-title">Contacto</h4>
+                    <ul class="footer-links">
+                        <li><a href="mailto:lcid@ieer.com.mx"><i class="ph ph-envelope"></i> lcid@ieer.com.mx</a></li>
+                        <li><a href="tel:+523333025665"><i class="ph ph-phone"></i> +52 33 3302 5665</a></li>
+                        <li><a href="https://wa.me/523333025665?text=Hola%20IEER,%20me%20gustar%C3%ADa%20solicitar%20informaci%C3%B3n%20sobre%20micro-redes%20y%20sistemas%20solares." target="_blank" rel="noopener noreferrer"><i class="ph ph-whatsapp-logo"></i> WhatsApp Directo</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>Copyright 2026 © IEER | Diseño by</span>
+                <a href="https://www.hipha.mx/" target="_blank" class="subfooter-link" rel="noopener noreferrer">
+                    <img src="/Assets/LogoSubfooter/LogoSubfooter.svg" alt="Hipha" class="subfooter-logo">
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button HUD -->
+    <a href="https://wa.me/523333025665?text=Hola%20IEER,%20solicito%20asesoría%20para%20un%20proyecto%20industrial%20o%20sistema%20BESS." class="floating-whatsapp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Industrial IEER">
+        <i class="ph-fill ph-whatsapp-logo"></i>
+    </a>
+
+    <!-- Scripts -->
+    <script>
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('main-header');
+            if (window.scrollY > 50) header.classList.add('scrolled');
+            else header.classList.remove('scrolled');
+        });
+
+        const hamburgerBtn = document.querySelector('.hamburger-btn');
+        const navMenu = document.querySelector('.nav-menu');
+        
+        // Dropdown Soluciones toggle (mobile & click support)
+        document.querySelectorAll('.nav-dropdown-trigger').forEach(trigger => {
+            trigger.addEventListener('click', (e) => {
+                if (window.innerWidth <= 900 || e.currentTarget.getAttribute('href') === '#') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const parent = trigger.closest('.nav-dropdown');
+                    const isOpen = parent.classList.toggle('open');
+                    trigger.setAttribute('aria-expanded', isOpen);
+                }
+            });
+        });
+
+        if (hamburgerBtn && navMenu) {
+            hamburgerBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                navMenu.classList.toggle('active');
+                hamburgerBtn.classList.toggle('active');
+            });
+            // Close mobile menu when tapping any navigation link
+            navMenu.querySelectorAll('a:not(.nav-dropdown-trigger)').forEach(link => {
+                link.addEventListener('click', () => {
+                    navMenu.classList.remove('active');
+                    hamburgerBtn.classList.remove('active');
+                });
+            });
+            document.addEventListener('click', (e) => {
+                if (!navMenu.contains(e.target) && !hamburgerBtn.contains(e.target)) {
+                    navMenu.classList.remove('active');
+                    hamburgerBtn.classList.remove('active');
+                }
+            });
+        }
+
+        function toggleSectorOtro(value) {
+            const otroGroup = document.getElementById('sector-otro-group');
+            const otroInput = document.getElementById('contact-sector-otro');
+            if (!otroGroup || !otroInput) return;
+            if (value === 'Otro') {
+                otroGroup.classList.add('is-visible');
+                otroInput.required = true;
+                otroInput.focus();
+            } else {
+                otroGroup.classList.remove('is-visible');
+                otroInput.required = false;
+                otroInput.value = '';
+            }
+        }
+
+        function toggleSolutionBranch(selectedSolution) {
+            const branches = document.querySelectorAll('.solution-branch');
+            branches.forEach(branch => {
+                const isMatch = branch.getAttribute('data-branch') === selectedSolution;
+                branch.classList.toggle('is-visible', isMatch);
+                const inputs = branch.querySelectorAll('input, select, textarea');
+                inputs.forEach(el => {
+                    if (isMatch) {
+                        if (el.getAttribute('data-required') === 'true') el.required = true;
+                    } else {
+                        el.required = false;
+                    }
+                });
+            });
+        }
+
+        function collectSolutionDetails(selectedSolution) {
+            const details = {};
+            const activeBranch = document.querySelector(`.solution-branch[data-branch="${selectedSolution}"]`);
+            if (!activeBranch) return details;
+            activeBranch.querySelectorAll('[data-field-label]').forEach(el => {
+                const val = (el.value || '').trim();
+                if (val) details[el.getAttribute('data-field-label')] = val;
+            });
+            return details;
+        }
+
+        async function handleContactSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            const btn = form.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span>Enviando...</span> <i class="ph ph-spinner ph-spin"></i>';
+            btn.disabled = true;
+
+            // Honeypot spam defense
+            const honeypot = form.querySelector('input[name="_gotcha"]');
+            if (honeypot && honeypot.value) {
+                form.style.display = 'none';
+                document.getElementById('contact-success').style.display = 'block';
+                return;
+            }
+
+            const sectorVal = document.getElementById('contact-sector').value;
+            const sectorOtro = document.getElementById('contact-sector-otro') ? document.getElementById('contact-sector-otro').value.trim() : '';
+            const sector = (sectorVal === 'Otro' && sectorOtro) ? `Otro: ${sectorOtro}` : sectorVal;
+            const solucion = document.getElementById('contact-solution').value;
+
+            const payload = {
+                nombre: document.getElementById('contact-name').value.trim(),
+                email: document.getElementById('contact-email').value.trim(),
+                telefono: document.getElementById('contact-phone').value.trim(),
+                sector: sector,
+                sector_otro: sectorOtro,
+                ubicacion: document.getElementById('contact-location').value.trim(),
+                solucion: solucion,
+                detalles_solucion: collectSolutionDetails(solucion),
+                mensaje: document.getElementById('contact-message').value.trim()
+            };
+
+            try {
+                const response = await fetch('/api/contact/ieer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (response.ok) {
+                    form.style.display = 'none';
+                    document.getElementById('contact-success').style.display = 'block';
+                } else {
+                    throw new Error(`HTTP status ${response.status}`);
+                }
+            } catch (err) {
+                console.error('Error al enviar formulario industrial:', err);
+                alert('No se pudo enviar la solicitud automáticamente. Por favor contáctanos vía WhatsApp (+52 33 3302 5665).');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
+
