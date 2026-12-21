@@ -19,8 +19,6 @@ from app.api.dashboard import quotations_routes
 from app.api.dashboard import letrerama_routes
 from app.core.database import Base, engine, SessionLocal, ensure_db_initialized, get_db
 from app.models.user import User
-from app.models.chilechillon_lead import ChileChillonLead
-from app.models.chilechillon_match import ChileChillonMatch
 from app.models.sat import SatAccount, SatInvoice, SatDownloadRequest
 from app.models.workflow_task import WorkflowTask
 from app.models.client import AgencyClient
@@ -55,7 +53,46 @@ def health_check():
     return {"status": "ok", "service": "hiphamx-fastapi"}
 
 @app.on_event("startup")
-def startup_db_setup():
+def startup_runtime_setup():
+    """
+    Inicialización ligera al arrancar la app.
+    IMPORTANTE: No conecta a PostgreSQL/Neon en cada arranque serverless para que
+    los sitios estáticos, formularios de contacto y endpoints sin BD jamás consuman
+    cuota de Neon ni dependan de su disponibilidad.
+    """
+    if os.environ.get("RUN_STARTUP_DB_SEED") == "1":
+        run_startup_db_seed()
+
+    # Escribir secretos de Google Analytics si estamos en Vercel
+    try:
+        if os.environ.get("VERCEL") == "1":
+            print("Configurando secretos de Google Analytics en /tmp...")
+            secrets_dir = "/tmp/.secrets"
+            os.makedirs(secrets_dir, exist_ok=True)
+            
+            # Leer el contenido de las variables de entorno
+            ga_token = os.environ.get("GA_TOKEN_JSON")
+            ga_client_secret = os.environ.get("GA_CLIENT_SECRET_JSON")
+            
+            if ga_token:
+                with open(os.path.join(secrets_dir, "token.json"), "w") as f:
+                    f.write(ga_token)
+                print("✓ token.json configurado con éxito en /tmp.")
+            else:
+                print("⚠️ Advertencia: GA_TOKEN_JSON no está configurado en las variables de entorno.")
+                
+            if ga_client_secret:
+                with open(os.path.join(secrets_dir, "client_secret.json"), "w") as f:
+                    f.write(ga_client_secret)
+                print("✓ client_secret.json configurado con éxito en /tmp.")
+            else:
+                print("⚠️ Advertencia: GA_CLIENT_SECRET_JSON no está configurado en las variables de entorno.")
+    except Exception as e:
+        print(f"⚠️ Error configurando secretos en /tmp: {e}")
+
+
+def run_startup_db_seed():
+    """Siembra e inicialización manual bajo demanda (RUN_STARTUP_DB_SEED=1)."""
     print("Iniciando base de datos y tablas...")
     ensure_db_initialized()
     
@@ -249,33 +286,6 @@ def startup_db_setup():
             db.close()
     except Exception as e_traspasos:
         print(f"Nota en actualización de traspasos propios: {e_traspasos}")
-
-    # Escribir secretos de Google Analytics si estamos en Vercel
-    try:
-        if os.environ.get("VERCEL") == "1":
-            print("Configurando secretos de Google Analytics en /tmp...")
-            secrets_dir = "/tmp/.secrets"
-            os.makedirs(secrets_dir, exist_ok=True)
-            
-            # Leer el contenido de las variables de entorno
-            ga_token = os.environ.get("GA_TOKEN_JSON")
-            ga_client_secret = os.environ.get("GA_CLIENT_SECRET_JSON")
-            
-            if ga_token:
-                with open(os.path.join(secrets_dir, "token.json"), "w") as f:
-                    f.write(ga_token)
-                print("✓ token.json configurado con éxito en /tmp.")
-            else:
-                print("⚠️ Advertencia: GA_TOKEN_JSON no está configurado en las variables de entorno.")
-                
-            if ga_client_secret:
-                with open(os.path.join(secrets_dir, "client_secret.json"), "w") as f:
-                    f.write(ga_client_secret)
-                print("✓ client_secret.json configurado con éxito en /tmp.")
-            else:
-                print("⚠️ Advertencia: GA_CLIENT_SECRET_JSON no está configurado en las variables de entorno.")
-    except Exception as e:
-        print(f"⚠️ Error configurando secretos en /tmp: {e}")
 
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(contact.router, prefix="/api/contact", tags=["contact"])

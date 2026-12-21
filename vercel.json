@@ -633,6 +633,19 @@
       "dest": "/projects/WhiteClean/web/$1"
     },
     {
+      "src": "^/quiniela(\\.html)?(/.*)?$",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?elchilechillon\\.mx$"
+        }
+      ],
+      "status": 301,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
       "src": "/(Assets|css|js)/(.*)",
       "has": [
         {

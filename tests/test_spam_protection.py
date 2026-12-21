@@ -25,17 +25,6 @@ def test_chilechillon_contacto_submit():
     assert response.status_code == 200
     assert response.json() == {"message": "Formulario recibido correctamente"}
 
-def test_chilechillon_quiniela_register():
-    payload = {
-        "nombre": "Test Quiniela",
-        "email": "quiniela@chilechillon.com",
-        "telefono": "3312345678",
-        "prediccion_campeon": "México"
-    }
-    response = client.post("/api/contact/chilechillon/quiniela/register", json=payload)
-    assert response.status_code == 200
-    assert response.json() == {"message": "Participante registrado exitosamente"}
-
 # ----------------- Grupo Gari -----------------
 def test_grupogari_submit():
     payload = {

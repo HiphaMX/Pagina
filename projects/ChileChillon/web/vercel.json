@@ -1,5 +1,22 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/quiniela",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/quiniela.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/quiniela/:path*",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",

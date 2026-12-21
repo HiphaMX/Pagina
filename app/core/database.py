@@ -75,13 +75,20 @@ _tables_created = False
 def ensure_db_initialized():
     global _tables_created
     if not _tables_created:
+        is_pg = ("postgres" in str(engine.url).lower())
+        # En Vercel + PostgreSQL (Neon), el esquema ya existe en producción.
+        # Evita ejecutar create_all + ~38 ALTER TABLE en cada arranque en frío
+        # (ahorra transferencias y tiempo de cómputo en Neon).
+        # Para aplicar migraciones nuevas en producción, activar RUN_DB_MIGRATIONS=1.
+        if is_pg and os.environ.get("VERCEL") == "1" and os.environ.get("RUN_DB_MIGRATIONS") != "1":
+            _tables_created = True
+            return
         try:
             import app.models  # noqa: F401 - registrar todos los modelos en Base.metadata
             Base.metadata.create_all(bind=engine)
             # Migración defensiva para columnas adicionales si la tabla ya existía
             try:
                 from sqlalchemy import text
-                is_pg = ("postgres" in str(engine.url).lower())
                 
                 if is_pg:
                     migration_stmts = [
