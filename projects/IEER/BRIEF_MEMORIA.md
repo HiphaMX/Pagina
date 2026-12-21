@@ -19,7 +19,7 @@
 | **Dominio oficial** | `ieer.com.mx` (y `www.ieer.com.mx`) |
 | **URL provisional / preview** | `https://hipha.mx/ieer/` |
 | **Canales de contacto** | WhatsApp: [+52 33 4370 4351](https://wa.me/523343704351) · Correo: `karla@ieer.com.mx` |
-| **Titular / Contacto** | Ing. Luis Cid |
+| **Titular / Contacto** | Karla Neues Zeitalter |
 | **Cobertura Operativa** | Todo el territorio de la República Mexicana |
 
 ---
