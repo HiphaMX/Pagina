@@ -149,11 +149,26 @@ class Settings(BaseSettings):
     IEER_SMTP_PORT: Union[int, str] = 587
     IEER_SMTP_USER: str = ""
     IEER_SMTP_PASSWORD: str = ""
-    IEER_EMAILS_FROM_EMAIL: str = "lcid@ieer.com.mx"
+    IEER_EMAILS_FROM_EMAIL: str = "karla@ieer.com.mx"
     IEER_EMAILS_FROM_NAME: str = "IEER | Ingeniería Especializada en Energías Renovables"
-    IEER_NOTIFICATION_EMAIL: str = "lcid@ieer.com.mx"
+    IEER_NOTIFICATION_EMAIL: str = "karla@ieer.com.mx"
     IEER_CC_EMAIL: str = "hola@hipha.mx"
     IEER_RECAPTCHA_SECRET_KEY: str = ""
+
+    # LINAYPIEL Specific SMTP & Admin settings (Cliente en firme, pendiente de credenciales SMTP dedicadas)
+    LINAYPIEL_SMTP_HOST: str = ""
+    LINAYPIEL_SMTP_PORT: Union[int, str] = 587
+    LINAYPIEL_SMTP_USER: str = ""
+    LINAYPIEL_SMTP_PASSWORD: str = ""
+    LINAYPIEL_EMAILS_FROM_EMAIL: str = "citas@linaypiel.com"
+    LINAYPIEL_EMAILS_FROM_NAME: str = "Lina y Piel Cosmetology"
+    LINAYPIEL_NOTIFICATION_EMAIL: str = "hola@hipha.mx"
+    LINAYPIEL_CC_EMAIL: str = "hola@hipha.mx"
+    LINAYPIEL_ADMIN_PASSWORD: str = ""
+    LINAYPIEL_GOOGLE_CALENDAR_ID: str = ""
+    LINAYPIEL_GOOGLE_SERVICE_ACCOUNT_JSON: str = ""
+    LINAYPIEL_GOOGLE_TIMEZONE: str = "America/Mexico_City"
+    LINAYPIEL_RECAPTCHA_SECRET_KEY: str = ""
 
     # EPIZENTRO Specific SMTP settings (Configurado por definición con SMTP de la agencia Hipha vía _prepare_project_email)
     EPIZENTRO_SMTP_HOST: str = ""

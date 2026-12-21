@@ -3355,9 +3355,9 @@ async def send_ieer_notification_team(form_data):
     Envía notificación por correo al equipo de ingeniería de IEER ante un nuevo prospecto o consulta técnica.
     Utiliza _prepare_project_email con fallback seguro al SMTP general de la agencia.
     """
-    to_email = settings.IEER_NOTIFICATION_EMAIL or "lcid@ieer.com.mx"
+    to_email = settings.IEER_NOTIFICATION_EMAIL or "karla@ieer.com.mx"
     cc_email = settings.IEER_CC_EMAIL or "hola@hipha.mx"
-    from_email = settings.IEER_EMAILS_FROM_EMAIL or "lcid@ieer.com.mx"
+    from_email = settings.IEER_EMAILS_FROM_EMAIL or "karla@ieer.com.mx"
 
     telefono_clean = "".join(filter(str.isdigit, form_data.telefono or ""))
     if telefono_clean.startswith("52") and len(telefono_clean) > 10:
@@ -3475,7 +3475,7 @@ async def send_ieer_confirmation_email(form_data):
     """
     Envía acuse de recibo y bienvenida al cliente/prospecto que completó el formulario en ieer.com.mx.
     """
-    from_email = settings.IEER_EMAILS_FROM_EMAIL or "lcid@ieer.com.mx"
+    from_email = settings.IEER_EMAILS_FROM_EMAIL or "karla@ieer.com.mx"
 
     html_content = f"""
     <!DOCTYPE html>

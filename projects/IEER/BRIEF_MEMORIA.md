@@ -18,7 +18,7 @@
 | **Industria / Nicho** | Alta Ingeniería Solar · Micro-Redes · Almacenamiento Industrial en Litio LFP · Sistemas Off-Grid de Lujo |
 | **Dominio oficial** | `ieer.com.mx` (y `www.ieer.com.mx`) |
 | **URL provisional / preview** | `https://hipha.mx/ieer/` |
-| **Canales de contacto** | WhatsApp: [+52 33 3302 5665](https://wa.me/523333025665) · Correo: `lcid@ieer.com.mx` |
+| **Canales de contacto** | WhatsApp: [+52 33 4370 4351](https://wa.me/523343704351) · Correo: `karla@ieer.com.mx` |
 | **Titular / Contacto** | Ing. Luis Cid |
 | **Cobertura Operativa** | Todo el territorio de la República Mexicana |
 
@@ -51,7 +51,7 @@
    - Módulo de sectores (Industrial, Agropecuario, Residencial Premium, Cargas Críticas).
    - Radar concéntrico de cobertura nacional (estilo Zerocircle).
    - Formulario de consulta técnica conectado a `/api/contact/ieer`.
-   - Botón directo de WhatsApp flotante hacia `+52 33 3302 5665`.
+   - Botón directo de WhatsApp flotante hacia `+52 33 4370 4351`.
 2. **Landing Pages Dedicadas por Segmento:**
    - `comercial.html` (`/comercial`): Especializada en almacenamiento BESS comercial e industrial, Peak Shaving, continuidad de línea (<10 ms) y retorno de inversión.
    - `agricola.html` (`/agricola`): Especializada en bombeo solar fotovoltaico de 10 a 150 HP, sustitución de diésel y pivotes/goteo tecnificado.
