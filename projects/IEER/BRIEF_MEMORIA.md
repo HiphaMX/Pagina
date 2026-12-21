@@ -4,7 +4,7 @@
 
 **Proyecto ID:** `IEER-202611`  
 **Fecha de inicio:** Noviembre 2026  
-**Última actualización:** 2026-12-18  
+**Última actualización:** 2026-12-21  
 **Responsable KAM:** KAM v2.0  
 **Estado:** `[x] Discovery` → `[x] Estrategia (BrandMind)` → `[x] Producción Web (DesignFlow)` → `[x] Modo Demo Desactivado` → `[x] Alta como Cliente en Firme` → `[ ] Validación DNS Dominio Propio`  
 
@@ -126,3 +126,5 @@
   - **Badge Hero1:** Reemplazado `Micro-Redes de Lujo` por `Plantas de luz con baterías de litio`.
   - **Formulario Dinámico `#contacto` ("Arma tu proyecto"):** Invertidos badge (`ENERGÍA INFINITA`) y título (`Arma tu proyecto`). Reestructurado en `01 Datos Generales` (+ campo condicional `Otro` en Sector) y `02 Tipo de solución que necesitas` con 6 ramas condicionales técnicas (`Interconexión (On Grid)`, `Aislado (Off Grid)`, `Bombeo solar`, `Respaldo`, `Híbrido` y `Estudio de calidad de energía`), conectado a `/api/contact/ieer` y correo de notificación en `mailer.py`.
   - **Asset Industrial (`Assets/industrial_storage.jpg`):** Reemplazado logotipo `AURUM ENERGY` por **BALDOR** en verde neón manteniendo intacto el gabinete, iluminación y encuadre (actualizado automáticamente en Home, `industrial.html`, `blog.html` y `articulo-autonomia.html`).
+- **2026-12-21 (Homologación Total del Formulario Dinámico en todo el Ecosistema IEER):**
+  - **Homologación en las 4 Landings de Sector (`industrial.html`, `residencial.html`, `agricola.html`, `comercial.html`):** Replicada al 100% la arquitectura y lógica condicional del formulario de `index.html`: `01 Datos Generales` (con Sector pre-seleccionado según cada landing + opción `Otro` desplegable) y `02 Tipo de solución que necesitas` con las 6 ramas condicionales dinámicas, envío completo (`solucion`, `sector_otro`, `detalles_solucion`) a `/api/contact/ieer` y mensaje de confirmación unificado (*"Un asesor se pondrá en contacto con usted para analizar su proyecto."*).

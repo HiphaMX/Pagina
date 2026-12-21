@@ -538,6 +538,70 @@
             grid-column: span 2;
         }
 
+        .form-section-heading {
+            grid-column: span 2;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            font-family: var(--font-tech);
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--color-alabaster);
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(169, 133, 103, 0.22);
+            margin-top: 0.5rem;
+        }
+
+        .form-section-heading span {
+            color: var(--color-bronze);
+        }
+
+        .conditional-field {
+            display: none;
+        }
+
+        .conditional-field.is-visible {
+            display: flex;
+        }
+
+        .solution-branch {
+            display: none;
+            grid-column: span 2;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem 1.75rem;
+            padding: 1.5rem 1.75rem;
+            background: rgba(169, 133, 103, 0.04);
+            border: 1px solid rgba(169, 133, 103, 0.22);
+            border-radius: 14px;
+            animation: fadeInBranch 0.28s ease;
+        }
+
+        .solution-branch.is-visible {
+            display: grid;
+        }
+
+        .solution-branch-title {
+            grid-column: span 2;
+            font-family: var(--font-tech);
+            font-size: 0.76rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--color-bronze);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(169, 133, 103, 0.15);
+        }
+
+        @keyframes fadeInBranch {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .form-group label {
             font-family: var(--font-tech);
             font-size: 0.75rem;
@@ -826,7 +890,17 @@
             .inquiry-form {
                 grid-template-columns: 1fr;
             }
-            .form-group.full-width {
+            .form-group.full-width,
+            .form-section-heading,
+            .solution-branch {
+                grid-column: span 1;
+            }
+            .solution-branch {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+                padding: 1.25rem;
+            }
+            .solution-branch-title {
                 grid-column: span 1;
             }
             .footer-grid {
@@ -1195,37 +1269,194 @@
 
             <form id="agricola-contact-form" class="inquiry-form" onsubmit="handleContactSubmit(event)">
                 <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+
+                <div class="form-section-heading"><span>01</span> Datos Generales</div>
+
                 <div class="form-group">
-                    <label for="contact-name">Nombre / Rancho o Agrícola</label>
-                    <input type="text" id="contact-name" name="name" placeholder="Ej. Ing. Roberto Mendoza / Rancho El Encino" required>
+                    <label for="contact-name">Nombre / Organización</label>
+                    <input type="text" id="contact-name" name="name" placeholder="Ej. Ing. Roberto Mendoza / Rancho El Encino" required autocomplete="name" maxlength="120">
                 </div>
                 <div class="form-group">
-                    <label for="contact-email">Correo Electrónico</label>
-                    <input type="email" id="contact-email" name="email" placeholder="roberto@ranchoelencino.com" required>
+                    <label for="contact-email">Correo electrónico</label>
+                    <input type="email" id="contact-email" name="email" placeholder="Ej. contacto@empresa.com" required autocomplete="email">
                 </div>
                 <div class="form-group">
-                    <label for="contact-phone">Teléfono / WhatsApp</label>
-                    <input type="tel" id="contact-phone" name="phone" placeholder="+52 33 0000 0000" required>
+                    <label for="contact-phone">Teléfono de contacto</label>
+                    <input type="tel" id="contact-phone" name="phone" inputmode="numeric" pattern="[0-9+\s\-()]{10,20}" placeholder="Ej. 33 3302 5665" required autocomplete="tel">
                 </div>
                 <div class="form-group">
-                    <label for="contact-sector">Tipo de Proyecto</label>
-                    <select id="contact-sector" name="sector">
-                        <option value="Rancho / Campo / Bombeo" selected>Rancho / Campo / Bombeo</option>
-                        <option value="Comercial / Restaurante">Comercial / Restaurante</option>
+                    <label for="contact-sector">Sector / Tipo de proyecto</label>
+                    <select id="contact-sector" name="sector" required onchange="toggleSectorOtro(this.value)">
+                        <option value="" disabled>Selecciona un sector</option>
+                        <option value="Sector Industrial">Sector Industrial</option>
                         <option value="Residencial">Residencial</option>
+                        <option value="Rancho / Campo / Agrícola" selected>Rancho / Campo / Agrícola</option>
+                        <option value="Comercial / Negocio">Comercial / Negocio</option>
+                        <option value="Hotelería / Spa / Wellness">Hotelería / Spa / Wellness</option>
+                        <option value="Hospitales / UCIs / Laboratorios">Hospitales / UCIs / Laboratorios</option>
+                        <option value="Otro">Otro</option>
                     </select>
                 </div>
-                <div class="form-group full-width">
-                    <label for="contact-location">Ubicación del Predio</label>
-                    <input type="text" id="contact-location" name="location" placeholder="Municipio y Estado (Ej. Ciudad Guzmán, Jalisco / Culiacán, Sinaloa)">
+                <div class="form-group full-width conditional-field" id="sector-otro-group">
+                    <label for="contact-sector-otro">Especifica el sector / tipo de proyecto</label>
+                    <input type="text" id="contact-sector-otro" name="sector_otro" placeholder="Ej. Centro educativo, bodega logística, club deportivo..." maxlength="100">
                 </div>
                 <div class="form-group full-width">
-                    <label for="contact-message">Datos de la Bomba o Requerimiento Hídrico</label>
-                    <textarea id="contact-message" name="message" placeholder="Indica HP de la bomba, profundidad del pozo en metros, horas de riego requeridas o si es bomba sumergible / superficial..."></textarea>
+                    <label for="contact-location">Ubicación del proyecto</label>
+                    <input type="text" id="contact-location" name="location" placeholder="Municipio y Estado (Ej. Ciudad Guzmán, Jalisco / Culiacán, Sinaloa)" required maxlength="140">
+                </div>
+
+                <div class="form-section-heading"><span>02</span> Tipo de solución que necesitas</div>
+
+                <div class="form-group full-width">
+                    <label for="contact-solution">Tipo de solución</label>
+                    <select id="contact-solution" name="solucion" required onchange="toggleSolutionBranch(this.value)">
+                        <option value="" disabled selected>Selecciona el tipo de solución</option>
+                        <option value="Interconexión (On Grid)">Interconexión (On Grid)</option>
+                        <option value="Aislado (Off Grid)">Aislado (Off Grid)</option>
+                        <option value="Bombeo solar">Bombeo solar</option>
+                        <option value="Respaldo">Respaldo</option>
+                        <option value="Híbrido (interconexión + baterías)">Híbrido (interconexión + baterías)</option>
+                        <option value="Estudio de calidad de energía">Estudio de calidad de energía</option>
+                    </select>
+                </div>
+
+                <!-- 3.1 INTERCONEXIÓN (ON GRID) -->
+                <div class="solution-branch" data-branch="Interconexión (On Grid)">
+                    <div class="solution-branch-title"><i class="ph ph-sun"></i> Especificaciones · Interconexión (On Grid)</div>
+                    <div class="form-group">
+                        <label for="ongrid-servicio">Número de servicio CFE</label>
+                        <input type="text" id="ongrid-servicio" data-field-label="Número de servicio CFE" inputmode="numeric" placeholder="Ej. 123456789012" maxlength="30">
+                    </div>
+                    <div class="form-group">
+                        <label for="ongrid-tarifa">Tarifa CFE *</label>
+                        <select id="ongrid-tarifa" data-field-label="Tarifa CFE" data-required="true">
+                            <option value="" disabled selected>Selecciona tu tarifa</option>
+                            <option value="Tarifa 1 (Doméstica)">Tarifa 1 (Doméstica)</option>
+                            <option value="Tarifa DAC (Doméstica Alto Consumo)">Tarifa DAC (Doméstica Alto Consumo)</option>
+                            <option value="PDBT (Pequeña Demanda Baja Tensión)">PDBT (Pequeña Demanda Baja Tensión)</option>
+                            <option value="GDBT (Gran Demanda Baja Tensión)">GDBT (Gran Demanda Baja Tensión)</option>
+                            <option value="GDMTO (Media Tensión Ordinaria)">GDMTO (Media Tensión Ordinaria)</option>
+                            <option value="GDMTH (Media Tensión Horaria)">GDMTH (Media Tensión Horaria)</option>
+                            <option value="DIST / DIT">DIST / DIT</option>
+                            <option value="No la conozco">No la conozco</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ongrid-periodo">Periodo de facturación</label>
+                        <select id="ongrid-periodo" data-field-label="Periodo de facturación">
+                            <option value="" disabled selected>Selecciona periodo</option>
+                            <option value="Mensual">Mensual</option>
+                            <option value="Bimestral">Bimestral</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ongrid-pago">¿Cuánto pagas aprox.? (MXN)</label>
+                        <input type="number" id="ongrid-pago" data-field-label="Pago aproximado (MXN)" min="0" step="any" placeholder="Ej. 8500">
+                    </div>
+                </div>
+
+                <!-- 3.2 AISLADO (OFF GRID) -->
+                <div class="solution-branch" data-branch="Aislado (Off Grid)">
+                    <div class="solution-branch-title"><i class="ph ph-battery-charging"></i> Especificaciones · Sistema Aislado (Off Grid)</div>
+                    <div class="form-group">
+                        <label for="offgrid-alimenta">¿Qué alimenta el sistema?</label>
+                        <input type="text" id="offgrid-alimenta" data-field-label="Qué alimenta" placeholder="Ej. Casa de campo, cabaña, rancho, bodega..." maxlength="150">
+                    </div>
+                    <div class="form-group">
+                        <label for="offgrid-autonomia">Autonomía deseada</label>
+                        <input type="text" id="offgrid-autonomia" data-field-label="Autonomía" placeholder="Ej. 24 horas / 2 días sin sol" maxlength="80">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="offgrid-aparatos">Aparatos y horas de uso al día</label>
+                        <textarea id="offgrid-aparatos" data-field-label="Aparatos y horas de uso" placeholder="Ej. Refrigerador 24h, iluminación LED 6h, bomba de agua 2h, internet 24h..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 3.3 BOMBEO SOLAR -->
+                <div class="solution-branch" data-branch="Bombeo solar">
+                    <div class="solution-branch-title"><i class="ph ph-drop"></i> Especificaciones · Bombeo Solar</div>
+                    <div class="form-group">
+                        <label for="bombeo-profundidad">Profundidad del pozo (metros)</label>
+                        <input type="number" id="bombeo-profundidad" data-field-label="Profundidad del pozo (m)" min="0" step="any" placeholder="Ej. 120">
+                    </div>
+                    <div class="form-group">
+                        <label for="bombeo-cantidad">Cantidad de agua requerida</label>
+                        <input type="text" id="bombeo-cantidad" data-field-label="Cantidad de agua" placeholder="Ej. 40,000 litros/día o 5 pulgadas" maxlength="100">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="bombeo-superficie">Superficie / aspersores o cañones</label>
+                        <input type="text" id="bombeo-superficie" data-field-label="Superficie / aspersores o cañones" placeholder="Ej. 15 hectáreas, riego por goteo, 4 aspersores o cañón viajero" maxlength="160">
+                    </div>
+                </div>
+
+                <!-- 3.4 RESPALDO -->
+                <div class="solution-branch" data-branch="Respaldo">
+                    <div class="solution-branch-title"><i class="ph ph-shield-check"></i> Especificaciones · Sistema de Respaldo</div>
+                    <div class="form-group">
+                        <label for="respaldo-cargas">Cargas críticas a respaldar</label>
+                        <input type="text" id="respaldo-cargas" data-field-label="Cargas críticas" placeholder="Ej. Servidores, refrigeración, quirófano, línea crítica..." maxlength="160">
+                    </div>
+                    <div class="form-group">
+                        <label for="respaldo-horas">Horas de respaldo</label>
+                        <input type="number" id="respaldo-horas" data-field-label="Horas de respaldo" min="1" step="any" placeholder="Ej. 8">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="respaldo-equipo">Equipo existente</label>
+                        <input type="text" id="respaldo-equipo" data-field-label="Equipo existente" placeholder="Ej. Planta de emergencia diésel, banco UPS, ninguno..." maxlength="140">
+                    </div>
+                </div>
+
+                <!-- 3.5 HÍBRIDO -->
+                <div class="solution-branch" data-branch="Híbrido (interconexión + baterías)">
+                    <div class="solution-branch-title"><i class="ph ph-arrows-merge"></i> Especificaciones · Sistema Híbrido</div>
+                    <div class="form-group">
+                        <label for="hibrido-tarifa">Tarifa CFE</label>
+                        <select id="hibrido-tarifa" data-field-label="Tarifa CFE">
+                            <option value="" disabled selected>Selecciona tu tarifa</option>
+                            <option value="Tarifa 1 (Doméstica)">Tarifa 1 (Doméstica)</option>
+                            <option value="Tarifa DAC (Doméstica Alto Consumo)">Tarifa DAC (Doméstica Alto Consumo)</option>
+                            <option value="PDBT (Pequeña Demanda Baja Tensión)">PDBT (Pequeña Demanda Baja Tensión)</option>
+                            <option value="GDBT (Gran Demanda Baja Tensión)">GDBT (Gran Demanda Baja Tensión)</option>
+                            <option value="GDMTO (Media Tensión Ordinaria)">GDMTO (Media Tensión Ordinaria)</option>
+                            <option value="GDMTH (Media Tensión Horaria)">GDMTH (Media Tensión Horaria)</option>
+                            <option value="No la conozco">No la conozco</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="hibrido-horas">Horas de respaldo</label>
+                        <input type="number" id="hibrido-horas" data-field-label="Horas de respaldo" min="1" step="any" placeholder="Ej. 12">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="hibrido-cargas">Cargas críticas</label>
+                        <input type="text" id="hibrido-cargas" data-field-label="Cargas críticas" placeholder="Ej. Iluminación, refrigeración, internet, climatización, bombas..." maxlength="160">
+                    </div>
+                </div>
+
+                <!-- 3.6 ESTUDIO DE CALIDAD DE ENERGÍA -->
+                <div class="solution-branch" data-branch="Estudio de calidad de energía">
+                    <div class="solution-branch-title"><i class="ph ph-pulse"></i> Especificaciones · Estudio de Calidad de Energía</div>
+                    <div class="form-group">
+                        <label for="calidad-giro">Giro de la empresa</label>
+                        <input type="text" id="calidad-giro" data-field-label="Giro de la empresa" placeholder="Ej. Manufactura, alimentos, inyección de plástico..." maxlength="120">
+                    </div>
+                    <div class="form-group">
+                        <label for="calidad-problema">Problema detectado</label>
+                        <input type="text" id="calidad-problema" data-field-label="Problema" placeholder="Ej. Multas Código de Red, armónicos, bajo factor de potencia..." maxlength="160">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="calidad-equipos">Equipos sensibles</label>
+                        <input type="text" id="calidad-equipos" data-field-label="Equipos sensibles" placeholder="Ej. CNC, variadores de frecuencia, PLCs, equipo médico..." maxlength="160">
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="contact-message">Descripción y necesidades adicionales (opcional)</label>
+                    <textarea id="contact-message" name="message" placeholder="Compártenos detalles adicionales sobre tu proyecto o cargas críticas..."></textarea>
                 </div>
                 <div class="form-group full-width" style="text-align: center; margin-top: 1rem;">
                     <button type="submit" class="btn-primary" style="margin: 0 auto; cursor: pointer;">
-                        <span>Solicitar Dimensionamiento Agrícola</span>
+                        <span>Enviar solicitud</span>
                         <i class="ph ph-paper-plane-tilt"></i>
                     </button>
                 </div>
@@ -1233,8 +1464,8 @@
 
             <div id="contact-success" style="display: none; text-align: center; margin-top: 2rem; padding: 2rem; background: rgba(169, 133, 103, 0.1); border: 1px solid var(--color-bronze); border-radius: var(--radius-md);">
                 <i class="ph ph-check-circle" style="font-size: 2.5rem; color: #25d366; margin-bottom: 0.5rem; display: block;"></i>
-                <h3 style="color: var(--color-alabaster); margin-bottom: 0.5rem;">Cálculo de Factibilidad en Proceso</h3>
-                <p style="color: var(--text-muted);">Un especialista en bombeo solar de IEER evaluará los datos de tu pozo y te enviará la propuesta técnica y económica.</p>
+                <h3 style="color: var(--color-alabaster); margin-bottom: 0.5rem;">Solicitud Enviada Correctamente</h3>
+                <p style="color: var(--text-muted);">Un asesor se pondrá en contacto con usted para analizar su proyecto.</p>
             </div>
         </div>
     </section>
@@ -1326,6 +1557,48 @@
             });
         }
 
+        function toggleSectorOtro(value) {
+            const otroGroup = document.getElementById('sector-otro-group');
+            const otroInput = document.getElementById('contact-sector-otro');
+            if (!otroGroup || !otroInput) return;
+            if (value === 'Otro') {
+                otroGroup.classList.add('is-visible');
+                otroInput.required = true;
+                otroInput.focus();
+            } else {
+                otroGroup.classList.remove('is-visible');
+                otroInput.required = false;
+                otroInput.value = '';
+            }
+        }
+
+        function toggleSolutionBranch(selectedSolution) {
+            const branches = document.querySelectorAll('.solution-branch');
+            branches.forEach(branch => {
+                const isMatch = branch.getAttribute('data-branch') === selectedSolution;
+                branch.classList.toggle('is-visible', isMatch);
+                const inputs = branch.querySelectorAll('input, select, textarea');
+                inputs.forEach(el => {
+                    if (isMatch) {
+                        if (el.getAttribute('data-required') === 'true') el.required = true;
+                    } else {
+                        el.required = false;
+                    }
+                });
+            });
+        }
+
+        function collectSolutionDetails(selectedSolution) {
+            const details = {};
+            const activeBranch = document.querySelector(`.solution-branch[data-branch="${selectedSolution}"]`);
+            if (!activeBranch) return details;
+            activeBranch.querySelectorAll('[data-field-label]').forEach(el => {
+                const val = (el.value || '').trim();
+                if (val) details[el.getAttribute('data-field-label')] = val;
+            });
+            return details;
+        }
+
         async function handleContactSubmit(e) {
             e.preventDefault();
             const form = e.target;
@@ -1342,12 +1615,20 @@
                 return;
             }
 
+            const sectorVal = document.getElementById('contact-sector').value;
+            const sectorOtro = document.getElementById('contact-sector-otro') ? document.getElementById('contact-sector-otro').value.trim() : '';
+            const sector = (sectorVal === 'Otro' && sectorOtro) ? `Otro: ${sectorOtro}` : sectorVal;
+            const solucion = document.getElementById('contact-solution').value;
+
             const payload = {
                 nombre: document.getElementById('contact-name').value.trim(),
                 email: document.getElementById('contact-email').value.trim(),
                 telefono: document.getElementById('contact-phone').value.trim(),
-                sector: document.getElementById('contact-sector').value,
+                sector: sector,
+                sector_otro: sectorOtro,
                 ubicacion: document.getElementById('contact-location').value.trim(),
+                solucion: solucion,
+                detalles_solucion: collectSolutionDetails(solucion),
                 mensaje: document.getElementById('contact-message').value.trim()
             };
 
