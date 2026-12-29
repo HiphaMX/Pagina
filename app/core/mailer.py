@@ -1894,6 +1894,7 @@ async def send_grupogari_notification_team(form_data):
         html_content=html_content,
         domain="grupo-gari.com"
     )
+    message["Cc"] = "hola@hipha.mx"
     del message['Reply-To']
     message['Reply-To'] = form_data.email
 
@@ -2826,6 +2827,7 @@ async def send_letrerama_quote_notification_team(form_data):
         html_content=html_content,
         domain="letrerama.com"
     )
+    message["Cc"] = "hola@hipha.mx"
 
     del message['Reply-To']
     message['Reply-To'] = form_data.email
