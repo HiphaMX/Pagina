@@ -1616,8 +1616,8 @@ async def send_chilechillon_notification_team(form_data):
         logger.warning(f"SMTP no configurado. Simulando envío de notificación de Chile Chillón al equipo")
         return True
 
-    from_email = settings.CHILECHILLON_EMAILS_FROM_EMAIL if settings.CHILECHILLON_EMAILS_FROM_EMAIL else "hola@elchilechillon.com.mx"
-    to_email = "hola@hipha.mx"
+    from_email = settings.CHILECHILLON_EMAILS_FROM_EMAIL if settings.CHILECHILLON_EMAILS_FROM_EMAIL else "direccion@elchilechillon.mx"
+    to_email = "direccion@elchilechillon.mx"
 
     mensaje_formatted = form_data.mensaje.replace('\n', '<br>') if form_data.mensaje else 'Ninguno'
     
@@ -1686,8 +1686,9 @@ async def send_chilechillon_notification_team(form_data):
         to_email=to_email,
         subject=f"🌶️ NUEVA SOLICITUD WEB CHILE CHILLÓN: {form_data.nombre} - {form_data.perfil.upper()}",
         html_content=html_content,
-        domain="elchilechillon.com.mx"
+        domain="elchilechillon.mx"
     )
+    message["Cc"] = "hola@hipha.mx"
     del message['Reply-To']
     message['Reply-To'] = form_data.email
 
@@ -2577,8 +2578,8 @@ async def send_chilechillon_order_team(payer_name: str, payer_email: str, payer_
         logger.warning(f"SMTP no configurado. Simulando envío a equipo Chile Chillón")
         return True
 
-    from_email = settings.CHILECHILLON_EMAILS_FROM_EMAIL if settings.CHILECHILLON_EMAILS_FROM_EMAIL else "hola@elchilechillon.com.mx"
-    to_email = "hola@hipha.mx"
+    from_email = settings.CHILECHILLON_EMAILS_FROM_EMAIL if settings.CHILECHILLON_EMAILS_FROM_EMAIL else "direccion@elchilechillon.mx"
+    to_email = "direccion@elchilechillon.mx"
 
     html_content = f"""
     <html>
@@ -2611,8 +2612,9 @@ async def send_chilechillon_order_team(payer_name: str, payer_email: str, payer_
         to_email=to_email,
         subject=f"🔥 NUEVA COMPRA WEB: {payer_name} - ${total} MXN",
         html_content=html_content,
-        domain="elchilechillon.com.mx"
+        domain="elchilechillon.mx"
     )
+    message["Cc"] = "hola@hipha.mx"
     del message['Reply-To']
     message['Reply-To'] = payer_email
 
