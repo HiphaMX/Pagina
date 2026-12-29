@@ -1519,7 +1519,7 @@ async def send_chilechillon_confirmation_email(form_data):
         logger.warning(f"SMTP no configurado. Simulando envío a prospecto Chile Chillón {form_data.email}")
         return True
 
-    from_email = settings.CHILECHILLON_EMAILS_FROM_EMAIL if settings.CHILECHILLON_EMAILS_FROM_EMAIL else "hola@elchilechillon.com.mx"
+    from_email = settings.CHILECHILLON_EMAILS_FROM_EMAIL if settings.CHILECHILLON_EMAILS_FROM_EMAIL else "direccion@elchilechillon.mx"
     from_name = settings.CHILECHILLON_EMAILS_FROM_NAME if settings.CHILECHILLON_EMAILS_FROM_NAME else "Chile Chillón"
 
     mensaje_formatted = form_data.mensaje.replace('\n', '<br>') if form_data.mensaje else 'Sin comentarios adicionales'
@@ -1579,9 +1579,9 @@ async def send_chilechillon_confirmation_email(form_data):
                 <p style="margin: 0 0 10px 0;">Este es un aviso automático de confirmación de registro.</p>
                 <p style="margin: 0 0 15px 0;"><strong>Chile Chillón &middot; Salsas & Picantes Premium</strong></p>
                 <div style="margin-bottom: 0;">
-                    <a href="https://www.elchilechillon.com.mx" style="color: #FF6A00; text-decoration: none; font-weight: bold; margin: 0 10px;">Sitio Web</a>
+                    <a href="https://elchilechillon.mx" style="color: #FF6A00; text-decoration: none; font-weight: bold; margin: 0 10px;">Sitio Web</a>
                     <span style="color: rgba(255,255,255,0.1);">|</span>
-                    <a href="mailto:hola@elchilechillon.com.mx" style="color: #E50914; text-decoration: none; font-weight: bold; margin: 0 10px;">Contacto</a>
+                    <a href="mailto:direccion@elchilechillon.mx" style="color: #E50914; text-decoration: none; font-weight: bold; margin: 0 10px;">Contacto</a>
                 </div>
             </div>
             
@@ -1596,7 +1596,7 @@ async def send_chilechillon_confirmation_email(form_data):
         to_email=form_data.email,
         subject=f"¡Tu sazón está a punto de potenciarse, {form_data.nombre}! 🌶️🔥",
         html_content=html_content,
-        domain="elchilechillon.com.mx"
+        domain="elchilechillon.mx"
     )
 
     try:
@@ -2516,7 +2516,7 @@ async def send_chilechillon_order_customer(payer_name: str, payer_email: str, or
         logger.warning(f"SMTP no configurado. Simulando envío a cliente Chile Chillón {payer_email}")
         return True
 
-    from_email = settings.CHILECHILLON_EMAILS_FROM_EMAIL if settings.CHILECHILLON_EMAILS_FROM_EMAIL else "hola@elchilechillon.com.mx"
+    from_email = settings.CHILECHILLON_EMAILS_FROM_EMAIL if settings.CHILECHILLON_EMAILS_FROM_EMAIL else "direccion@elchilechillon.mx"
     from_name = settings.CHILECHILLON_EMAILS_FROM_NAME if settings.CHILECHILLON_EMAILS_FROM_NAME else "Chile Chillón"
 
     html_content = f"""
@@ -2542,7 +2542,7 @@ async def send_chilechillon_order_customer(payer_name: str, payer_email: str, or
                 </div>
 
                 <p style="line-height: 1.6; font-size: 13px; color: #94a3b8; text-align: center; margin-top: 30px;">
-                    ¿Tienes dudas? Escríbenos directamente a <a href="mailto:hola@elchilechillon.com.mx" style="color: #FF6A00; text-decoration: none; font-weight: bold;">hola@elchilechillon.com.mx</a>.
+                    ¿Tienes dudas? Escríbenos directamente a <a href="mailto:direccion@elchilechillon.mx" style="color: #FF6A00; text-decoration: none; font-weight: bold;">direccion@elchilechillon.mx</a>.
                 </p>
             </div>
             
