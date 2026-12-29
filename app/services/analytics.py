@@ -302,6 +302,38 @@ def get_traffic_sources(property_id: str, start_date: str = "30daysAgo", end_dat
         print(f"Error fetching traffic sources for property {property_id}: {str(e)}")
         return []
 
+
+def get_key_events(property_id: str, start_date: str = "30daysAgo", end_date: str = "today"):
+    """Obtiene el conteo de los 3 eventos clave de conversión: generate_lead, whatsapp_click y phone_click."""
+    counts = {
+        "generate_lead": 0,
+        "whatsapp_click": 0,
+        "phone_click": 0,
+        "total_conversions": 0,
+    }
+    try:
+        client = get_ga4_client()
+        request = RunReportRequest(
+            property=f"properties/{property_id}",
+            dimensions=[Dimension(name="eventName")],
+            metrics=[Metric(name="eventCount")],
+            date_ranges=[DateRange(start_date=start_date, end_date=end_date)],
+            limit=100,
+        )
+        response = client.run_report(request)
+        for row in response.rows:
+            ev_name = (row.dimension_values[0].value or "").strip()
+            ev_count = int(row.metric_values[0].value) if row.metric_values else 0
+            if ev_name in ("generate_lead", "whatsapp_click", "phone_click"):
+                counts[ev_name] += ev_count
+        counts["total_conversions"] = (
+            counts["generate_lead"] + counts["whatsapp_click"] + counts["phone_click"]
+        )
+        return counts
+    except Exception as e:
+        print(f"Error fetching key events for property {property_id}: {str(e)}")
+        return counts
+
 def get_audience_breakdown(property_id: str, start_date: str = "30daysAgo", end_date: str = "today"):
     """Obtiene el desglose de dispositivos, demografía (género y edad) y principales ubicaciones."""
     results = {

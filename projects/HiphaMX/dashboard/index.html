@@ -210,6 +210,22 @@
                             </div>
                         </div>
 
+                        <!-- Indicadores Clave de Conversión GA4 -->
+                        <div class="kpi-cards" style="margin-top: -0.75rem; margin-bottom: 1.75rem;">
+                            <div class="kpi-card" style="border-left: 3px solid #10b981;">
+                                <h3>📩 Leads (Formulario)</h3>
+                                <div class="kpi-value" id="kpiEventLeads" style="color: #10b981;">0</div>
+                            </div>
+                            <div class="kpi-card" style="border-left: 3px solid #22c55e;">
+                                <h3>💬 Clics WhatsApp</h3>
+                                <div class="kpi-value" id="kpiEventWhatsapp" style="color: #22c55e;">0</div>
+                            </div>
+                            <div class="kpi-card" style="border-left: 3px solid #38bdf8;">
+                                <h3>📞 Clics Teléfono</h3>
+                                <div class="kpi-value" id="kpiEventPhone" style="color: #38bdf8;">0</div>
+                            </div>
+                        </div>
+
                         <div class="charts-row" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 2rem;">
                             <!-- Gráfica de Tendencia -->
                             <div class="chart-container" style="margin-bottom: 0;">
@@ -1919,6 +1935,25 @@
                             <span class="report-kpi-label">⚡ Promedio Diario</span>
                             <div class="report-kpi-val" id="reportKpiDailyAvg">0</div>
                             <span class="report-kpi-sub">Vistas por día estimadas</span>
+                        </div>
+                    </div>
+
+                    <!-- Indicadores Clave de Conversión (Eventos GA4) -->
+                    <div class="report-kpi-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 10px;">
+                        <div class="report-kpi-card" style="border-left: 3px solid #10b981;">
+                            <span class="report-kpi-label">📩 Leads Formulario</span>
+                            <div class="report-kpi-val" id="reportKpiLeads">0</div>
+                            <span class="report-kpi-sub">Evento generate_lead</span>
+                        </div>
+                        <div class="report-kpi-card" style="border-left: 3px solid #22c55e;">
+                            <span class="report-kpi-label">💬 Clics WhatsApp</span>
+                            <div class="report-kpi-val" id="reportKpiWhatsapp">0</div>
+                            <span class="report-kpi-sub">Evento whatsapp_click</span>
+                        </div>
+                        <div class="report-kpi-card" style="border-left: 3px solid #0284c7;">
+                            <span class="report-kpi-label">📞 Clics Teléfono</span>
+                            <div class="report-kpi-val" id="reportKpiPhone">0</div>
+                            <span class="report-kpi-sub">Evento phone_click</span>
                         </div>
                     </div>
 

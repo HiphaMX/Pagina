@@ -10,6 +10,7 @@ from app.services.analytics import (
     get_top_sections,
     get_traffic_sources,
     get_audience_breakdown,
+    get_key_events,
     get_discovered_clients,
     CLIENTS
 )
@@ -204,6 +205,7 @@ def get_client_details(
         top_sections = get_top_sections(property_id, start_date, end_date)
         traffic_sources = get_traffic_sources(property_id, start_date, end_date)
         audience_data = get_audience_breakdown(property_id, start_date, end_date)
+        key_events = get_key_events(property_id, start_date, end_date)
         
         return {
             "client": {
@@ -217,7 +219,8 @@ def get_client_details(
             "metrics": metrics_data,
             "top_sections": top_sections,
             "traffic_sources": traffic_sources,
-            "audience": audience_data
+            "audience": audience_data,
+            "key_events": key_events
         }
     except Exception as e:
         print(f"Error general en get_client_details para {property_id}: {e}")
@@ -228,6 +231,7 @@ def get_client_details(
             "top_sections": [],
             "traffic_sources": [],
             "audience": {"devices": [], "demographics": {"gender": [], "age": []}, "locations": []},
+            "key_events": {"generate_lead": 0, "whatsapp_click": 0, "phone_click": 0, "total_conversions": 0},
             "error": str(e)
         }
 

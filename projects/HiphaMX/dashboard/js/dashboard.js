@@ -652,6 +652,15 @@ function renderDetails(data) {
     elKpiNewUsers.textContent = (data.metrics.summary.newUsers || 0).toLocaleString();
     elKpiActiveUsers.textContent = (data.metrics.summary.activeUsers || 0).toLocaleString();
     elKpiViews.textContent = (data.metrics.summary.views || 0).toLocaleString();
+
+    // Indicadores Clave de Conversión (Eventos GA4)
+    const keyEvents = data.key_events || {};
+    const elKpiLeads = document.getElementById('kpiEventLeads');
+    const elKpiWhatsapp = document.getElementById('kpiEventWhatsapp');
+    const elKpiPhone = document.getElementById('kpiEventPhone');
+    if (elKpiLeads) elKpiLeads.textContent = (keyEvents.generate_lead || 0).toLocaleString();
+    if (elKpiWhatsapp) elKpiWhatsapp.textContent = (keyEvents.whatsapp_click || 0).toLocaleString();
+    if (elKpiPhone) elKpiPhone.textContent = (keyEvents.phone_click || 0).toLocaleString();
     
     // Top 10 List (Consolidado por URL canónica para evitar duplicados por títulos históricos)
     elTopList.innerHTML = '';
@@ -848,6 +857,15 @@ function openClientReportModal() {
     const trendDays = (data.metrics?.trend && data.metrics.trend.length > 0) ? data.metrics.trend.length : 30;
     const dailyAvg = Math.round(views / Math.max(1, trendDays));
     if (elReportKpiDailyAvg) elReportKpiDailyAvg.textContent = dailyAvg.toLocaleString();
+
+    // 2.1 Indicadores Clave de Conversión (Eventos GA4)
+    const keyEvents = data.key_events || {};
+    const elReportKpiLeads = document.getElementById('reportKpiLeads');
+    const elReportKpiWhatsapp = document.getElementById('reportKpiWhatsapp');
+    const elReportKpiPhone = document.getElementById('reportKpiPhone');
+    if (elReportKpiLeads) elReportKpiLeads.textContent = (keyEvents.generate_lead || 0).toLocaleString();
+    if (elReportKpiWhatsapp) elReportKpiWhatsapp.textContent = (keyEvents.whatsapp_click || 0).toLocaleString();
+    if (elReportKpiPhone) elReportKpiPhone.textContent = (keyEvents.phone_click || 0).toLocaleString();
 
     // 3. Gráficas y Widgets Analíticos de la Primera Página
     // 3.1 Gráfica de Canales de Captación (Doughnut nítido dedicado sin leyenda embebida)
