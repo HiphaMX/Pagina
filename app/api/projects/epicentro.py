@@ -17,6 +17,21 @@ from sqlalchemy.orm import Session, defer
 from app.core.database import get_db
 from app.core.config import settings
 from app.core.mailer import _prepare_project_email, _send_smtp
+from app.core.vercel_cache import (
+    apply_public_cache_headers,
+    build_public_cache_headers,
+    purge_epizentro_business_cache,
+    purge_epizentro_cultura_cache,
+    purge_vercel_cache_tags,
+)
+from app.core.vercel_blob import (
+    fetch_json_snapshot_from_blob,
+    is_blob_configured,
+    offload_business_media_payload,
+    offload_data_uri_to_blob,
+    put_json_snapshot_to_blob,
+    upload_bytes_to_vercel_blob,
+)
 from app.models.epicentro_registration import EpicentroRegistration, EpicentroBlacklist
 from app.models.epicentro_article import EpicentroArticle
 from app.models.epicentro_media import EpicentroMedia
@@ -98,10 +113,22 @@ def _lightweight_reg_query(db: Session):
     return db.query(EpicentroRegistration), False
 
 
-def ensure_epicentro_schema(db: Session):
+def ensure_epicentro_schema(db: Session, force: bool = False):
     """Garantiza de forma idempotente que las columnas recién agregadas existan en la tabla."""
     bind_key = id(db.bind) if (db and db.bind) else None
-    if bind_key and bind_key in _ENSURED_SCHEMA_BINDS:
+    if not force and bind_key and bind_key in _ENSURED_SCHEMA_BINDS:
+        return
+    # En Vercel + PostgreSQL (Neon), el esquema ya existe en producción.
+    # Evita ejecutar ~38 DDL/ALTER TABLE en cada arranque en frío serverless.
+    # Para correr migraciones bajo demanda, activar RUN_DB_MIGRATIONS=1 o llamar a /admin/maintenance/sync-schema.
+    if (
+        not force
+        and _is_postgres_session(db)
+        and os.environ.get("VERCEL") == "1"
+        and os.environ.get("RUN_DB_MIGRATIONS") != "1"
+    ):
+        if bind_key:
+            _ENSURED_SCHEMA_BINDS.add(bind_key)
         return
     try:
         from sqlalchemy import text
@@ -773,8 +800,14 @@ async def initiate_registration(
     clean_phone = (payload.phone or payload.whatsapp).strip()
     clean_email = (payload.email or f"contacto+{uuid.uuid4().hex[:8]}@epizentro.com").lower().strip()
     
-    # Portada asignada: la provista o la curada oficial por giro
+    # Portada asignada: la provista o la curada oficial por giro (si es Base64 y Blob está activo, subir a CDN)
     selected_cover = (payload.cover_photo.strip() if payload.cover_photo else None) or CURATED_COVERS_BY_CATEGORY.get(payload.category_slug, DEFAULT_CURATED_COVER)
+    if selected_cover and selected_cover.startswith("data:image/"):
+        selected_cover, _ = offload_data_uri_to_blob(
+            selected_cover,
+            folder=f"epizentro/businesses/{generate_business_slug(payload.business_name, db)}",
+            name_prefix="cover",
+        )
 
     # Si viene registration_id de un borrador pending_verification (usuario regresó a Paso 1 a corregir datos), actualizarlo en vez de duplicar
     existing_draft = None
@@ -1150,6 +1183,15 @@ def seed_courtesy_coupons(db: Session, force: bool = False):
     bind_key = id(db.bind) if (db and db.bind) else None
     if not force and bind_key and bind_key in _SEEDED_COUPONS_BINDS:
         return
+    if (
+        not force
+        and _is_postgres_session(db)
+        and os.environ.get("VERCEL") == "1"
+        and os.environ.get("RUN_DB_MIGRATIONS") != "1"
+    ):
+        if bind_key:
+            _SEEDED_COUPONS_BINDS.add(bind_key)
+        return
     try:
         ensure_epicentro_schema(db)
         # Retirar códigos NATURA50-* sin uso reemplazados por tarifa fija $299 MXN
@@ -1316,6 +1358,9 @@ async def apply_verification_coupon(payload: ApplyCouponRequest, db: Session = D
     except Exception as sentinel_err:
         logger.error(f"[SENTINEL] Error en auditoría de cortesía: {sentinel_err}")
 
+    # Actualizar snapshots JSON en Blob + purgar caché público en Vercel CDN
+    _sync_business_snapshot_and_purge(db, reg=reg)
+
     folio_suffix = reg.whatsapp_code.split("-")[-1] if reg.whatsapp_code else reg.id[:4].upper()
     folio = f"NATURA-VERIFIED-{folio_suffix}"
 
@@ -1415,6 +1460,9 @@ async def approve_registration(
         reg.moderation_notes = payload.notes
     db.commit()
 
+    # Actualizar snapshots JSON en Blob + purgar caché público en Vercel CDN inmediatamente tras aprobar
+    _sync_business_snapshot_and_purge(db, reg=reg)
+
     # Enviar correo de felicitación / bienvenida en segundo plano
     if background_tasks:
         background_tasks.add_task(send_approval_email_task, reg.business_name, reg.owner_name, reg.email)
@@ -1446,6 +1494,8 @@ def reject_registration(
         reg.moderation_notes = payload.notes
     db.commit()
 
+    _sync_business_snapshot_and_purge(db, reg=reg)
+
     return {
         "success": True,
         "message": f"Comercio '{reg.business_name}' rechazado.",
@@ -1465,8 +1515,11 @@ def delete_registration(
     if not reg:
         raise HTTPException(status_code=404, detail="Registro no encontrado")
     bname = reg.business_name
+    reg_slug = reg.slug
+    reg_id = reg.id
     db.delete(reg)
     db.commit()
+    _sync_business_snapshot_and_purge(db, slug=reg_slug, reg_id=reg_id)
     return {"success": True, "message": f"Registro '{bname}' eliminado permanentemente."}
 
 
@@ -1505,6 +1558,35 @@ def update_registration_details(
         raise HTTPException(status_code=404, detail="Registro no encontrado")
 
     update_dict = payload.dict(exclude_unset=True)
+    # Si Vercel Blob está configurado, subir cualquier imagen Base64 antes de persistir en Neon
+    if is_blob_configured():
+        biz_key = reg.slug or reg.id or registration_id
+        cov_in = update_dict.get("cover_photo")
+        phs_in = update_dict.get("photos")
+        if isinstance(phs_in, str) and phs_in.strip().startswith("["):
+            try:
+                phs_in = json.loads(phs_in)
+            except Exception:
+                pass
+        md_in = update_dict.get("microsite_data")
+        if isinstance(md_in, str) and md_in.strip().startswith("{"):
+            try:
+                md_in = json.loads(md_in)
+            except Exception:
+                pass
+        cov_out, phs_out, md_out, _ = offload_business_media_payload(
+            business_key=biz_key,
+            cover_photo=cov_in,
+            photos=phs_in,
+            microsite_data=md_in,
+        )
+        if "cover_photo" in update_dict:
+            update_dict["cover_photo"] = cov_out
+        if "photos" in update_dict:
+            update_dict["photos"] = phs_out
+        if "microsite_data" in update_dict:
+            update_dict["microsite_data"] = md_out
+
     for key, value in update_dict.items():
         if key == "microsite_data" and isinstance(value, (dict, list)):
             value = json.dumps(value)
@@ -1538,6 +1620,7 @@ def update_registration_details(
 
     db.commit()
     db.refresh(reg)
+    _sync_business_snapshot_and_purge(db, reg=reg)
     return {
         "success": True,
         "message": f"Ficha '{reg.business_name}' actualizada correctamente.",
@@ -1590,6 +1673,7 @@ def verify_registration_phone(
     reg.moderation_notes = (reg.moderation_notes + "\n" if reg.moderation_notes else "") + f"[Admin {now.strftime('%Y-%m-%d %H:%M:%S')} UTC]: {note_action}."
     db.commit()
     db.refresh(reg)
+    _sync_business_snapshot_and_purge(db, reg=reg)
     return {
         "success": True,
         "phone_verified": reg.phone_verified,
@@ -1910,8 +1994,39 @@ def update_self_service_business(
     if not reg.slug:
         reg.slug = generate_business_slug(reg.business_name, db, current_id=reg.id)
 
+    # Subir imágenes Base64 a Vercel Blob (si está configurado) antes de guardar en Neon
+    if is_blob_configured():
+        biz_key = reg.slug or reg.id
+        phs_parsed = None
+        if reg.photos:
+            try:
+                phs_parsed = json.loads(reg.photos) if isinstance(reg.photos, str) else reg.photos
+            except Exception:
+                phs_parsed = None
+        md_parsed = None
+        if reg.microsite_data:
+            try:
+                md_parsed = json.loads(reg.microsite_data) if isinstance(reg.microsite_data, str) else reg.microsite_data
+            except Exception:
+                md_parsed = None
+        cov_out, phs_out, md_out, uploaded_cnt = offload_business_media_payload(
+            business_key=biz_key,
+            cover_photo=reg.cover_photo,
+            photos=phs_parsed,
+            microsite_data=md_parsed,
+        )
+        if uploaded_cnt > 0:
+            reg.cover_photo = cov_out
+            if isinstance(phs_out, list):
+                reg.photos = json.dumps(phs_out)
+            if isinstance(md_out, dict):
+                reg.microsite_data = json.dumps(md_out)
+
     db.commit()
     db.refresh(reg)
+
+    # Actualizar snapshots JSON en Blob + purgar caché en Vercel CDN inmediatamente tras guardar en Link Mágico
+    _sync_business_snapshot_and_purge(db, reg=reg)
 
     return {
         "success": True,
@@ -1953,6 +2068,8 @@ def purge_test_registrations(
             deleted_count += 1
 
     db.commit()
+    if deleted_count > 0:
+        _sync_business_snapshot_and_purge(db)
     return {
         "success": True,
         "deleted_count": deleted_count,
@@ -1960,11 +2077,414 @@ def purge_test_registrations(
     }
 
 
+@router.post("/admin/maintenance/sync-schema")
+def admin_sync_schema_and_seeds(
+    is_authenticated: bool = Depends(verify_admin),
+    db: Session = Depends(get_db)
+):
+    """Ejecuta manualmente migraciones defensivas y seeders idempotentes en producción y purga caché CDN."""
+    ensure_epicentro_schema(db, force=True)
+    seed_official_showcases(db, force=True)
+    purge_res = purge_vercel_cache_tags(["epizentro-businesses", "epizentro-cultura"], hard_delete=True)
+    return {
+        "success": True,
+        "message": "Esquema, seeders oficiales y caché CDN sincronizados correctamente.",
+        "cache_purge": purge_res,
+    }
+
+
+@router.post("/admin/maintenance/purge-cache")
+def admin_purge_cdn_cache(
+    tags: Optional[List[str]] = None,
+    is_authenticated: bool = Depends(verify_admin),
+):
+    """Purga manualmente etiquetas de caché en Vercel Edge CDN."""
+    target_tags = tags or ["epizentro-businesses", "epizentro-cultura"]
+    purge_res = purge_vercel_cache_tags(target_tags, hard_delete=True)
+    return {
+        "success": True,
+        "tags": target_tags,
+        "cache_purge": purge_res,
+    }
+
+
+def migrate_epizentro_media_batch(db: Session, dry_run: bool = True, limit: int = 20) -> dict:
+    """
+    Migra en lotes seguros (zero-downtime) imágenes Base64 almacenadas en Neon
+    (`epicentro_registrations` y `epicentro_media`) hacia Vercel Blob CDN.
+    """
+    if not dry_run and not is_blob_configured():
+        raise HTTPException(
+            status_code=400,
+            detail="BLOB_READ_WRITE_TOKEN no está configurado en el entorno.",
+        )
+
+    summary = {
+        "dry_run": dry_run,
+        "blob_configured": is_blob_configured(),
+        "registrations_scanned": 0,
+        "registrations_migrated": 0,
+        "business_images_migrated": 0,
+        "cultura_media_scanned": 0,
+        "cultura_media_migrated": 0,
+        "articles_updated": 0,
+        "remaining_business_b64": 0,
+        "remaining_cultura_b64": 0,
+    }
+
+    # 1. Migrar imágenes Base64 en epicentro_registrations
+    regs = (
+        db.query(EpicentroRegistration)
+        .filter(
+            (EpicentroRegistration.cover_photo.like("data:image/%"))
+            | (EpicentroRegistration.photos.like("%data:image/%"))
+            | (EpicentroRegistration.microsite_data.like("%data:image/%"))
+        )
+        .all()
+    )
+    summary["remaining_business_b64"] = len(regs)
+
+    for reg in regs[:limit]:
+        summary["registrations_scanned"] += 1
+        biz_key = reg.slug or reg.id
+        phs_parsed = None
+        if reg.photos:
+            try:
+                phs_parsed = json.loads(reg.photos) if isinstance(reg.photos, str) else reg.photos
+            except Exception:
+                phs_parsed = None
+        md_parsed = None
+        if reg.microsite_data:
+            try:
+                md_parsed = json.loads(reg.microsite_data) if isinstance(reg.microsite_data, str) else reg.microsite_data
+            except Exception:
+                md_parsed = None
+
+        if dry_run:
+            b64_count = 0
+            if isinstance(reg.cover_photo, str) and reg.cover_photo.strip().startswith("data:image/"):
+                b64_count += 1
+            if isinstance(phs_parsed, list):
+                b64_count += sum(1 for p in phs_parsed if isinstance(p, str) and p.strip().startswith("data:image/"))
+            if isinstance(md_parsed, dict):
+                if isinstance(md_parsed.get("cover_photo"), str) and md_parsed["cover_photo"].strip().startswith("data:image/"):
+                    b64_count += 1
+                for p in ((md_parsed.get("featured_section") or {}).get("products") or []):
+                    if isinstance(p, dict) and isinstance(p.get("photo"), str) and p["photo"].strip().startswith("data:image/"):
+                        b64_count += 1
+                for p in (md_parsed.get("featured_products") or []):
+                    if isinstance(p, dict) and isinstance(p.get("photo"), str) and p["photo"].strip().startswith("data:image/"):
+                        b64_count += 1
+            summary["business_images_migrated"] += b64_count
+            continue
+
+        cov_out, phs_out, md_out, uploaded_cnt = offload_business_media_payload(
+            business_key=biz_key,
+            cover_photo=reg.cover_photo,
+            photos=phs_parsed,
+            microsite_data=md_parsed,
+        )
+        if uploaded_cnt > 0:
+            reg.cover_photo = cov_out
+            if isinstance(phs_out, list):
+                reg.photos = json.dumps(phs_out)
+            if isinstance(md_out, dict):
+                reg.microsite_data = json.dumps(md_out)
+            db.commit()
+            summary["registrations_migrated"] += 1
+            summary["business_images_migrated"] += uploaded_cnt
+
+    # 2. Migrar imágenes Base64 en epicentro_media (Cultura Natura)
+    media_rows = (
+        db.query(EpicentroMedia)
+        .filter(~EpicentroMedia.data_base64.like("http%"))
+        .all()
+    )
+    summary["remaining_cultura_b64"] = len(media_rows)
+    migrated_media_map = {}
+
+    for media in media_rows[:limit]:
+        summary["cultura_media_scanned"] += 1
+        raw_val = (media.data_base64 or "").strip()
+        if not raw_val:
+            continue
+        if dry_run:
+            summary["cultura_media_migrated"] += 1
+            continue
+
+        if raw_val.startswith("data:image/"):
+            blob_url, changed = offload_data_uri_to_blob(
+                raw_val, folder="epizentro/cultura", name_prefix=media.id
+            )
+        else:
+            import base64 as _b64
+            try:
+                raw_bytes = _b64.b64decode(raw_val)
+                mime = media.content_type or "image/webp"
+                ext = "jpg" if "jpeg" in mime or "jpg" in mime else ("png" if "png" in mime else "webp")
+                blob_url = upload_bytes_to_vercel_blob(
+                    data=raw_bytes,
+                    pathname=f"epizentro/cultura/{media.id}.{ext}",
+                    content_type=mime,
+                    add_random_suffix=False,
+                )
+                changed = bool(blob_url)
+            except Exception:
+                blob_url, changed = None, False
+
+        if changed and blob_url:
+            media.data_base64 = blob_url
+            db.commit()
+            migrated_media_map[media.id] = blob_url
+            summary["cultura_media_migrated"] += 1
+
+    # 3. Actualizar cover_image_url en epicentro_articles para apuntar directo a Blob CDN (0 hits a FastAPI/Neon)
+    if not dry_run and migrated_media_map:
+        articles = db.query(EpicentroArticle).all()
+        for art in articles:
+            art_changed = False
+            for m_id, blob_url in migrated_media_map.items():
+                legacy_patterns = [
+                    f"/api/epicentro/cultura/media/{m_id}.webp",
+                    f"/api/epicentro/cultura/media/{m_id}.jpg",
+                    f"/api/epicentro/cultura/media/{m_id}.png",
+                    f"/api/epicentro/cultura/media/{m_id}",
+                ]
+                for pat in legacy_patterns:
+                    if art.cover_image_url and pat in art.cover_image_url:
+                        art.cover_image_url = blob_url
+                        art_changed = True
+                    if art.content_html and pat in art.content_html:
+                        art.content_html = art.content_html.replace(pat, blob_url)
+                        art_changed = True
+            if art_changed:
+                summary["articles_updated"] += 1
+        if summary["articles_updated"] > 0:
+            db.commit()
+
+    if not dry_run and (summary["registrations_migrated"] > 0 or summary["cultura_media_migrated"] > 0):
+        summary["cache_purge"] = purge_vercel_cache_tags(
+            ["epizentro-businesses", "epizentro-cultura"], hard_delete=True
+        )
+        summary["remaining_business_b64"] = max(0, summary["remaining_business_b64"] - summary["registrations_migrated"])
+        summary["remaining_cultura_b64"] = max(0, summary["remaining_cultura_b64"] - summary["cultura_media_migrated"])
+
+    return summary
+
+
+@router.post("/admin/maintenance/migrate-media-to-blob")
+def admin_migrate_media_to_blob(
+    dry_run: bool = Query(True, description="Si es True solo audita cuántos blobs hay sin modificar la BD"),
+    limit: int = Query(20, ge=1, le=100, description="Máximo de registros por lote"),
+    is_authenticated: bool = Depends(verify_admin),
+    db: Session = Depends(get_db),
+):
+    """Migra imágenes Base64 existentes en Neon hacia Vercel Blob en lotes seguros sin downtime."""
+    ensure_epicentro_schema(db)
+    return {"success": True, **migrate_epizentro_media_batch(db, dry_run=dry_run, limit=limit)}
+
+
+# ==============================================================================
+# FASE 3: SNAPSHOTS JSON ESTÁTICOS EN VERCEL BLOB (0% DEPENDENCIA PÚBLICA DE NEON)
+# ==============================================================================
+
+SNAPSHOT_ACTIVE_BUSINESSES_PATH = "epizentro/snapshots/businesses-active.json"
+SNAPSHOT_CULTURA_ARTICLES_PATH = "epizentro/snapshots/cultura-articles.json"
+
+
+def _business_snapshot_keys(reg: EpicentroRegistration) -> List[str]:
+    keys: List[str] = []
+    if reg.slug:
+        keys.append(reg.slug.strip().lower())
+    if reg.id:
+        keys.append(reg.id.strip().lower())
+    low_name = (reg.business_name or "").strip().lower()
+    if "chill" in low_name or reg.id == "reg-chile-chillon":
+        keys.extend(["chile-chillon", "chilechillon", "el-chile-chillon"])
+    elif "botica" in low_name or reg.id == "reg-botica-silvestre":
+        keys.extend(["botica-silvestre", "boticasilvestre"])
+    elif "amdi" in low_name or reg.id in ("reg-amdi", "ac02b6c2-624e-407f-bcfc-7d736dbcbd83"):
+        keys.extend(["amdi", "amdi-diseno-interior"])
+    elif "jessica" in low_name or reg.id == "18315325-717f-4072-86b0-cab5300e0d3f":
+        keys.extend(["jessica-mendoza", "jessicamendoza"])
+    elif "valencia" in low_name or reg.id == "be9eb029-1bb2-4a50-a9fa-d3de2f9e9322":
+        keys.extend(["valencia-servicios", "valenciaservicios"])
+    seen = set()
+    out = []
+    for k in keys:
+        clean = re.sub(r"[^a-z0-9_-]+", "", k)
+        if clean and clean not in seen:
+            seen.add(clean)
+            out.append(clean)
+    return out
+
+
+def _query_active_businesses_public_list(db: Session) -> List[dict]:
+    q, is_pg_tuple = _lightweight_reg_query(db)
+    rows = (
+        q.filter(EpicentroRegistration.status == "active")
+        .order_by(func.lower(EpicentroRegistration.business_name).asc())
+        .all()
+    )
+    out = []
+    for row in rows:
+        reg, cov, phs, msd, mhash = _unpack_lightweight_row(row, is_pg_tuple)
+        out.append(
+            _build_lightweight_public_business(
+                reg,
+                include_products=False,
+                cover_override=cov,
+                photos_override=phs,
+                microsite_override=msd,
+                microsite_hash=mhash,
+            )
+        )
+    return out
+
+
+def publish_active_businesses_snapshot(db: Session) -> Optional[str]:
+    if not is_blob_configured():
+        return None
+    try:
+        items = _query_active_businesses_public_list(db)
+        return put_json_snapshot_to_blob(SNAPSHOT_ACTIVE_BUSINESSES_PATH, items, cache_control_max_age=60)
+    except Exception as exc:
+        logger.warning(f"[Snapshots] Error publicando businesses-active.json: {exc}")
+        return None
+
+
+def publish_business_detail_snapshot(db: Session, reg: EpicentroRegistration) -> List[str]:
+    if not is_blob_configured() or not reg:
+        return []
+    uploaded_urls: List[str] = []
+    try:
+        q, is_pg_tuple = _lightweight_reg_query(db)
+        row = q.filter(EpicentroRegistration.id == reg.id).first()
+        if not row:
+            return []
+        reg_obj, cov, phs, msd, mhash = _unpack_lightweight_row(row, is_pg_tuple)
+        payload = _build_lightweight_public_business(
+            reg_obj,
+            include_products=True,
+            cover_override=cov,
+            photos_override=phs,
+            microsite_override=msd,
+            microsite_hash=mhash,
+        )
+        for key in _business_snapshot_keys(reg_obj):
+            url = put_json_snapshot_to_blob(
+                f"epizentro/snapshots/businesses/{key}.json",
+                payload,
+                cache_control_max_age=60,
+            )
+            if url:
+                uploaded_urls.append(url)
+    except Exception as exc:
+        logger.warning(f"[Snapshots] Error publicando detalle de comercio ({getattr(reg, 'slug', None)}): {exc}")
+    return uploaded_urls
+
+
+def publish_cultura_articles_snapshot(db: Session) -> Optional[str]:
+    if not is_blob_configured():
+        return None
+    try:
+        articles = (
+            db.query(EpicentroArticle)
+            .filter(EpicentroArticle.status == "published")
+            .order_by(EpicentroArticle.published_at.desc())
+            .limit(100)
+            .all()
+        )
+        payload = [article_to_dict(a) for a in articles]
+        return put_json_snapshot_to_blob(SNAPSHOT_CULTURA_ARTICLES_PATH, payload, cache_control_max_age=60)
+    except Exception as exc:
+        logger.warning(f"[Snapshots] Error publicando cultura-articles.json: {exc}")
+        return None
+
+
+def _sync_business_snapshot_and_purge(
+    db: Session,
+    reg: Optional[EpicentroRegistration] = None,
+    slug: Optional[str] = None,
+    reg_id: Optional[str] = None,
+) -> None:
+    """Actualiza snapshots en Vercel Blob (si está activo) y purga etiquetas en Vercel CDN."""
+    if is_blob_configured():
+        publish_active_businesses_snapshot(db)
+        if reg is not None and getattr(reg, "status", None) == "active":
+            publish_business_detail_snapshot(db, reg)
+    purge_epizentro_business_cache(reg=reg, slug=slug, reg_id=reg_id)
+
+
+def _sync_cultura_snapshot_and_purge(
+    db: Session,
+    slug: Optional[str] = None,
+    article_id: Optional[str] = None,
+    old_slug: Optional[str] = None,
+) -> None:
+    """Actualiza snapshot editorial en Vercel Blob (si está activo) y purga etiquetas en Vercel CDN."""
+    if is_blob_configured():
+        publish_cultura_articles_snapshot(db)
+    purge_epizentro_cultura_cache(slug=slug, article_id=article_id)
+    if old_slug and old_slug != slug:
+        purge_epizentro_cultura_cache(slug=old_slug)
+
+
+def rebuild_all_epizentro_snapshots(db: Session) -> dict:
+    """Reconstruye todos los snapshots JSON públicos en Vercel Blob y purga el CDN."""
+    if not is_blob_configured():
+        raise HTTPException(
+            status_code=400,
+            detail="BLOB_READ_WRITE_TOKEN no está configurado en el entorno.",
+        )
+
+    active_url = publish_active_businesses_snapshot(db)
+    active_regs = (
+        db.query(EpicentroRegistration)
+        .options(*_defer_heavy_reg_columns())
+        .filter(EpicentroRegistration.status == "active")
+        .all()
+    )
+    biz_files = 0
+    for reg in active_regs:
+        biz_files += len(publish_business_detail_snapshot(db, reg))
+
+    cultura_url = publish_cultura_articles_snapshot(db)
+    purge_res = purge_vercel_cache_tags(["epizentro-businesses", "epizentro-cultura"], hard_delete=True)
+    return {
+        "success": True,
+        "businesses_active_url": active_url,
+        "businesses_count": len(active_regs),
+        "business_snapshot_files": biz_files,
+        "cultura_articles_url": cultura_url,
+        "cache_purge": purge_res,
+    }
+
+
+@router.post("/admin/maintenance/rebuild-snapshots")
+def admin_rebuild_epizentro_snapshots(
+    is_authenticated: bool = Depends(verify_admin),
+    db: Session = Depends(get_db),
+):
+    """Regenera todos los snapshots JSON estáticos en Vercel Blob para lectura pública 0% Neon."""
+    ensure_epicentro_schema(db)
+    return rebuild_all_epizentro_snapshots(db)
+
+
 
 def seed_official_showcases(db: Session, force: bool = False):
     """Garantiza que Botica Silvestre y Chile Chillón existan como comercios verificados y activos con sus micrositios oficiales."""
     bind_key = id(db.bind) if (db and db.bind) else None
     if not force and bind_key and bind_key in _SEEDED_SHOWCASES_BINDS:
+        return
+    if (
+        not force
+        and _is_postgres_session(db)
+        and os.environ.get("VERCEL") == "1"
+        and os.environ.get("RUN_DB_MIGRATIONS") != "1"
+    ):
+        if bind_key:
+            _SEEDED_SHOWCASES_BINDS.add(bind_key)
         return
     try:
         seed_courtesy_coupons(db)
@@ -2744,45 +3264,45 @@ def _unpack_lightweight_row(row, is_pg_tuple: bool):
 
 @router.get("/businesses/active", response_model=List[BusinessPublicOut])
 def list_active_verified_businesses(response: Response, db: Session = Depends(get_db)):
-    """Retorna los comercios reales activos en formato ultra-ligero (~10 KB) sin descargar blobs Base64 desde Neon."""
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Expires"] = "0"
+    """Retorna los comercios reales activos desde Snapshot Blob (0 Neon) o fallback a BD, cacheado en Vercel Edge CDN."""
+    apply_public_cache_headers(response, tags=["epizentro-businesses"])
+    if is_blob_configured():
+        snap = fetch_json_snapshot_from_blob(SNAPSHOT_ACTIVE_BUSINESSES_PATH)
+        if isinstance(snap, list) and len(snap) > 0:
+            response.headers["X-Epizentro-Source"] = "blob-snapshot"
+            return snap
+
     ensure_epicentro_schema(db)
     seed_official_showcases(db)
-    q, is_pg_tuple = _lightweight_reg_query(db)
-    rows = (
-        q.filter(EpicentroRegistration.status == "active")
-        .order_by(func.lower(EpicentroRegistration.business_name).asc())
-        .all()
-    )
-    out = []
-    for row in rows:
-        reg, cov, phs, msd, mhash = _unpack_lightweight_row(row, is_pg_tuple)
-        out.append(
-            _build_lightweight_public_business(
-                reg,
-                include_products=False,
-                cover_override=cov,
-                photos_override=phs,
-                microsite_override=msd,
-                microsite_hash=mhash,
-            )
-        )
+    out = _query_active_businesses_public_list(db)
+    response.headers["X-Epizentro-Source"] = "neon-db"
+    if is_blob_configured() and len(out) > 0:
+        put_json_snapshot_to_blob(SNAPSHOT_ACTIVE_BUSINESSES_PATH, out, cache_control_max_age=60)
     return out
 
 
 @router.get("/businesses/{slug_or_id}", response_model=BusinessPublicOut)
 def get_business_microsite(slug_or_id: str, response: Response, db: Session = Depends(get_db)):
-    """Retorna los datos de un comercio o micrositio por ID o slug para sincronización en vivo sin transferir blobs Base64."""
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Expires"] = "0"
+    """Retorna los datos de un comercio desde Snapshot Blob (0 Neon) o fallback a BD, cacheado en Vercel Edge CDN."""
     import unicodedata
-    ensure_epicentro_schema(db)
-    seed_official_showcases(db)
     slug_clean = slug_or_id.strip().lower()
     slug_compact = slug_clean.replace("-", "").replace("_", "")
+
+    if is_blob_configured():
+        snap = fetch_json_snapshot_from_blob(f"epizentro/snapshots/businesses/{slug_clean}.json")
+        if not snap and slug_compact and slug_compact != slug_clean:
+            snap = fetch_json_snapshot_from_blob(f"epizentro/snapshots/businesses/{slug_compact}.json")
+        if isinstance(snap, dict) and snap.get("id"):
+            biz_tags = ["epizentro-businesses", f"epizentro-biz-{slug_clean}"]
+            if snap.get("slug"):
+                biz_tags.append(f"epizentro-biz-{snap['slug']}")
+            biz_tags.append(f"epizentro-biz-{snap['id']}")
+            apply_public_cache_headers(response, tags=biz_tags)
+            response.headers["X-Epizentro-Source"] = "blob-snapshot"
+            return snap
+
+    ensure_epicentro_schema(db)
+    seed_official_showcases(db)
 
     def _find_one(cond):
         q, is_pg = _lightweight_reg_query(db)
@@ -2868,7 +3388,14 @@ def get_business_microsite(slug_or_id: str, response: Response, db: Session = De
         raise HTTPException(status_code=404, detail="Comercio no encontrado")
 
     reg, cov, phs, msd, mhash = _unpack_lightweight_row(row, is_pg_tuple)
-    return _build_lightweight_public_business(
+    biz_tags = ["epizentro-businesses", f"epizentro-biz-{slug_clean}"]
+    if reg.slug:
+        biz_tags.append(f"epizentro-biz-{reg.slug}")
+    if reg.id:
+        biz_tags.append(f"epizentro-biz-{reg.id}")
+    apply_public_cache_headers(response, tags=biz_tags)
+    response.headers["X-Epizentro-Source"] = "neon-db"
+    payload_out = _build_lightweight_public_business(
         reg,
         include_products=True,
         cover_override=cov,
@@ -2876,6 +3403,13 @@ def get_business_microsite(slug_or_id: str, response: Response, db: Session = De
         microsite_override=msd,
         microsite_hash=mhash,
     )
+    if is_blob_configured() and getattr(reg, "status", None) == "active":
+        put_json_snapshot_to_blob(
+            f"epizentro/snapshots/businesses/{slug_clean}.json",
+            payload_out,
+            cache_control_max_age=60,
+        )
+    return payload_out
 
 
 @router.api_route("/media/product/{slug}/{idx}", methods=["GET", "HEAD"])
@@ -2981,6 +3515,7 @@ def get_business_product_image(slug: str, idx: int, src: str = "feat", db: Sessi
             media_type=mime_type,
             headers={
                 "Cache-Control": "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400",
+                "Vercel-Cache-Tag": f"epizentro-businesses, epizentro-media-{slug_clean}, epizentro-biz-{slug_clean}",
                 "Content-Length": str(len(raw_bytes)),
                 "Access-Control-Allow-Origin": "*",
             }
@@ -3175,13 +3710,28 @@ def article_to_dict(article: EpicentroArticle) -> dict:
 
 @router.get("/cultura/articles")
 def list_cultura_articles(
+    response: Response,
     category: Optional[str] = None,
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     status_filter: Optional[str] = "published",
     db: Session = Depends(get_db)
 ):
-    """Lista las crónicas públicas activas ordenadas por fecha reciente."""
+    """Lista las crónicas públicas activas desde Snapshot Blob (0 Neon) o fallback a BD."""
+    if status_filter == "published":
+        apply_public_cache_headers(response, tags=["epizentro-cultura"])
+        if is_blob_configured():
+            snap = fetch_json_snapshot_from_blob(SNAPSHOT_CULTURA_ARTICLES_PATH)
+            if isinstance(snap, list):
+                filtered = snap
+                if category and category != "all":
+                    filtered = [a for a in filtered if a.get("category") == category]
+                response.headers["X-Epizentro-Source"] = "blob-snapshot"
+                return filtered[offset : offset + limit]
+    else:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
     ensure_epicentro_schema(db)
     query = db.query(EpicentroArticle)
     if status_filter and status_filter != "all":
@@ -3190,21 +3740,37 @@ def list_cultura_articles(
         query = query.filter(EpicentroArticle.category == category)
     query = query.order_by(EpicentroArticle.published_at.desc())
     articles = query.offset(offset).limit(limit).all()
-    return [article_to_dict(a) for a in articles]
+    out = [article_to_dict(a) for a in articles]
+    response.headers["X-Epizentro-Source"] = "neon-db"
+    if status_filter == "published" and not category and offset == 0 and is_blob_configured():
+        publish_cultura_articles_snapshot(db)
+    return out
 
 
 @router.get("/cultura/articles/{slug}")
-def get_cultura_article(slug: str, db: Session = Depends(get_db)):
-    """Obtiene el JSON de una crónica por slug o ID e incrementa visitas."""
+def get_cultura_article(slug: str, response: Response, db: Session = Depends(get_db)):
+    """Obtiene el JSON de una crónica desde Snapshot Blob (0 Neon) o fallback a BD."""
+    if is_blob_configured():
+        snap = fetch_json_snapshot_from_blob(SNAPSHOT_CULTURA_ARTICLES_PATH)
+        if isinstance(snap, list):
+            for item in snap:
+                if item.get("slug") == slug or item.get("id") == slug:
+                    apply_public_cache_headers(
+                        response,
+                        tags=["epizentro-cultura", f"epizentro-article-{slug}", f"epizentro-article-{item.get('slug', slug)}"],
+                    )
+                    response.headers["X-Epizentro-Source"] = "blob-snapshot"
+                    return item
+
     ensure_epicentro_schema(db)
     article = resolve_cultura_article(slug, db)
     if not article:
         raise HTTPException(status_code=404, detail="Crónica no encontrada")
-    try:
-        article.views_count = (article.views_count or 0) + 1
-        db.commit()
-    except Exception:
-        db.rollback()
+    apply_public_cache_headers(
+        response,
+        tags=["epizentro-cultura", f"epizentro-article-{slug}", f"epizentro-article-{article.slug}"],
+    )
+    response.headers["X-Epizentro-Source"] = "neon-db"
     return article_to_dict(article)
 
 
@@ -3241,6 +3807,7 @@ def create_cultura_article(
     db.add(new_article)
     db.commit()
     db.refresh(new_article)
+    _sync_cultura_snapshot_and_purge(db, slug=new_article.slug, article_id=new_article.id)
     return article_to_dict(new_article)
 
 
@@ -3257,6 +3824,7 @@ def update_cultura_article(
     if not article:
         raise HTTPException(status_code=404, detail="Crónica no encontrada")
     
+    old_slug = article.slug
     article.title = payload.title.strip()
     article.slug = generate_article_slug(article.title, db, exclude_id=article.id)
     article.summary = payload.summary.strip()
@@ -3274,6 +3842,7 @@ def update_cultura_article(
         
     db.commit()
     db.refresh(article)
+    _sync_cultura_snapshot_and_purge(db, slug=article.slug, article_id=article.id, old_slug=old_slug)
     return article_to_dict(article)
 
 
@@ -3290,6 +3859,7 @@ def delete_cultura_article(
         raise HTTPException(status_code=404, detail="Crónica no encontrada")
     article.status = "archived"
     db.commit()
+    _sync_cultura_snapshot_and_purge(db, slug=article.slug, article_id=article.id)
     return {"success": True, "message": "Crónica archivada correctamente."}
 
 
@@ -3299,13 +3869,37 @@ def upload_cultura_image(
     editor: dict = Depends(verify_cultura_editor),
     db: Session = Depends(get_db)
 ):
-    """Guarda una fotografía optimizada en la tabla de medios y devuelve URL pública persistente."""
-    ensure_epicentro_schema(db)
+    """Sube una fotografía optimizada a Vercel Blob CDN (o fallback a BD si Blob no está configurado)."""
     data = payload.image_base64.strip()
     if not data:
         raise HTTPException(status_code=400, detail="Imagen requerida")
-    
+
     media_id = str(uuid.uuid4())
+
+    # Prioridad 1: Vercel Blob CDN (0 bytes en Neon PostgreSQL)
+    if is_blob_configured():
+        if data.startswith("data:image/"):
+            blob_url, changed = offload_data_uri_to_blob(
+                data, folder="epizentro/cultura", name_prefix=media_id
+            )
+        else:
+            import base64 as _b64
+            try:
+                raw_bytes = _b64.b64decode(data)
+                blob_url = upload_bytes_to_vercel_blob(
+                    data=raw_bytes,
+                    pathname=f"epizentro/cultura/{media_id}.webp",
+                    content_type="image/webp",
+                    add_random_suffix=False,
+                )
+                changed = bool(blob_url)
+            except Exception:
+                blob_url, changed = None, False
+        if changed and blob_url:
+            return {"success": True, "url": blob_url, "id": media_id, "storage": "vercel_blob"}
+
+    # Fallback local / sin BLOB_READ_WRITE_TOKEN
+    ensure_epicentro_schema(db)
     media = EpicentroMedia(
         id=media_id,
         filename=payload.filename or "cronica_foto.webp",
@@ -3316,20 +3910,30 @@ def upload_cultura_image(
     db.commit()
     
     url = f"/api/epicentro/cultura/media/{media_id}.webp"
-    return {"success": True, "url": url, "id": media_id}
+    return {"success": True, "url": url, "id": media_id, "storage": "database"}
 
 
 @router.get("/cultura/media/{media_file}")
 def serve_cultura_media(media_file: str, db: Session = Depends(get_db)):
-    """Sirve de forma binaria la imagen WebP con encabezados de caché inmutable."""
+    """Sirve la imagen WebP (o redirige 301 a Vercel Blob CDN si ya fue migrada)."""
     ensure_epicentro_schema(db)
     media_id = media_file.replace(".webp", "").replace(".jpg", "").replace(".png", "")
     media = db.query(EpicentroMedia).filter(EpicentroMedia.id == media_id).first()
     if not media:
         raise HTTPException(status_code=404, detail="Imagen no encontrada")
+
+    raw_b64 = (media.data_base64 or "").strip()
+    if raw_b64.startswith("http://") or raw_b64.startswith("https://"):
+        return RedirectResponse(
+            url=raw_b64,
+            status_code=301,
+            headers={
+                "Cache-Control": "public, max-age=31536000, immutable",
+                "Access-Control-Allow-Origin": "*",
+            },
+        )
     
     import base64
-    raw_b64 = media.data_base64
     if "," in raw_b64:
         raw_b64 = raw_b64.split(",", 1)[1]
     
@@ -3517,12 +4121,6 @@ def render_cultura_article(slug: str, request: Request, db: Session = Depends(ge
 </div></body></html>"""
         return HTMLResponse(content=not_found_html, status_code=404)
 
-    try:
-        article.views_count = (article.views_count or 0) + 1
-        db.commit()
-    except Exception:
-        db.rollback()
-
     cover = article.cover_image_url or ""
     if cover.startswith("/"):
         cover = f"https://www.epizentro.com{cover}"
@@ -3537,14 +4135,14 @@ def render_cultura_article(slug: str, request: Request, db: Session = Depends(ge
 
     rendered = render_article_html(html_raw, article, cover, canonical_url)
 
+    cache_headers = build_public_cache_headers(
+        tags=["epizentro-cultura", f"epizentro-article-{slug}", f"epizentro-article-{clean_slug}"],
+    )
+    cache_headers["Access-Control-Allow-Origin"] = "*"
+
     return HTMLResponse(
         content=rendered,
-        headers={
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            "Pragma": "no-cache",
-            "Expires": "0",
-            "Access-Control-Allow-Origin": "*"
-        }
+        headers=cache_headers,
     )
 
 
@@ -3928,6 +4526,7 @@ def get_business_og_image(slug: str, db: Session = Depends(get_db)):
                 media_type=out_mime,
                 headers={
                     "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
+                    "Vercel-Cache-Tag": f"epizentro-businesses, epizentro-og-{slug_clean}, epizentro-biz-{slug_clean}",
                     "Content-Length": str(len(out_bytes)),
                     "Access-Control-Allow-Origin": "*",
                 }
@@ -4024,13 +4623,12 @@ def render_escaparate_page(slug: Optional[str] = None, request: Request = None, 
         return HTMLResponse("<h1>Error cargando plantilla de Escaparate</h1>", status_code=500)
 
     if not reg:
-        # Fallback genérico para escaparate sin parámetro
+        # Fallback genérico para escaparate sin parámetro (cacheo breve en Edge para absorber bots)
         return HTMLResponse(
             content=html_raw,
             headers={
-                "Cache-Control": "no-cache, no-store, must-revalidate",
-                "Pragma": "no-cache",
-                "Expires": "0",
+                "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+                "Vercel-Cache-Tag": "epizentro-businesses",
                 "Access-Control-Allow-Origin": "*"
             }
         )
@@ -4071,14 +4669,19 @@ def render_escaparate_page(slug: Optional[str] = None, request: Request = None, 
         ssr_payload=ssr_payload,
     )
 
+    ssr_tags = ["epizentro-businesses"]
+    if reg.slug:
+        ssr_tags.append(f"epizentro-biz-{reg.slug}")
+    if reg.id:
+        ssr_tags.append(f"epizentro-biz-{reg.id}")
+    if target_id:
+        ssr_tags.append(f"epizentro-biz-{target_id}")
+    ssr_headers = build_public_cache_headers(tags=ssr_tags)
+    ssr_headers["Access-Control-Allow-Origin"] = "*"
+
     return HTMLResponse(
         content=rendered,
-        headers={
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            "Pragma": "no-cache",
-            "Expires": "0",
-            "Access-Control-Allow-Origin": "*"
-        }
+        headers=ssr_headers,
     )
 
 

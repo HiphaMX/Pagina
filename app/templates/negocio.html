@@ -86,7 +86,7 @@
       // Si el servidor ya inyectó los datos frescos de BD por SSR, no disparar fetch redundante
       if (queryParam && !window.__SSR_BUSINESS_DATA__) {
         // Disparar fetch inmediatamente mientras se parsea el HTML
-        window.__bizFetchPromise = fetch(`/api/epicentro/businesses/${encodeURIComponent(queryParam)}?_t=${Date.now()}`, { cache: "no-store" })
+        window.__bizFetchPromise = fetch(`/api/epicentro/businesses/${encodeURIComponent(queryParam)}`)
           .then(r => r.ok ? r.json() : null)
           .catch(() => null);
       }
@@ -1053,7 +1053,7 @@
         if (window.__bizFetchPromise) {
           reg = await window.__bizFetchPromise;
         } else {
-          const res = await fetch(`/api/epicentro/businesses/${encodeURIComponent(queryParam)}?_t=${Date.now()}`, { cache: "no-store" });
+          const res = await fetch(`/api/epicentro/businesses/${encodeURIComponent(queryParam)}`);
           if (res.ok) reg = await res.json();
         }
       } catch(e) {

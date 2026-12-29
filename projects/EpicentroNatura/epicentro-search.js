@@ -191,7 +191,7 @@
       }
     } catch(e) {}
 
-    fetch(`/api/epicentro/businesses/active?_t=${Date.now()}`, { cache: "no-store" })
+    fetch("/api/epicentro/businesses/active")
       .then(r => r.ok ? r.json() : [])
       .then(list => {
         if (Array.isArray(list) && list.length > 0) {

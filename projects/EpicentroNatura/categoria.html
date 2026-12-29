@@ -27,7 +27,7 @@
       window.__epzRevealPage = function() {
         document.documentElement.classList.remove("epz-hydrating");
       };
-      window.__epzActiveBizPromise = fetch("/api/epicentro/businesses/active?_t=" + Date.now(), { cache: "no-store" })
+      window.__epzActiveBizPromise = fetch("/api/epicentro/businesses/active")
         .then(function(r) { return r.ok ? r.json() : []; })
         .catch(function() { return []; });
       setTimeout(window.__epzRevealPage, 8000);
@@ -1497,7 +1497,7 @@
       populateRegisterCategoryOptions();
 
       // Cargar dinámicamente comercios aprobados y activos desde el backend (pre-iniciado en <head>, 1 solo pintado sin FOUC)
-      const activeBizPromise = window.__epzActiveBizPromise || fetch(`/api/epicentro/businesses/active?_t=${Date.now()}`, { cache: "no-store" })
+      const activeBizPromise = window.__epzActiveBizPromise || fetch("/api/epicentro/businesses/active")
         .then(r => r.ok ? r.json() : [])
         .catch(() => []);
 

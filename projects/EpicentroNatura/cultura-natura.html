@@ -560,7 +560,7 @@
 
     async function fetchCulturalShowcases() {
       try {
-        const res = await fetch(`/api/epicentro/businesses/active?_t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch("/api/epicentro/businesses/active");
         if (!res.ok) return;
         const list = await res.json();
         CULTURAL_SHOWCASES = (Array.isArray(list) ? list : [])

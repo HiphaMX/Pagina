@@ -1859,7 +1859,7 @@
       // Retorno de pago Mercado Pago manejado por epicentro-register.js (modal Paso 3 con Magic Link y folio)
 
       // Cargar dinámicamente comercios aprobados y activos desde el backend (sin cache del navegador)
-      fetch(`/api/epicentro/businesses/active?_t=${Date.now()}`, { cache: "no-store" })
+      fetch("/api/epicentro/businesses/active")
         .then(r => r.ok ? r.json() : [])
         .then(activeBizList => {
           if (Array.isArray(activeBizList) && activeBizList.length > 0) {

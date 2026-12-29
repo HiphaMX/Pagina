@@ -28,7 +28,7 @@
       window.__epzRevealPage = function() {
         document.documentElement.classList.remove("epz-hydrating");
       };
-      window.__liveMicrositePromise = fetch("/api/epicentro/businesses/botica-silvestre?_t=" + Date.now(), { cache: "no-store" })
+      window.__liveMicrositePromise = fetch("/api/epicentro/businesses/botica-silvestre")
         .then(function(r) { return r.ok ? r.json() : null; })
         .catch(function() { return null; });
       setTimeout(window.__epzRevealPage, 8000);
@@ -675,7 +675,7 @@
         if (window.__liveMicrositePromise) {
           reg = await window.__liveMicrositePromise;
         } else {
-          const res = await fetch("/api/epicentro/businesses/botica-silvestre?_t=" + Date.now(), { cache: "no-store" });
+          const res = await fetch("/api/epicentro/businesses/botica-silvestre");
           if (res.ok) reg = await res.json();
         }
       } catch (e) {}

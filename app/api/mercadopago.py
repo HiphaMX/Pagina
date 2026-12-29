@@ -333,6 +333,13 @@ async def mercadopago_webhook(request: Request, store: str = "botica", db: Sessi
 
                                         db.commit()
 
+                                        # Actualizar snapshots JSON en Blob + purgar caché público de Epizentro en Vercel CDN
+                                        try:
+                                            from app.api.projects.epicentro import _sync_business_snapshot_and_purge
+                                            _sync_business_snapshot_and_purge(db, reg=reg)
+                                        except Exception as cache_err:
+                                            print(f"Nota sincronizando snapshot/caché CDN en webhook Epicentro: {cache_err}")
+
                                         # 0. Disparar auditoría automatizada del Agente Centinela IA (Kill Switch y Reembolso 100%)
                                         try:
                                             from app.services.epicentro_sentinel import run_sentinel_audit
