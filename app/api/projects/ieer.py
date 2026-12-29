@@ -47,7 +47,11 @@ async def submit_ieer_contact_form(form_data: IEERContactForm):
     customer_email_sent = await send_ieer_confirmation_email(form_data)
 
     if not team_email_sent and not customer_email_sent:
-        logger.warning(f"No fue posible enviar correos para IEER ({form_data.email}), pero la solicitud se registró en log.")
+        logger.error(
+            f"[IEER LEAD BACKUP - SMTP FALLÓ] nombre={form_data.nombre} | email={form_data.email} | "
+            f"telefono={form_data.telefono} | sector={form_data.sector} | ubicacion={form_data.ubicacion} | "
+            f"solucion={form_data.solucion} | detalles={form_data.detalles_solucion} | mensaje={form_data.mensaje}"
+        )
 
     return {
         "status": "success",

@@ -46,6 +46,10 @@ async def submit_oncologia_robotica_form(form_data: OncologiaRoboticaForm):
     team_email_sent = await send_oncologiarobotica_notification_team(form_data)
 
     if not customer_email_sent and not team_email_sent:
+        logger.error(
+            f"[ONCOLOGIA ROBOTICA LEAD BACKUP - SMTP FALLÓ] nombre={form_data.nombre} | email={form_data.email} | "
+            f"telefono={form_data.telefono} | procedimiento={form_data.tipo_procedimiento} | mensaje={form_data.mensaje}"
+        )
         raise HTTPException(status_code=500, detail="Error al enviar correos de notificación")
 
     return {"message": "Solicitud recibida correctamente"}

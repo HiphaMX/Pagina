@@ -2957,7 +2957,11 @@ async def send_oncologiarobotica_confirmation_email(form_data):
     global_configured = bool(settings.SMTP_HOST and settings.SMTP_USER)
 
     if not oncologia_configured and not global_configured:
-        logger.warning("SMTP no configurado. Simulando envío de confirmación de valoración de Oncología Robótica al cliente")
+        logger.error(
+            f"[ONCOLOGIA ROBOTICA SMTP NO CONFIGURADO] Faltan ONCOLOGIAROBOTICA_SMTP_* y SMTP_HOST/SMTP_USER en Vercel. "
+            f"Lead paciente: nombre={form_data.nombre} | email={form_data.email} | telefono={form_data.telefono} | "
+            f"procedimiento={form_data.tipo_procedimiento} | mensaje={form_data.mensaje}"
+        )
         return True
 
     from_name = settings.ONCOLOGIAROBOTICA_EMAILS_FROM_NAME or "Oncología Robótica"
@@ -3058,7 +3062,10 @@ async def send_oncologiarobotica_notification_team(form_data):
     global_configured = bool(settings.SMTP_HOST and settings.SMTP_USER)
 
     if not oncologia_configured and not global_configured:
-        logger.warning("SMTP no configurado. Simulando notificación de nuevo lead de Oncología Robótica al equipo")
+        logger.error(
+            f"[ONCOLOGIA ROBOTICA SMTP NO CONFIGURADO] Faltan ONCOLOGIAROBOTICA_SMTP_* y SMTP_HOST/SMTP_USER en Vercel. "
+            f"Notificación equipo pendiente para: nombre={form_data.nombre} | email={form_data.email} | telefono={form_data.telefono}"
+        )
         return True
 
     from_email = settings.ONCOLOGIAROBOTICA_EMAILS_FROM_EMAIL or "Noreply@oncologia-robotica.com"
@@ -3462,6 +3469,14 @@ async def send_ieer_notification_team(form_data):
     del message['Reply-To']
     message['Reply-To'] = form_data.email
 
+    if not smtp_host or not smtp_user:
+        logger.error(
+            f"[IEER SMTP NO CONFIGURADO] Faltan IEER_SMTP_* y fallback SMTP_HOST/SMTP_USER en Vercel (hiphamx). "
+            f"Lead: nombre={form_data.nombre} | email={form_data.email} | telefono={form_data.telefono} | "
+            f"sector={sector_label} | ubicacion={ubicacion_label} | solucion={solucion_label} | mensaje={form_data.mensaje}"
+        )
+        return False
+
     try:
         await _send_smtp(message, smtp_host=smtp_host, smtp_port=smtp_port, smtp_user=smtp_user, smtp_password=smtp_password)
         logger.info(f"Notificación de IEER enviada con éxito a {to_email} (CC: {cc_email})")
@@ -3526,6 +3541,13 @@ async def send_ieer_confirmation_email(form_data):
         html_content=html_content,
         domain="ieer.com.mx"
     )
+
+    if not smtp_host or not smtp_user:
+        logger.error(
+            f"[IEER SMTP NO CONFIGURADO] Faltan IEER_SMTP_* y fallback SMTP_HOST/SMTP_USER en Vercel (hiphamx). "
+            f"Confirmación no enviada a {form_data.email}"
+        )
+        return False
 
     try:
         await _send_smtp(message, smtp_host=smtp_host, smtp_port=smtp_port, smtp_user=smtp_user, smtp_password=smtp_password)
