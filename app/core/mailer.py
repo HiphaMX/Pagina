@@ -1617,7 +1617,7 @@ async def send_chilechillon_notification_team(form_data):
         return True
 
     from_email = settings.CHILECHILLON_EMAILS_FROM_EMAIL if settings.CHILECHILLON_EMAILS_FROM_EMAIL else "hola@elchilechillon.com.mx"
-    to_email = settings.EMAILS_FROM_EMAIL if settings.EMAILS_FROM_EMAIL else "creativo@hipha.mx"
+    to_email = "hola@hipha.mx"
 
     mensaje_formatted = form_data.mensaje.replace('\n', '<br>') if form_data.mensaje else 'Ninguno'
     
@@ -2578,7 +2578,7 @@ async def send_chilechillon_order_team(payer_name: str, payer_email: str, payer_
         return True
 
     from_email = settings.CHILECHILLON_EMAILS_FROM_EMAIL if settings.CHILECHILLON_EMAILS_FROM_EMAIL else "hola@elchilechillon.com.mx"
-    to_email = settings.CHILECHILLON_EMAILS_FROM_EMAIL if settings.CHILECHILLON_EMAILS_FROM_EMAIL else "hola@elchilechillon.com.mx"
+    to_email = "hola@hipha.mx"
 
     html_content = f"""
     <html>
