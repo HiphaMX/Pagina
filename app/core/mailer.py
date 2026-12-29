@@ -1401,7 +1401,7 @@ async def send_whiteclean_confirmation_email(form_data):
     message, smtp_host, smtp_port, smtp_user, smtp_password = _prepare_project_email(
         project_prefix="WHITECLEAN",
         from_name=from_name,
-        from_email=from_email,
+        from_email="whiteclean1@hotmail.com",
         to_email=form_data.email,
         subject=f"¡Hemos recibido tu solicitud, {form_data.nombre}! ✨",
         html_content=html_content,
@@ -2046,9 +2046,9 @@ async def send_jessica_mendoza_confirmation_email(form_data):
     </html>
     """
     message, smtp_host, smtp_port, smtp_user, smtp_password = _prepare_project_email(
-        project_prefix="JESSICAMENDOZA",
+        project_prefix="HIPHA",
         from_name="Jessica Mendoza Real Estate",
-        from_email=from_email,
+        from_email="jessbienesraices@gmail.com",
         to_email=to_email,
         subject=f"Confirmación de Asesoría Privada - Jessica Mendoza",
         html_content=html_content,
@@ -2135,9 +2135,9 @@ async def send_jessica_mendoza_notification_team(form_data):
     </html>
     """
     message, smtp_host, smtp_port, smtp_user, smtp_password = _prepare_project_email(
-        project_prefix="JESSICAMENDOZA",
+        project_prefix="HIPHA",
         from_name="Jessica Mendoza Leads",
-        from_email=from_email,
+        from_email="jessbienesraices@gmail.com",
         to_email=to_email,
         subject=f"🔔 NUEVO PROSPECTO ({form_data.intencion}): {form_data.nombre} {form_data.apellido} - {form_data.propiedad}",
         html_content=html_content,
@@ -2967,7 +2967,7 @@ async def send_oncologiarobotica_confirmation_email(form_data):
         return True
 
     from_name = settings.ONCOLOGIAROBOTICA_EMAILS_FROM_NAME or "Oncología Robótica"
-    from_email = settings.ONCOLOGIAROBOTICA_EMAILS_FROM_EMAIL or "Noreply@oncologia-robotica.com"
+    from_email = settings.ONCOLOGIAROBOTICA_EMAILS_FROM_EMAIL or "oncodiaz.89@gmail.com"
 
     html_content = f"""
     <!DOCTYPE html>
@@ -3070,7 +3070,7 @@ async def send_oncologiarobotica_notification_team(form_data):
         )
         return True
 
-    from_email = settings.ONCOLOGIAROBOTICA_EMAILS_FROM_EMAIL or "Noreply@oncologia-robotica.com"
+    from_email = settings.ONCOLOGIAROBOTICA_EMAILS_FROM_EMAIL or "oncodiaz.89@gmail.com"
     to_email = settings.ONCOLOGIAROBOTICA_NOTIFICATION_EMAIL or "oncodiaz.89@gmail.com"
     cc_email = settings.ONCOLOGIAROBOTICA_CC_EMAIL or "hola@hipha.mx"
 
