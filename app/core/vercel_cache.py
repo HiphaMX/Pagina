@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 VERCEL_EDGE_CACHE_DELETE_URL = "https://api.vercel.com/v1/edge-cache/dangerously-delete-by-tags"
 VERCEL_EDGE_CACHE_INVALIDATE_URL = "https://api.vercel.com/v1/edge-cache/invalidate-by-tags"
 
-DEFAULT_VERCEL_PROJECT = "hipha-mx-fastapi"
+DEFAULT_VERCEL_PROJECT = "hiphamx"
 DEFAULT_VERCEL_TEAM_ID = "team_Ak6NMQulJy2wR0Lk1GbmijVj"
 
 
