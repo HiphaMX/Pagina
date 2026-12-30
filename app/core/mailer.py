@@ -3936,6 +3936,139 @@ async def send_epizentro_sentinel_alert_team(reg, violation_details: dict, level
         logger.error(f"[EPIZENTRO] Error enviando alerta de centinela al equipo: {e}")
         return False
 
+async def send_tukipa_notification_team(form_data):
+    """
+    Envía notificación por correo a los dueños de Tukipa Fitness ante un nuevo lead / sesión muestra.
+    Utiliza _prepare_project_email con fallback seguro al SMTP general de la agencia Hipha.
+    """
+    to_email = settings.TUKIPA_NOTIFICATION_EMAIL or "abel.medher87@gmail.com, tukipafitness@gmail.com"
+    cc_email = settings.TUKIPA_CC_EMAIL or "hola@hipha.mx"
+    from_email = settings.TUKIPA_EMAILS_FROM_EMAIL or "hola@tukipafitness.com"
+
+    nombre = getattr(form_data, "nombre", "") or "Prospecto"
+    telefono = getattr(form_data, "telefono", "") or "No proporcionado"
+    email = getattr(form_data, "email", "") or "No proporcionado"
+    turno_plan = getattr(form_data, "turno_plan", "") or "Turno por definir"
+    nivel = getattr(form_data, "nivel", "") or "No especificado"
+    mensaje = getattr(form_data, "mensaje", "") or ""
+
+    telefono_clean = "".join(filter(str.isdigit, telefono))
+    if telefono_clean.startswith("52") and len(telefono_clean) > 10:
+        telefono_clean = telefono_clean[2:]
+
+    mensaje_row_html = ""
+    if mensaje.strip():
+        mensaje_row_html = f"""
+                    <tr style="border-bottom: 1px solid #1f2937;">
+                        <td style="padding: 10px 0; font-weight: bold; color: #00c49f; vertical-align: top;">Mensaje:</td>
+                        <td style="padding: 10px 0; color: #f1f5f9; line-height: 1.5;">{mensaje}</td>
+                    </tr>"""
+
+    wa_cta_html = ""
+    if len(telefono_clean) >= 10:
+        wa_cta_html = f"""
+                <div style="text-align: center; margin: 28px 0 8px 0;">
+                    <a href="https://wa.me/52{telefono_clean}?text=Hola%20{nombre},%20te%20saludamos%20de%20Tukipa%20Fitness%20sobre%20tu%20solicitud%20de%20sesi%C3%B3n%20muestra."
+                       style="background: linear-gradient(135deg, #00aaad, #00c49f); color: #080b0f; text-decoration: none; padding: 12px 26px; border-radius: 8px; font-weight: 800; font-size: 14px; display: inline-block; letter-spacing: 0.4px;">
+                        💬 Contactar al Prospecto por WhatsApp
+                    </a>
+                </div>"""
+
+    html_content = f"""
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Nuevo Prospecto · Tukipa Fitness</title>
+    </head>
+    <body style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #080b0f; color: #f1f5f9; padding: 24px 0; margin: 0;">
+        <div style="max-width: 600px; margin: 0 auto; background: #10141c; border-radius: 12px; border: 1px solid #1e293b; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.45);">
+            <div style="background: linear-gradient(135deg, #080b0f 0%, #0f172a 100%); padding: 28px 24px; border-bottom: 2px solid #00aaad; text-align: center;">
+                <h1 style="color: #ffffff; font-size: 22px; font-weight: 800; letter-spacing: 2px; margin: 0; text-transform: uppercase;">TUKIPA FITNESS</h1>
+                <p style="color: #00c49f; font-size: 12px; margin: 6px 0 0 0; letter-spacing: 1px; text-transform: uppercase;">Nuevo Lead desde tukipafitness.com</p>
+            </div>
+
+            <div style="padding: 28px 24px;">
+                <h2 style="color: #ffffff; font-size: 17px; margin-top: 0; font-weight: 700; border-left: 3px solid #00aaad; padding-left: 10px;">
+                    Nueva Solicitud de Sesión Muestra / Información
+                </h2>
+                <p style="color: #94a3b8; font-size: 14px; line-height: 1.5;">
+                    Se ha recibido un nuevo registro en <strong style="color: #ffffff;">www.tukipafitness.com</strong>:
+                </p>
+
+                <table style="width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px;">
+                    <tr style="border-bottom: 1px solid #1f2937;">
+                        <td style="padding: 10px 0; font-weight: bold; color: #00c49f; width: 38%;">Nombre:</td>
+                        <td style="padding: 10px 0; color: #f1f5f9;">{nombre}</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #1f2937;">
+                        <td style="padding: 10px 0; font-weight: bold; color: #00c49f;">Teléfono:</td>
+                        <td style="padding: 10px 0; color: #f1f5f9;"><a href="tel:{telefono}" style="color: #f1f5f9; text-decoration: none;">{telefono}</a></td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #1f2937;">
+                        <td style="padding: 10px 0; font-weight: bold; color: #00c49f;">Correo:</td>
+                        <td style="padding: 10px 0; color: #f1f5f9;">{email}</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #1f2937;">
+                        <td style="padding: 10px 0; font-weight: bold; color: #00c49f;">Turno o Plan:</td>
+                        <td style="padding: 10px 0; color: #f1f5f9;">{turno_plan}</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #1f2937;">
+                        <td style="padding: 10px 0; font-weight: bold; color: #00c49f;">Nivel:</td>
+                        <td style="padding: 10px 0; color: #f1f5f9;">{nivel}</td>
+                    </tr>{mensaje_row_html}
+                </table>
+                {wa_cta_html}
+            </div>
+
+            <div style="background: #080b0f; padding: 14px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #1e293b;">
+                Notificación Automática · Tukipa Fitness · Desarrollado por Hipha
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+
+    message, smtp_host, smtp_port, smtp_user, smtp_password = _prepare_project_email(
+        project_prefix="TUKIPA",
+        from_name=settings.TUKIPA_EMAILS_FROM_NAME or "Tukipa Fitness",
+        from_email=from_email,
+        to_email=to_email,
+        subject=f"🏋️‍♂️ Nuevo Lead Tukipa Fitness: {nombre} ({turno_plan})",
+        html_content=html_content,
+        domain="tukipafitness.com",
+    )
+
+    if cc_email:
+        message["Cc"] = cc_email
+
+    if email and "@" in email:
+        if "Reply-To" in message:
+            del message["Reply-To"]
+        message["Reply-To"] = email
+
+    if not smtp_host or not smtp_user:
+        logger.error(
+            f"[TUKIPA SMTP NO CONFIGURADO] Lead: nombre={nombre} | telefono={telefono} | "
+            f"email={email} | turno_plan={turno_plan} | nivel={nivel}"
+        )
+        return False
+
+    try:
+        await _send_smtp(
+            message,
+            smtp_host=smtp_host,
+            smtp_port=smtp_port,
+            smtp_user=smtp_user,
+            smtp_password=smtp_password,
+        )
+        logger.info(f"[TUKIPA] Notificación de lead enviada correctamente a {to_email}")
+        return True
+    except Exception as e:
+        logger.error(f"[TUKIPA] Error al enviar notificación de lead: {str(e)}")
+        return False
+
+
 
 
 

@@ -84,8 +84,7 @@
       "@type": "AggregateRating",
       "ratingValue": "5.0",
       "reviewCount": "3"
-    },
-    "telephone": "+523336762545"
+    }
   }
   </script>
 </head>
@@ -122,13 +121,13 @@
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
         </button>
 
-        <!-- En móvil: acceso directo a Panel Box y WhatsApp -->
+        <!-- En móvil: acceso directo a Panel Box y Contacto -->
         <a href="dashboard/index.html" data-panel-box class="sm:hidden px-2 py-1 rounded-lg bg-tukipa-turq/20 border border-tukipa-turq/40 text-tukipa-turqLight text-[11px] font-tech font-bold uppercase tracking-wider flex items-center gap-1">
           <span class="w-1.5 h-1.5 rounded-full bg-tukipa-turq animate-pulse"></span>Panel
         </a>
-        <a href="https://wa.me/523336762545?text=Hola%20Tukipa%20Fitness,%20quiero%20conocer%20sus%20instalaciones" target="_blank" rel="noopener" class="sm:hidden px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300 text-[11px] font-tech font-bold uppercase tracking-wider">
-          WhatsApp
-        </a>
+        <button type="button" data-open-booking class="sm:hidden px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300 text-[11px] font-tech font-bold uppercase tracking-wider">
+          Contacto
+        </button>
       </div>
 
     </div>
@@ -784,12 +783,9 @@
   </footer>
 
   <!-- ========================================================================
-       STICKY MÓVIL DIRECTO A WHATSAPP
+       STICKY MÓVIL DE RESERVA
        ======================================================================== -->
   <div class="md:hidden fixed bottom-0 inset-x-0 z-40 p-3 bg-tukipa-deep/95 backdrop-blur-lg border-t border-white/10 flex items-center gap-2">
-    <a href="https://wa.me/523336762545?text=Hola%20Tukipa%20Fitness,%20quiero%20conocer%20sus%20instalaciones" target="_blank" rel="noopener" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
-    </a>
     <button data-open-booking class="btn-primary flex-1 py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider text-center flex items-center justify-center gap-2">
       <span>Agendar Sesión Muestra</span>
     </button>
@@ -808,13 +804,26 @@
       <div class="space-y-1 mb-5">
         <div class="capsule-pill !py-0.5 !px-3 !text-[10px]">SESIÓN DE CORTESÍA</div>
         <h3 class="font-display text-xl font-black uppercase text-white mt-2">Agendar Sesión Muestra</h3>
-        <p class="text-xs text-slate-300">Te enviaremos los horarios exactos por WhatsApp:</p>
+        <p class="text-xs text-slate-300">Déjanos tus datos y nuestro equipo se pondrá en contacto contigo:</p>
       </div>
 
       <form id="booking-form" class="space-y-3.5">
+        <input type="text" id="booking-honeypot" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+
         <div>
           <label for="booking-name" class="block text-[11px] font-tech font-bold text-slate-300 uppercase tracking-wider mb-1">Nombre</label>
           <input type="text" id="booking-name" required placeholder="Tu nombre completo" class="w-full px-3.5 py-2.5 rounded-xl bg-tukipa-deep border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-tukipa-turq text-xs">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="booking-phone" class="block text-[11px] font-tech font-bold text-slate-300 uppercase tracking-wider mb-1">Teléfono</label>
+            <input type="tel" id="booking-phone" required placeholder="Ej. 33 1234 5678" class="w-full px-3.5 py-2.5 rounded-xl bg-tukipa-deep border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-tukipa-turq text-xs">
+          </div>
+          <div>
+            <label for="booking-email" class="block text-[11px] font-tech font-bold text-slate-300 uppercase tracking-wider mb-1">Correo (opcional)</label>
+            <input type="email" id="booking-email" placeholder="tu@correo.com" class="w-full px-3.5 py-2.5 rounded-xl bg-tukipa-deep border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-tukipa-turq text-xs">
+          </div>
         </div>
 
         <div>
@@ -840,10 +849,12 @@
           </select>
         </div>
 
+        <div id="booking-feedback" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"></div>
+
         <div class="pt-2">
-          <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
-            <span>Enviar por WhatsApp</span>
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+          <button type="submit" id="booking-submit-btn" class="btn-primary w-full py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+            <span>Enviar Solicitud</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
           </button>
         </div>
       </form>

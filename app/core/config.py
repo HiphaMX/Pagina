@@ -181,6 +181,16 @@ class Settings(BaseSettings):
     EPIZENTRO_CC_EMAIL: str = "hola@hipha.mx"
     EPIZENTRO_RECAPTCHA_SECRET_KEY: str = ""
 
+    # TUKIPA FITNESS Specific SMTP settings (Fallback automático al SMTP de Hipha vía _prepare_project_email)
+    TUKIPA_SMTP_HOST: str = ""
+    TUKIPA_SMTP_PORT: Union[int, str] = 587
+    TUKIPA_SMTP_USER: str = ""
+    TUKIPA_SMTP_PASSWORD: str = ""
+    TUKIPA_EMAILS_FROM_EMAIL: str = "hola@tukipafitness.com"
+    TUKIPA_EMAILS_FROM_NAME: str = "Tukipa Fitness"
+    TUKIPA_NOTIFICATION_EMAIL: str = "abel.medher87@gmail.com, tukipafitness@gmail.com"
+    TUKIPA_CC_EMAIL: str = "hola@hipha.mx"
+
     GOOGLE_PLACES_API_KEY: str = ""
 
     # RECONCILIATION Specific Settings (Multi-Entity)

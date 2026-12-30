@@ -1,6 +1,6 @@
 /**
  * Tukipa Fitness · Lógica Interactiva y Dinámica
- * Gestión de Horarios en Vivo, Mapa Interactivo y Reserva Directa a WhatsApp
+ * Gestión de Horarios en Vivo, Mapa Interactivo y Registro de Sesión Muestra
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -141,17 +141,34 @@ function initScheduleStatus() {
 }
 
 /* ==========================================================================
-   2. Modal de Reserva y Envío Directo a WhatsApp
+   2. Modal de Reserva y Envío de Lead por Correo (API Hipha)
    ========================================================================== */
 function initBookingModal() {
   const modal = document.getElementById('booking-modal');
   const openButtons = document.querySelectorAll('[data-open-booking]');
   const closeButtons = document.querySelectorAll('[data-close-booking]');
   const form = document.getElementById('booking-form');
+  const feedback = document.getElementById('booking-feedback');
+  const submitBtn = document.getElementById('booking-submit-btn');
 
   if (!modal) return;
 
+  function resetFeedback() {
+    if (!feedback) return;
+    feedback.className = 'hidden rounded-xl px-3.5 py-2.5 text-xs font-medium';
+    feedback.textContent = '';
+  }
+
+  function showFeedback(message, isError = false) {
+    if (!feedback) return;
+    feedback.className = isError
+      ? 'rounded-xl px-3.5 py-2.5 text-xs font-medium bg-rose-500/15 border border-rose-500/40 text-rose-200'
+      : 'rounded-xl px-3.5 py-2.5 text-xs font-medium bg-emerald-500/15 border border-emerald-500/40 text-emerald-200';
+    feedback.textContent = message;
+  }
+
   function openModal(defaultShift) {
+    resetFeedback();
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     document.body.style.overflow = 'hidden';
@@ -160,7 +177,6 @@ function initBookingModal() {
       const select = document.getElementById('booking-shift');
       if (select) select.value = defaultShift;
     }
-    // Focus en nombre
     const nameInput = document.getElementById('booking-name');
     if (nameInput) setTimeout(() => nameInput.focus(), 100);
   }
@@ -195,20 +211,54 @@ function initBookingModal() {
     }
   });
 
-  // Envío del formulario hacia WhatsApp
+  // Envío del formulario al backend de notificaciones vía Hipha
   if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name = document.getElementById('booking-name')?.value.trim() || 'Atleta';
-      const shift = document.getElementById('booking-shift')?.value || 'Turno por definir';
-      const experience = document.getElementById('booking-exp')?.value || 'Primera vez';
+      resetFeedback();
 
-      const phone = '523336762545';
-      const msg = `¡Hola Tukipa Fitness! 🏋️‍♂️⚡\n\nMi nombre es *${name}* y quiero agendar mi primera sesión muestra sin costo en sus instalaciones de Calz. Juan Pablo II.\n\n• *Turno preferido:* ${shift}\n• *Nivel o experiencia:* ${experience}\n\n¿Me podrían confirmar disponibilidad para esta semana? ¡Muchas gracias!`;
+      const nombre = document.getElementById('booking-name')?.value.trim() || '';
+      const telefono = document.getElementById('booking-phone')?.value.trim() || '';
+      const email = document.getElementById('booking-email')?.value.trim() || '';
+      const turno_plan = document.getElementById('booking-shift')?.value || 'Turno por definir';
+      const nivel = document.getElementById('booking-exp')?.value || 'Principiante';
+      const honeypot = document.getElementById('booking-honeypot')?.value || '';
 
-      const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-      closeModal();
+      if (!nombre || !telefono) {
+        showFeedback('Por favor ingresa tu nombre y teléfono.', true);
+        return;
+      }
+
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>Enviando solicitud...</span>';
+      }
+
+      try {
+        const res = await fetch('/api/contact/tukipa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nombre, telefono, email, turno_plan, nivel, honeypot })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || 'No pudimos enviar tu solicitud. Intenta de nuevo.');
+        }
+
+        showFeedback(data.message || '¡Solicitud recibida! El equipo de Tukipa Fitness se pondrá en contacto contigo.');
+        form.reset();
+        setTimeout(() => {
+          closeModal();
+        }, 2400);
+      } catch (err) {
+        showFeedback(err.message || 'Ocurrió un error al enviar tu solicitud. Intenta de nuevo.', true);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
+      }
     });
   }
 }
