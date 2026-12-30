@@ -2500,6 +2500,15 @@ function downloadFile(content, fileName, mimeType) {
 /* ==========================================================================
    GOOGLE SHEETS SYNC + PUNTO DE VENTA (POS CON INVENTARIO BLOQUEADO)
    ========================================================================== */
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const DEFAULT_SAMPLE_INVENTORY = [
   { sku: 'SUE-01', name: 'Electrolit 625 ml (Sabor varios)', category: 'Sueros', price: 32, stock: 24 },
   { sku: 'SUE-02', name: 'Agua Natural 1 L', category: 'Sueros', price: 20, stock: 30 },
@@ -2730,7 +2739,7 @@ function initPosModule() {
   if (btnRefresh) {
     btnRefresh.addEventListener('click', async () => {
       await fetchStateFromGoogleSheets(false);
-      if (typeof showToast === 'function') showToast('Inventario actualizado.');
+      if (typeof showToastNotification === 'function') showToastNotification('Inventario actualizado desde Google Sheets.', '🔄');
     });
   }
 
@@ -2818,7 +2827,7 @@ function addProductToPosCart(sku) {
   const existing = posState.cart.find(c => c.sku === sku);
   if (existing) {
     if (existing.qty >= Number(prod.stock)) {
-      if (typeof showToast === 'function') showToast(`Stock máximo disponible alcanzado para ${prod.name}.`);
+      if (typeof showToastNotification === 'function') showToastNotification(`Stock máximo disponible alcanzado para ${prod.name}.`, '⚠️');
       return;
     }
     existing.qty += 1;
@@ -2997,8 +3006,8 @@ async function handleRegisterPosSale() {
     if (notesInput) notesInput.value = '';
 
     renderPosAll();
-    if (typeof showToast === 'function') {
-      showToast('✅ Venta registrada y stock descontado correctamente.');
+    if (typeof showToastNotification === 'function') {
+      showToastNotification('Venta registrada y stock descontado correctamente.', '🛒');
     }
   } catch (err) {
     alert(err.message || 'Error al registrar la venta.');
