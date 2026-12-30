@@ -2396,20 +2396,7 @@ function initModals() {
     });
   }
 
-  const btnQuickExportCSV = document.getElementById('btnQuickExportCSV');
-  if (btnQuickExportCSV) {
-    btnQuickExportCSV.addEventListener('click', () => {
-      exportAttendanceReportCSV();
-    });
-  }
-
-  const btnExportReportCSV = document.getElementById('btnExportReportCSV');
-  if (btnExportReportCSV) {
-    btnExportReportCSV.addEventListener('click', () => {
-      const dateInp = document.getElementById('reportDateInput');
-      exportAttendanceReportCSV(dateInp ? dateInp.value : null);
-    });
-  }
+  // Exportación CSV deshabilitada por seguridad de datos de socios (solo disponible en Google Sheets para dueños)
 
   const btnPrintReport = document.getElementById('btnPrintReport');
   if (btnPrintReport) {
@@ -2465,25 +2452,7 @@ function initEventListeners() {
   if (athleteSearch) athleteSearch.addEventListener('input', renderAthletes);
   if (athleteFilter) athleteFilter.addEventListener('change', renderAthletes);
 
-  // Exportar Atletas a CSV
-  const btnExportAthletes = document.getElementById('btnExportAthletes');
-  if (btnExportAthletes) {
-    btnExportAthletes.addEventListener('click', () => {
-      let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
-      athletes = normalizeAthletesData(athletes);
-      let csv = 'ID,Nombre,Telefono,Plan,Origen,Fecha_Ingreso,Forma_Pago,Estado\n';
-      athletes.forEach(a => {
-        const jDate = a.joinDate || a.renewDate || '2026-10-01';
-        const pMethod = a.paymentMethod || 'Transferencia';
-        const aOrigin = a.origin || 'Instagram';
-        let st = 'Al Corriente';
-        if (a.status === 'recargo' || a.status === 'vencida') st = 'Con Recargo +$200';
-        else if (a.status === 'periodo_activo' || a.status === 'por_vencer') st = 'Periodo de pago Activo';
-        csv += `"${a.id}","${a.name}","${a.phone}","${a.plan}","${aOrigin}","${jDate}","${pMethod}","${st}"\n`;
-      });
-      downloadFile(csv, 'membresias_activas_tukipa.csv', 'text/csv');
-    });
-  }
+  // Exportación CSV de socios deshabilitada por seguridad (solo dueños vía Google Sheets)
 }
 
 function downloadFile(content, fileName, mimeType) {
