@@ -2765,8 +2765,31 @@ function initPosModule() {
   }
 
   const cashInput = document.getElementById('posCashGiven');
+  const cashPresets = document.getElementById('posCashPresets');
   if (cashInput) {
-    cashInput.addEventListener('input', updatePosChangeDisplay);
+    cashInput.addEventListener('input', () => {
+      if (cashPresets) {
+        cashPresets.querySelectorAll('.pos-bill-btn').forEach(b => b.classList.remove('active'));
+      }
+      updatePosChangeDisplay();
+    });
+  }
+
+  if (cashPresets && cashInput) {
+    cashPresets.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pos-bill-btn');
+      if (!btn) return;
+      const val = btn.getAttribute('data-cash-val');
+      const total = getPosCartTotal();
+      if (val === 'exact') {
+        cashInput.value = total > 0 ? String(total) : '';
+      } else {
+        cashInput.value = val;
+      }
+      cashPresets.querySelectorAll('.pos-bill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updatePosChangeDisplay();
+    });
   }
 
   const btnClear = document.getElementById('btnClearPosCart');
@@ -3058,6 +3081,7 @@ async function handleRegisterPosSale() {
     const notesInput = document.getElementById('posSaleNotes');
     if (cashInput) cashInput.value = '';
     if (notesInput) notesInput.value = '';
+    document.querySelectorAll('#posCashPresets .pos-bill-btn').forEach(b => b.classList.remove('active'));
 
     renderPosAll();
     if (typeof showToastNotification === 'function') {

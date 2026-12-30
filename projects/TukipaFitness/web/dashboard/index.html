@@ -517,7 +517,15 @@
 
               <div class="form-group" id="posCashGivenWrap">
                 <label class="form-label" for="posCashGiven">Efectivo Recibido ($ MXN · opcional)</label>
-                <input type="number" id="posCashGiven" class="form-input" min="0" step="1" placeholder="Ej. 100">
+                <div class="pos-cash-presets" id="posCashPresets">
+                  <button type="button" class="pos-bill-btn" data-cash-val="exact">Exacto</button>
+                  <button type="button" class="pos-bill-btn" data-cash-val="20">$20</button>
+                  <button type="button" class="pos-bill-btn" data-cash-val="50">$50</button>
+                  <button type="button" class="pos-bill-btn" data-cash-val="100">$100</button>
+                  <button type="button" class="pos-bill-btn" data-cash-val="200">$200</button>
+                  <button type="button" class="pos-bill-btn" data-cash-val="500">$500</button>
+                </div>
+                <input type="number" id="posCashGiven" class="form-input" min="0" step="1" placeholder="O escribe otro monto (ej. 150)">
                 <div class="pos-change-row hidden" id="posChangeRow">
                   <span>Cambio a entregar:</span>
                   <strong id="posChangeAmount">$0.00</strong>
