@@ -28,6 +28,7 @@
   
   <!-- CSS del Dashboard -->
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
 <body>
 
@@ -965,6 +966,34 @@
             </tbody>
           </table>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: CREDENCIAL DIGITAL QR DEL SOCIO (DESCARGA PNG + LINK)
+       ======================================================================== -->
+  <div id="modalAthleteQrCard" class="dash-modal hidden">
+    <div class="dash-modal-card" style="max-width: 440px; text-align: center;">
+      <div class="modal-header" style="text-align: left;">
+        <div>
+          <h4 class="modal-title font-display">🪪 Credencial Digital QR</h4>
+          <p id="qrModalSubtitle" style="font-size: 0.76rem; color: var(--text-dim); margin-top: 0.15rem;">Lista para descargar en PNG o compartir enlace</p>
+        </div>
+        <button type="button" class="btn-close-modal" data-close-modal>&times;</button>
+      </div>
+
+      <div style="margin: 1rem auto; max-width: 310px;">
+        <canvas id="qrCredentialCanvas" width="900" height="1350" style="width: 100%; height: auto; border-radius: 18px; border: 1px solid rgba(0, 196, 159, 0.35); box-shadow: 0 18px 40px -12px rgba(0,0,0,0.75); display: block;"></canvas>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1rem;">
+        <button type="button" class="btn-primary" id="btnDownloadQrPng" style="width: 100%; justify-content: center; padding: 0.85rem;">
+          <span>⬇️ Descargar Credencial (PNG)</span>
+        </button>
+        <button type="button" class="btn-secondary" id="btnCopyQrPassUrl" style="width: 100%; justify-content: center; padding: 0.75rem;">
+          <span>🔗 Copiar Link del Pase Digital</span>
+        </button>
       </div>
     </div>
   </div>

@@ -882,14 +882,67 @@
       "dest": "/projects/TukipaFitness/web/assets/$1"
     },
     {
-      "src": "/(reglamento|index)(\\.html|)",
+      "src": "/pase",
       "has": [
         {
           "type": "host",
           "value": "^(www\\.)?tukipafitness\\.com$"
         }
       ],
-      "dest": "/projects/TukipaFitness/web/$1.html"
+      "status": 308,
+      "headers": {
+        "Location": "/pase/"
+      }
+    },
+    {
+      "src": "/pase/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "dest": "/projects/TukipaFitness/web/pase/index.html"
+    },
+    {
+      "src": "/pase/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "dest": "/projects/TukipaFitness/web/pase/$1"
+    },
+    {
+      "src": "/reglamento/?",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "dest": "/projects/TukipaFitness/web/reglamento.html"
+    },
+    {
+      "src": "/reglamento\\.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "dest": "/projects/TukipaFitness/web/reglamento.html"
+    },
+    {
+      "src": "/index\\.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "dest": "/projects/TukipaFitness/web/index.html"
     },
     {
       "src": "/(style\\.css|app\\.js)",

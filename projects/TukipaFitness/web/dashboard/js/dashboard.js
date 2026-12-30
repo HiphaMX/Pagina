@@ -1882,6 +1882,9 @@ function renderAthletes() {
       <td>
         <div style="display: flex; align-items: center; gap: 0.4rem;">
           ${paymentButtonHtml}
+          <button type="button" class="action-btn-sm" onclick="openAthleteQrModal('${a.id}')" title="Generar Credencial Digital QR (PNG / Link)" style="background: rgba(0, 170, 173, 0.14); color: #5eead4; border: 1px solid rgba(0, 196, 159, 0.35); padding: 0.45rem 0.65rem; border-radius: 6px; cursor: pointer; font-size: 0.76rem; font-weight: 700; line-height: 1; white-space: nowrap;">
+            <span>🪪 QR</span>
+          </button>
           <button type="button" class="action-btn-sm delete" onclick="deleteAthlete('${a.id}')" title="Eliminar socio del padrón" style="background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.45rem 0.65rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; line-height: 1;">
             <span>✕</span>
           </button>
@@ -3122,3 +3125,234 @@ function renderPosSalesSummaryAndHistory() {
     `;
   }).join('');
 }
+
+/* ==========================================================================
+   CREDENCIAL DIGITAL QR POR SOCIO (LOGO + NOMBRE + CÓDIGO + QR · PNG + URL)
+   ========================================================================== */
+let activeQrCredentialData = null;
+
+function generateAthleteQrToken(athleteId) {
+  const cleanId = String(athleteId || 'AT00').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  const suffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+  return `TKP-${cleanId}-${suffix}`;
+}
+
+function ensureAthleteQrToken(athleteId) {
+  const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+  const idx = athletes.findIndex(a => a.id === athleteId);
+  if (idx === -1) return null;
+  if (!athletes[idx].qrToken) {
+    athletes[idx].qrToken = generateAthleteQrToken(athletes[idx].id);
+    localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(athletes));
+    if (typeof scheduleSheetsSync === 'function') scheduleSheetsSync();
+  }
+  return athletes[idx];
+}
+
+function drawQrRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapQrCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = String(text || '').trim().split(/\s+/);
+  let line = '';
+  const lines = [];
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line ? `${line} ${words[n]}` : words[n];
+    if (ctx.measureText(testLine).width > maxWidth && line) {
+      lines.push(line);
+      line = words[n];
+    } else {
+      line = testLine;
+    }
+  }
+  if (line) lines.push(line);
+  const startY = y - ((lines.length - 1) * lineHeight) / 2;
+  lines.forEach((l, i) => ctx.fillText(l, x, startY + i * lineHeight));
+}
+
+function renderAthleteQrCanvas(canvas, athlete) {
+  if (!canvas || typeof window.qrcode !== 'function') return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#070b10');
+  bg.addColorStop(0.5, '#0d1520');
+  bg.addColorStop(1, '#071217');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const glow = ctx.createRadialGradient(W / 2, 160, 20, W / 2, 160, 420);
+  glow.addColorStop(0, 'rgba(0, 196, 159, 0.22)');
+  glow.addColorStop(1, 'rgba(0, 196, 159, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  drawQrRoundedRect(ctx, 28, 28, W - 56, H - 56, 44);
+  ctx.strokeStyle = 'rgba(0, 196, 159, 0.38)';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  const accentGrad = ctx.createLinearGradient(120, 0, W - 120, 0);
+  accentGrad.addColorStop(0, 'rgba(0, 170, 173, 0)');
+  accentGrad.addColorStop(0.5, '#00c49f');
+  accentGrad.addColorStop(1, 'rgba(0, 170, 173, 0)');
+  ctx.fillStyle = accentGrad;
+  ctx.fillRect(120, 28, W - 240, 6);
+
+  // Etiqueta superior
+  drawQrRoundedRect(ctx, W / 2 - 190, 250, 380, 48, 24);
+  ctx.fillStyle = 'rgba(0, 170, 173, 0.14)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0, 196, 159, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#5eead4';
+  ctx.font = '800 22px Montserrat, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('CREDENCIAL DE ACCESO', W / 2, 274);
+
+  // Contenedor blanco puro para QR de máxima legibilidad
+  const qrBoxSize = 560;
+  const qrBoxX = (W - qrBoxSize) / 2;
+  const qrBoxY = 345;
+  drawQrRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 36);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+
+  const qr = window.qrcode(0, 'H');
+  qr.addData(athlete.qrToken);
+  qr.make();
+  const count = qr.getModuleCount();
+  const quietPad = 48;
+  const cellSize = Math.floor((qrBoxSize - quietPad * 2) / count);
+  const actualSize = cellSize * count;
+  const offsetX = qrBoxX + Math.floor((qrBoxSize - actualSize) / 2);
+  const offsetY = qrBoxY + Math.floor((qrBoxSize - actualSize) / 2);
+
+  ctx.fillStyle = '#080b0f';
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (qr.isDark(r, c)) {
+        ctx.fillRect(offsetX + c * cellSize, offsetY + r * cellSize, cellSize, cellSize);
+      }
+    }
+  }
+
+  // Nombre Completo (sin plan)
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 46px Montserrat, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  wrapQrCanvasText(ctx, (athlete.name || '').toUpperCase(), W / 2, 1020, W - 140, 56);
+
+  // Código del Socio
+  drawQrRoundedRect(ctx, W / 2 - 150, 1110, 300, 68, 18);
+  ctx.fillStyle = 'rgba(0, 170, 173, 0.16)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0, 196, 159, 0.55)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#5eead4';
+  ctx.font = '800 34px "JetBrains Mono", monospace';
+  ctx.fillText(athlete.code || athlete.id, W / 2, 1145);
+
+  // Pie legal discreto
+  ctx.fillStyle = '#64748b';
+  ctx.font = '600 20px Inter, sans-serif';
+  ctx.fillText('PERSONAL E INTRANSFERIBLE · TUKIPAFITNESS.COM', W / 2, 1265);
+
+  // Logotipo Tukipa Fitness
+  const logo = new Image();
+  logo.crossOrigin = 'anonymous';
+  logo.onload = () => {
+    const maxW = 340;
+    const maxH = 115;
+    const ratio = Math.min(maxW / logo.width, maxH / logo.height);
+    const lw = logo.width * ratio;
+    const lh = logo.height * ratio;
+    ctx.drawImage(logo, (W - lw) / 2, 92 + (maxH - lh) / 2, lw, lh);
+  };
+  logo.onerror = () => {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 48px Montserrat, sans-serif';
+    ctx.fillText('TUKIPA FITNESS', W / 2, 150);
+  };
+  logo.src = '../assets/logo_tukipa_clean.png';
+}
+
+window.openAthleteQrModal = function (athleteId) {
+  const athlete = ensureAthleteQrToken(athleteId);
+  if (!athlete) return;
+  activeQrCredentialData = athlete;
+
+  const modal = document.getElementById('modalAthleteQrCard');
+  const canvas = document.getElementById('qrCredentialCanvas');
+  const subtitle = document.getElementById('qrModalSubtitle');
+  if (!modal || !canvas) return;
+
+  if (subtitle) {
+    subtitle.textContent = `${athlete.code || athlete.id} · ${athlete.name}`;
+  }
+
+  renderAthleteQrCanvas(canvas, athlete);
+  modal.classList.remove('hidden');
+
+  const btnDownload = document.getElementById('btnDownloadQrPng');
+  if (btnDownload && !btnDownload.dataset.bound) {
+    btnDownload.dataset.bound = '1';
+    btnDownload.addEventListener('click', () => {
+      if (!activeQrCredentialData) return;
+      const c = document.getElementById('qrCredentialCanvas');
+      const link = document.createElement('a');
+      const safeName = (activeQrCredentialData.name || 'socio').toLowerCase().replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+      const code = activeQrCredentialData.code || activeQrCredentialData.id;
+      link.download = `credencial_tukipa_${code}_${safeName}.png`;
+      link.href = c.toDataURL('image/png');
+      link.click();
+      if (typeof showToastNotification === 'function') {
+        showToastNotification(`Credencial PNG descargada (${code}).`, '🪪');
+      }
+    });
+  }
+
+  const btnCopy = document.getElementById('btnCopyQrPassUrl');
+  if (btnCopy && !btnCopy.dataset.bound) {
+    btnCopy.dataset.bound = '1';
+    btnCopy.addEventListener('click', async () => {
+      if (!activeQrCredentialData) return;
+      const code = activeQrCredentialData.code || activeQrCredentialData.id;
+      const base = window.location.hostname.includes('tukipafitness.com')
+        ? 'https://www.tukipafitness.com/pase/'
+        : `${window.location.origin}${window.location.pathname.replace(/\/dashboard\/.*$/, '/pase/')}`;
+      const url = `${base}?c=${encodeURIComponent(code)}&n=${encodeURIComponent(activeQrCredentialData.name)}&q=${encodeURIComponent(activeQrCredentialData.qrToken)}`;
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch (e) {
+        const t = document.createElement('textarea');
+        t.value = url;
+        document.body.appendChild(t);
+        t.select();
+        document.execCommand('copy');
+        document.body.removeChild(t);
+      }
+      if (typeof showToastNotification === 'function') {
+        showToastNotification('Link del pase digital copiado al portapapeles.', '🔗');
+      }
+    });
+  }
+};

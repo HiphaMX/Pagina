@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Credencial Digital | Tukipa Fitness</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="../assets/logo_tukipa_clean.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #0d1f26 0%, #080b0f 65%);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+      gap: 1.25rem;
+    }
+    .pass-shell {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 24px;
+      box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.8), 0 0 36px -12px rgba(0, 170, 173, 0.4);
+      border: 1px solid rgba(0, 196, 159, 0.25);
+      display: block;
+    }
+    .btn-download {
+      width: 100%;
+      padding: 0.95rem 1.25rem;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #00aaad, #00c49f);
+      color: #061014;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .btn-download:hover { filter: brightness(1.06); }
+    .pass-note {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      text-align: center;
+      line-height: 1.45;
+      max-width: 340px;
+    }
+    .error-box {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fecdd3;
+      padding: 1.25rem;
+      border-radius: 16px;
+      text-align: center;
+      font-size: 0.88rem;
+      max-width: 360px;
+    }
+  </style>
+</head>
+<body>
+  <div class="pass-shell" id="passShell">
+    <canvas id="passCanvas" width="900" height="1350"></canvas>
+    <button type="button" class="btn-download" id="btnSavePng">
+      <span>⬇️ Guardar Credencial (PNG)</span>
+    </button>
+    <p class="pass-note">
+      Credencial personal e intransferible de acceso a Tukipa Fitness. Guárdala en tu galería para escanearla al ingresar al box.
+    </p>
+  </div>
+
+  <script>
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = String(text || '').trim().split(/\s+/);
+      let line = '';
+      const lines = [];
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line ? line + ' ' + words[n] : words[n];
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          lines.push(line);
+          line = words[n];
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) lines.push(line);
+      const startY = y - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((l, i) => ctx.fillText(l, x, startY + i * lineHeight));
+    }
+
+    function renderPassCard(canvas, { code, name, qrToken }) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#070b10');
+      bg.addColorStop(0.5, '#0d1520');
+      bg.addColorStop(1, '#071217');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const glow = ctx.createRadialGradient(W / 2, 160, 20, W / 2, 160, 420);
+      glow.addColorStop(0, 'rgba(0, 196, 159, 0.22)');
+      glow.addColorStop(1, 'rgba(0, 196, 159, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 44);
+      ctx.strokeStyle = 'rgba(0, 196, 159, 0.35)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      const accentGrad = ctx.createLinearGradient(120, 0, W - 120, 0);
+      accentGrad.addColorStop(0, 'rgba(0, 170, 173, 0)');
+      accentGrad.addColorStop(0.5, '#00c49f');
+      accentGrad.addColorStop(1, 'rgba(0, 170, 173, 0)');
+      ctx.fillStyle = accentGrad;
+      ctx.fillRect(120, 28, W - 240, 6);
+
+      // Etiqueta superior
+      drawRoundedRect(ctx, W / 2 - 190, 250, 380, 48, 24);
+      ctx.fillStyle = 'rgba(0, 170, 173, 0.14)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0, 196, 159, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#5eead4';
+      ctx.font = '800 22px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('CREDENCIAL DE ACCESO', W / 2, 274);
+
+      // Contenedor QR blanco puro
+      const qrBoxSize = 560;
+      const qrBoxX = (W - qrBoxSize) / 2;
+      const qrBoxY = 345;
+      drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 36);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      const qr = qrcode(0, 'H');
+      qr.addData(qrToken);
+      qr.make();
+      const count = qr.getModuleCount();
+      const quietPad = 48;
+      const cellSize = Math.floor((qrBoxSize - quietPad * 2) / count);
+      const actualSize = cellSize * count;
+      const offsetX = qrBoxX + Math.floor((qrBoxSize - actualSize) / 2);
+      const offsetY = qrBoxY + Math.floor((qrBoxSize - actualSize) / 2);
+
+      ctx.fillStyle = '#080b0f';
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(offsetX + c * cellSize, offsetY + r * cellSize, cellSize, cellSize);
+          }
+        }
+      }
+
+      // Nombre Completo
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 46px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      wrapText(ctx, name.toUpperCase(), W / 2, 1020, W - 140, 56);
+
+      // Código del Socio
+      drawRoundedRect(ctx, W / 2 - 150, 1110, 300, 68, 18);
+      ctx.fillStyle = 'rgba(0, 170, 173, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0, 196, 159, 0.55)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#5eead4';
+      ctx.font = '800 34px "JetBrains Mono", monospace';
+      ctx.fillText(code, W / 2, 1145);
+
+      // Pie discreto
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 20px Inter, sans-serif';
+      ctx.fillText('PERSONAL E INTRANSFERIBLE · TUKIPAFITNESS.COM', W / 2, 1265);
+
+      // Logotipo en encabezado
+      const logo = new Image();
+      logo.crossOrigin = 'anonymous';
+      logo.onload = () => {
+        const maxW = 340;
+        const maxH = 115;
+        const ratio = Math.min(maxW / logo.width, maxH / logo.height);
+        const lw = logo.width * ratio;
+        const lh = logo.height * ratio;
+        ctx.drawImage(logo, (W - lw) / 2, 92 + (maxH - lh) / 2, lw, lh);
+      };
+      logo.onerror = () => {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 48px Montserrat, sans-serif';
+        ctx.fillText('TUKIPA FITNESS', W / 2, 150);
+      };
+      logo.src = '../assets/logo_tukipa_clean.png';
+    }
+
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      const code = (params.get('c') || '').trim();
+      const name = (params.get('n') || '').trim();
+      const qrToken = (params.get('q') || '').trim();
+
+      if (!code || !name || !qrToken) {
+        document.getElementById('passShell').innerHTML =
+          '<div class="error-box"><strong>Credencial no válida</strong><br><br>Solicita tu pase digital oficial en recepción de Tukipa Fitness.</div>';
+        return;
+      }
+
+      const canvas = document.getElementById('passCanvas');
+      renderPassCard(canvas, { code, name, qrToken });
+
+      document.getElementById('btnSavePng').addEventListener('click', () => {
+        const link = document.createElement('a');
+        const safeName = name.toLowerCase().replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+        link.download = `credencial_tukipa_${code}_${safeName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    })();
+  </script>
+</body>
+</html>
