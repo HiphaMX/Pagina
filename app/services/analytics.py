@@ -29,6 +29,7 @@ CLIENTS = {
     "Valencia Servicios": "555402565",
     "Oncología Robótica": "558168081",
     "Epizentro": "563745142",
+    "Tukipa Fitness": "572010481",
 }
 
 def get_ga4_credentials():

@@ -145,7 +145,8 @@ def run_startup_db_seed():
                     {"name": "Oncología Robótica", "service_type": "complete", "billing_day": 10, "monthly_fee": 9500.0, "start_date": "2026-10-09", "contact_email": "citas@oncologiarobotica.com.mx", "contact_name": "Dra. Jacqueline H. Díaz Garza", "contact_phone": "33 1108 5716", "website_url": "https://oncologia-robotica.com", "ga4_property_id": "558168081"},
                     {"name": "Dr. Jairo Domínguez", "service_type": "complete", "billing_day": 18, "monthly_fee": 9000.0, "start_date": "2026-10-28", "contact_email": "r2urodominguez@hotmail.com"},
                     {"name": "IEER", "service_type": "complete", "billing_day": 1, "monthly_fee": 9500.0, "start_date": "2026-11-01", "contact_email": "lcid@ieer.com.mx"},
-                    {"name": "Epizentro", "service_type": "complete", "billing_day": 1, "monthly_fee": 0.0, "start_date": "2026-11-01", "contact_email": "contacto@hipha.mx", "website_url": "https://www.epizentro.com", "ga4_property_id": "563745142"}
+                    {"name": "Epizentro", "service_type": "complete", "billing_day": 1, "monthly_fee": 0.0, "start_date": "2026-11-01", "contact_email": "contacto@hipha.mx", "website_url": "https://www.epizentro.com", "ga4_property_id": "563745142"},
+                    {"name": "Tukipa Fitness", "service_type": "complete", "billing_day": 1, "monthly_fee": 0.0, "start_date": "2026-12-29", "contact_email": "tukipafitness@gmail.com", "contact_name": "Abel Medina / Tukipa Fitness", "website_url": "https://www.tukipafitness.com", "ga4_property_id": "572010481"}
                 ]
                 for ic in initial_clients:
                     db.add(AgencyClient(**ic))
@@ -197,6 +198,30 @@ def run_startup_db_seed():
                 elif not epiz.ga4_property_id or epiz.ga4_property_id != "563745142":
                     epiz.ga4_property_id = "563745142"
                     epiz.website_url = "https://www.epizentro.com"
+                    db.commit()
+
+                tukipa = db.query(AgencyClient).filter(AgencyClient.name.ilike("Tukipa%")).first()
+                if not tukipa:
+                    import datetime
+                    db.add(AgencyClient(
+                        name="Tukipa Fitness",
+                        contact_name="Abel Medina / Tukipa Fitness",
+                        contact_email="tukipafitness@gmail.com",
+                        service_type="complete",
+                        billing_period="monthly",
+                        billing_day=1,
+                        monthly_fee=0.0,
+                        start_date=datetime.date(2026, 12, 29),
+                        status="active",
+                        website_url="https://www.tukipafitness.com",
+                        ga4_property_id="572010481",
+                        notes="Centro de entrenamiento de fuerza funcional y rendimiento híbrido en Guadalajara"
+                    ))
+                    db.commit()
+                elif not tukipa.ga4_property_id:
+                    tukipa.ga4_property_id = "572010481"
+                    if not tukipa.website_url:
+                        tukipa.website_url = "https://www.tukipafitness.com"
                     db.commit()
         finally:
             db.close()

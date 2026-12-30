@@ -12,7 +12,34 @@ document.addEventListener('DOMContentLoaded', () => {
   initShiftSelector();
   initLightroomGallery();
   initPanelBoxLinks();
+  initAnalyticsEvents();
 });
+
+function trackGA4Event(eventName, params = {}) {
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', eventName, params);
+  }
+}
+
+function initAnalyticsEvents() {
+  // Eventos clave estándar de Hipha: whatsapp_click y phone_click (+ generate_lead en el formulario)
+  document.addEventListener('click', (e) => {
+    const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!link) return;
+    const href = (link.getAttribute('href') || '').trim();
+    if (/wa\.me|whatsapp\.com/i.test(href)) {
+      trackGA4Event('whatsapp_click', {
+        event_category: 'engagement',
+        event_label: href
+      });
+    } else if (/^tel:/i.test(href)) {
+      trackGA4Event('phone_click', {
+        event_category: 'engagement',
+        event_label: href
+      });
+    }
+  });
+}
 
 function initPanelBoxLinks() {
   document.querySelectorAll('[data-panel-box]').forEach(link => {
@@ -247,6 +274,11 @@ function initBookingModal() {
         }
 
         showFeedback(data.message || '¡Solicitud recibida! El equipo de Tukipa Fitness se pondrá en contacto contigo.');
+        trackGA4Event('generate_lead', {
+          event_category: 'conversion',
+          event_label: turno_plan,
+          value: 1
+        });
         form.reset();
         setTimeout(() => {
           closeModal();
