@@ -48,11 +48,20 @@
       </div>
       
       <h2 class="pin-lock-title font-display">Tukipa Fitness Box Manager</h2>
-      <p class="pin-lock-subtitle">Ingresa la contraseña autorizada para acceder al control de asistencia, clases prueba y membresías activas.</p>
+      <p class="pin-lock-subtitle">Selecciona tu cuenta e ingresa tu contraseña para iniciar turno en el panel operativo.</p>
       
       <form id="pinForm" class="pin-form">
+        <div class="pin-user-wrap">
+          <select id="dashboardUserSelect" class="pin-user-select" required>
+            <option value="johana">👤 Johana · Recepción 1</option>
+            <option value="pamela">👤 Pamela · Recepción 2</option>
+            <option value="diego">👤 Diego · Recepción 3</option>
+            <option value="direccion">👑 Abel Medina Hernández · Dirección</option>
+          </select>
+        </div>
+
         <div class="pin-password-wrap">
-          <input type="password" id="dashboardPasswordInput" class="pin-password-input" placeholder="Ingresa la contraseña" autocomplete="current-password" autofocus required>
+          <input type="password" id="dashboardPasswordInput" class="pin-password-input" placeholder="Ingresa tu contraseña" autocomplete="current-password" autofocus required>
           <button type="button" id="btnTogglePasswordVisibility" class="btn-toggle-pwd" title="Mostrar u ocultar contraseña">
             <svg id="eyeIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
@@ -97,8 +106,11 @@
             <div id="sheetsSyncBadge" class="sync-chip sync-local" title="Estado de sincronización con Google Sheets">
               <span>📋 Modo Local</span>
             </div>
-            <button type="button" class="btn-header-link" id="btnLockDashboard" title="Bloquear acceso al Box Manager">
-              <span>🔒 Bloquear</span>
+            <div id="activeUserChip" class="user-role-chip hidden" title="Usuario activo en turno">
+              <span>👤 Recepción</span>
+            </div>
+            <button type="button" class="btn-header-link" id="btnLockDashboard" title="Cerrar sesión o cambiar de turno">
+              <span>🔒 Cambiar Turno</span>
             </button>
             <a href="../index.html" class="btn-header-link" target="_blank" rel="noopener">
               <span>Ver Sitio Web</span>

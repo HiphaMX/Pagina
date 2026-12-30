@@ -182,6 +182,34 @@ body {
   line-height: 1.4;
 }
 
+.pin-user-wrap {
+  margin-bottom: 0.85rem;
+  width: 100%;
+}
+
+.pin-user-select {
+  width: 100%;
+  height: 50px;
+  border-radius: 0.85rem;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-deep);
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  padding: 0 1rem;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.pin-user-select:focus {
+  border-color: var(--turq);
+  box-shadow: 0 0 18px var(--turq-glow);
+  background: #0d121a;
+}
+
 .pin-password-wrap {
   position: relative;
   margin-bottom: 1.15rem;
@@ -2177,6 +2205,26 @@ body {
   border-color: rgba(244, 63, 94, 0.45);
   background: rgba(244, 63, 94, 0.12);
   color: #fda4af;
+}
+
+.user-role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.78rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border: 1px solid rgba(0, 170, 173, 0.4);
+  background: rgba(0, 170, 173, 0.12);
+  color: #5eead4;
+  white-space: nowrap;
+}
+
+.user-role-chip.is-director {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fde68a;
 }
 
 .pos-lock-banner {

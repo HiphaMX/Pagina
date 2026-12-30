@@ -6,6 +6,7 @@
 // Estado global y Claves de LocalStorage
 const STORAGE_KEYS = {
   AUTH: 'tukipa_dash_auth',
+  USER_SESSION: 'tukipa_dash_user',
   PROSPECTS: 'tukipa_dash_prospects',
   ATHLETES: 'tukipa_dash_athletes',
   ATTENDANCE: 'tukipa_dash_attendance',
@@ -17,7 +18,75 @@ const STORAGE_KEYS = {
   SALES: 'tukipa_dash_sales'
 };
 
-const DASHBOARD_PASSWORD = 'Tuk1P4F1tN35S'; // Contraseña de acceso al Dashboard Tukipa Fitness
+const DASHBOARD_PASSWORD = 'Tuk1P4F1tN35S'; // Clave maestra Dirección / API Sync
+
+// Control de Acceso en 2 Niveles (Nivel 1: Recepción sin eliminar socios | Nivel 2: Dirección acceso total)
+const DASHBOARD_USERS = {
+  johana: {
+    id: 'johana',
+    name: 'Johana',
+    roleLabel: 'Recepción 1',
+    level: 1,
+    password: 'Tuk1P4F17n3ss'
+  },
+  pamela: {
+    id: 'pamela',
+    name: 'Pamela',
+    roleLabel: 'Recepción 2',
+    level: 1,
+    password: 'tUKIp4Fitn355'
+  },
+  diego: {
+    id: 'diego',
+    name: 'Diego',
+    roleLabel: 'Recepción 3',
+    level: 1,
+    password: 'tuk1pA7itN3ss'
+  },
+  direccion: {
+    id: 'direccion',
+    name: 'Abel Medina Hernández',
+    roleLabel: 'Dirección',
+    level: 2,
+    password: DASHBOARD_PASSWORD
+  }
+};
+
+function getCurrentDashboardUser() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEYS.USER_SESSION);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.id && DASHBOARD_USERS[parsed.id]) {
+        return DASHBOARD_USERS[parsed.id];
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
+function isDirectorRole() {
+  const user = getCurrentDashboardUser();
+  return Boolean(user && user.level === 2);
+}
+
+function updateActiveUserUI() {
+  const chip = document.getElementById('activeUserChip');
+  const user = getCurrentDashboardUser();
+  if (chip) {
+    if (user) {
+      chip.classList.remove('hidden');
+      chip.classList.toggle('is-director', user.level === 2);
+      const icon = user.level === 2 ? '👑' : '👤';
+      chip.innerHTML = `<span>${icon} ${escapeHtml(user.name)} · ${escapeHtml(user.roleLabel)}</span>`;
+    } else {
+      chip.classList.add('hidden');
+    }
+  }
+  if (typeof renderPosStaffSelect === 'function') {
+    renderPosStaffSelect();
+  }
+}
 
 // Catálogo Oficial de Horarios de Clases de 1 Hora (Tukipa Box)
 const CLASS_SCHEDULES = [
@@ -466,21 +535,25 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ==========================================================================
-   1. SEGURIDAD Y AUTENTICACIÓN POR CONTRASEÑA
+   1. SEGURIDAD Y AUTENTICACIÓN EN 2 NIVELES (RECEPCIÓN / DIRECCIÓN)
    ========================================================================== */
 function initDashboardSecurity() {
   const overlay = document.getElementById('pinLockOverlay');
   const form = document.getElementById('pinForm');
+  const userSelect = document.getElementById('dashboardUserSelect');
   const pwdInput = document.getElementById('dashboardPasswordInput');
   const toggleEye = document.getElementById('btnTogglePasswordVisibility');
   const errorMsg = document.getElementById('pinErrorMessage');
   const lockBtn = document.getElementById('btnLockDashboard');
 
-  // Si no está desbloqueado explícitamente en la sesión actual, mostrar bloqueo
-  const isUnlocked = sessionStorage.getItem(STORAGE_KEYS.AUTH) === 'unlocked';
+  // Si no está desbloqueado con un usuario válido en la sesión actual, mostrar bloqueo
+  const isUnlocked = sessionStorage.getItem(STORAGE_KEYS.AUTH) === 'unlocked' && Boolean(getCurrentDashboardUser());
   if (isUnlocked && overlay) {
     overlay.classList.add('hidden');
+    updateActiveUserUI();
   } else if (overlay) {
+    sessionStorage.removeItem(STORAGE_KEYS.AUTH);
+    sessionStorage.removeItem(STORAGE_KEYS.USER_SESSION);
     overlay.classList.remove('hidden');
     if (pwdInput) {
       setTimeout(() => pwdInput.focus(), 150);
@@ -498,20 +571,34 @@ function initDashboardSecurity() {
     });
   }
 
-  // Validación de la contraseña de acceso
+  // Validación de usuario + contraseña
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      const selectedId = userSelect ? userSelect.value : 'direccion';
+      const userObj = DASHBOARD_USERS[selectedId];
       const entered = pwdInput ? pwdInput.value.trim() : '';
-      if (entered === DASHBOARD_PASSWORD) {
+
+      if (userObj && entered === userObj.password) {
         sessionStorage.setItem(STORAGE_KEYS.AUTH, 'unlocked');
+        sessionStorage.setItem(STORAGE_KEYS.USER_SESSION, JSON.stringify({
+          id: userObj.id,
+          name: userObj.name,
+          roleLabel: userObj.roleLabel,
+          level: userObj.level
+        }));
         if (overlay) overlay.classList.add('hidden');
         if (errorMsg) errorMsg.classList.add('hidden');
         if (pwdInput) pwdInput.value = '';
+        updateActiveUserUI();
+        if (typeof renderAll === 'function') renderAll();
+        if (typeof showToastNotification === 'function') {
+          showToastNotification(`Turno iniciado: ${userObj.name} (${userObj.roleLabel})`, userObj.level === 2 ? '👑' : '👤');
+        }
       } else {
         if (errorMsg) {
           errorMsg.classList.remove('hidden');
-          errorMsg.innerHTML = '<span>❌ Contraseña incorrecta. Verifica e intenta nuevamente.</span>';
+          errorMsg.innerHTML = '<span>❌ Contraseña incorrecta para el usuario seleccionado. Verifica e intenta nuevamente.</span>';
         }
         if (pwdInput) {
           pwdInput.value = '';
@@ -521,10 +608,12 @@ function initDashboardSecurity() {
     });
   }
 
-  // Botón para bloquear voluntariamente desde el header
+  // Botón para cambiar de turno / bloquear desde el header
   if (lockBtn) {
     lockBtn.addEventListener('click', () => {
       sessionStorage.setItem(STORAGE_KEYS.AUTH, 'locked');
+      sessionStorage.removeItem(STORAGE_KEYS.USER_SESSION);
+      updateActiveUserUI();
       if (overlay) {
         overlay.classList.remove('hidden');
         if (errorMsg) errorMsg.classList.add('hidden');
@@ -696,6 +785,10 @@ window.restoreDemoData = function() {
 };
 
 window.deleteAthlete = function(id) {
+  if (!isDirectorRole()) {
+    showToastNotification('Solo Dirección (Nivel 2) tiene permiso para eliminar socios del padrón.', '🔒');
+    return;
+  }
   let athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
   const athlete = athletes.find(a => a.id === id);
   const name = athlete ? athlete.name : id;
@@ -1885,9 +1978,9 @@ function renderAthletes() {
           <button type="button" class="action-btn-sm" onclick="openAthleteQrModal('${a.id}')" title="Generar Credencial Digital QR (PNG / Link)" style="background: rgba(0, 170, 173, 0.14); color: #5eead4; border: 1px solid rgba(0, 196, 159, 0.35); padding: 0.45rem 0.65rem; border-radius: 6px; cursor: pointer; font-size: 0.76rem; font-weight: 700; line-height: 1; white-space: nowrap;">
             <span>🪪 QR</span>
           </button>
-          <button type="button" class="action-btn-sm delete" onclick="deleteAthlete('${a.id}')" title="Eliminar socio del padrón" style="background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.45rem 0.65rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; line-height: 1;">
+          ${isDirectorRole() ? `<button type="button" class="action-btn-sm delete" onclick="deleteAthlete('${a.id}')" title="Eliminar socio del padrón (Solo Dirección)" style="background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.45rem 0.65rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; line-height: 1;">
             <span>✕</span>
-          </button>
+          </button>` : ''}
         </div>
       </td>
     `;
@@ -2483,7 +2576,10 @@ function escapeHtml(str) {
 }
 
 const DEFAULT_AUTHORIZED_STAFF = [
-  { name: 'Abel Medina Hernández', role: 'Dirección / Recepción' }
+  { name: 'Johana', role: 'Recepción 1' },
+  { name: 'Pamela', role: 'Recepción 2' },
+  { name: 'Diego', role: 'Recepción 3' },
+  { name: 'Abel Medina Hernández', role: 'Dirección' }
 ];
 
 const DEFAULT_SAMPLE_INVENTORY = [
@@ -2539,8 +2635,25 @@ function getPosAuthorizedStaff() {
 function renderPosStaffSelect() {
   const select = document.getElementById('posStaffName');
   if (!select) return;
+  const activeUser = getCurrentDashboardUser();
+
+  // Si está logueado un Recepcionista (Nivel 1), bloquear el campo a su cuenta logueada para trazabilidad exacta
+  if (activeUser && activeUser.level === 1) {
+    select.innerHTML = `<option value="${escapeHtml(activeUser.name)}">${escapeHtml(activeUser.name)} (${escapeHtml(activeUser.roleLabel)})</option>`;
+    select.value = activeUser.name;
+    select.disabled = true;
+    localStorage.setItem('tukipa_pos_last_staff', activeUser.name);
+    return;
+  }
+
+  // Nivel 2 (Dirección): preselecciona Dirección y permite elegir cualquier persona autorizada
+  select.disabled = false;
   const staffList = getPosAuthorizedStaff();
-  const saved = localStorage.getItem('tukipa_pos_last_staff') || '';
+  const names = staffList.map(s => s.name);
+  if (activeUser && !names.includes(activeUser.name)) {
+    staffList.unshift({ name: activeUser.name, role: activeUser.roleLabel });
+  }
+  const saved = (activeUser && activeUser.name) || localStorage.getItem('tukipa_pos_last_staff') || '';
   select.innerHTML = staffList
     .map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`)
     .join('');
