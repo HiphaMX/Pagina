@@ -2130,6 +2130,10 @@ body {
 /* ==========================================================================
    GOOGLE SHEETS SYNC BADGE & PUNTO DE VENTA (POS · INVENTARIO BLOQUEADO)
    ========================================================================== */
+.hidden {
+  display: none !important;
+}
+
 .sync-chip {
   display: inline-flex;
   align-items: center;
@@ -2224,6 +2228,10 @@ body {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.9rem;
   margin-bottom: 1.25rem;
+}
+
+.pos-summary-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .pos-summary-card {

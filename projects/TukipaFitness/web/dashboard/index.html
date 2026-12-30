@@ -445,7 +445,7 @@
         </div>
 
         <!-- Resumen de Corte de Caja POS (Hoy) -->
-        <div class="pos-summary-grid">
+        <div class="pos-summary-grid pos-summary-grid-3">
           <div class="pos-summary-card">
             <span class="pos-summary-label">Ventas Hoy (POS)</span>
             <strong class="pos-summary-val" id="posKpiTodayTotal">$0</strong>
@@ -460,11 +460,6 @@
             <span class="pos-summary-label">💳 Tarjeta</span>
             <strong class="pos-summary-val" id="posKpiCard">$0</strong>
             <span class="pos-summary-sub">Terminal punto de venta</span>
-          </div>
-          <div class="pos-summary-card">
-            <span class="pos-summary-label">🏦 Transferencia</span>
-            <strong class="pos-summary-val" id="posKpiTransfer">$0</strong>
-            <span class="pos-summary-sub">SPEI verificado</span>
           </div>
         </div>
 
@@ -503,18 +498,8 @@
 
             <div class="pos-cart-form">
               <div class="form-group">
-                <label class="form-label" for="posBuyerType">Cliente</label>
-                <select id="posBuyerType" class="form-select">
-                  <option value="publico">Público General / Visitante</option>
-                  <option value="socio">Socio Activo del Box</option>
-                </select>
-              </div>
-
-              <div class="form-group hidden" id="posAthleteSelectWrap">
-                <label class="form-label" for="posAthleteSelect">Seleccionar Socio</label>
-                <select id="posAthleteSelect" class="form-select">
-                  <!-- Inyectado por JS -->
-                </select>
+                <label class="form-label" for="posStaffName">Atendido por (Recepción) *</label>
+                <input type="text" id="posStaffName" class="form-input" required placeholder="Nombre de quien registra la venta">
               </div>
 
               <div class="form-group">
@@ -522,7 +507,6 @@
                 <select id="posPaymentMethod" class="form-select">
                   <option value="Efectivo">💵 Efectivo</option>
                   <option value="Tarjeta">💳 Tarjeta (Terminal)</option>
-                  <option value="Transferencia">🏦 Transferencia SPEI</option>
                 </select>
               </div>
 
@@ -564,7 +548,7 @@
                 <tr>
                   <th>Folio</th>
                   <th>Fecha / Hora</th>
-                  <th>Cliente</th>
+                  <th>Recepción (Atendió)</th>
                   <th>Detalle</th>
                   <th>Método</th>
                   <th>Total</th>

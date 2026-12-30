@@ -2697,16 +2697,12 @@ function initPosModule() {
     });
   }
 
-  const buyerType = document.getElementById('posBuyerType');
-  const athleteWrap = document.getElementById('posAthleteSelectWrap');
-  if (buyerType && athleteWrap) {
-    buyerType.addEventListener('change', () => {
-      if (buyerType.value === 'socio') {
-        populatePosAthletesSelect();
-        athleteWrap.classList.remove('hidden');
-      } else {
-        athleteWrap.classList.add('hidden');
-      }
+  const staffInput = document.getElementById('posStaffName');
+  if (staffInput) {
+    const savedStaff = localStorage.getItem('tukipa_pos_last_staff') || '';
+    if (savedStaff) staffInput.value = savedStaff;
+    staffInput.addEventListener('input', () => {
+      localStorage.setItem('tukipa_pos_last_staff', staffInput.value.trim());
     });
   }
 
@@ -2718,6 +2714,9 @@ function initPosModule() {
         cashWrap.classList.remove('hidden');
       } else {
         cashWrap.classList.add('hidden');
+        const cashInput = document.getElementById('posCashGiven');
+        if (cashInput) cashInput.value = '';
+        updatePosChangeDisplay();
       }
     });
   }
@@ -2928,11 +2927,22 @@ function updatePosChangeDisplay() {
 async function handleRegisterPosSale() {
   if (!posState.cart.length) return;
   const submitBtn = document.getElementById('btnRegisterPosSale');
-  const buyerType = document.getElementById('posBuyerType')?.value || 'publico';
-  const buyerName = buyerType === 'socio'
-    ? (document.getElementById('posAthleteSelect')?.value || 'Socio Activo')
-    : 'Público General';
-  const paymentMethod = document.getElementById('posPaymentMethod')?.value || 'Efectivo';
+  const staffInput = document.getElementById('posStaffName');
+  const staffName = staffInput ? staffInput.value.trim() : '';
+  if (!staffName) {
+    if (typeof showToastNotification === 'function') {
+      showToastNotification('Ingresa el nombre de la persona de recepción que realiza la venta.', '⚠️');
+    } else {
+      alert('Ingresa el nombre de la persona de recepción que realiza la venta.');
+    }
+    if (staffInput) staffInput.focus();
+    return;
+  }
+  localStorage.setItem('tukipa_pos_last_staff', staffName);
+
+  const buyerType = 'recepcion';
+  const buyerName = staffName;
+  const paymentMethod = document.getElementById('posPaymentMethod')?.value === 'Tarjeta' ? 'Tarjeta' : 'Efectivo';
   const notes = document.getElementById('posSaleNotes')?.value.trim() || '';
 
   const payload = {
@@ -3036,9 +3046,8 @@ function renderPosSalesSummaryAndHistory() {
       todayTotal += amt;
       todayCount += 1;
       const pm = (s.paymentMethod || '').toLowerCase();
-      if (pm.includes('efectivo')) cashTotal += amt;
-      else if (pm.includes('tarjeta')) cardTotal += amt;
-      else transferTotal += amt;
+      if (pm.includes('tarjeta')) cardTotal += amt;
+      else cashTotal += amt;
     }
   });
 
@@ -3048,7 +3057,6 @@ function renderPosSalesSummaryAndHistory() {
   setTxt('posKpiTodayCount', `${todayCount} ticket${todayCount === 1 ? '' : 's'} registrados`);
   setTxt('posKpiCash', `$${cashTotal.toLocaleString('es-MX')}`);
   setTxt('posKpiCard', `$${cardTotal.toLocaleString('es-MX')}`);
-  setTxt('posKpiTransfer', `$${transferTotal.toLocaleString('es-MX')}`);
 
   const tbody = document.getElementById('posSalesTableBody');
   if (!tbody) return;
