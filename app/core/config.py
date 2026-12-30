@@ -190,6 +190,9 @@ class Settings(BaseSettings):
     TUKIPA_EMAILS_FROM_NAME: str = "Tukipa Fitness"
     TUKIPA_NOTIFICATION_EMAIL: str = "abel.medher87@gmail.com, tukipafitness@gmail.com"
     TUKIPA_CC_EMAIL: str = "hola@hipha.mx"
+    TUKIPA_SHEETS_WEBAPP_URL: str = ""
+    TUKIPA_SHEETS_API_TOKEN: str = "TUKIPA_SHEETS_2026_SECRET_K9X4"
+    TUKIPA_DASHBOARD_PASSWORD: str = "Tuk1P4F1tN35S"
 
     GOOGLE_PLACES_API_KEY: str = ""
 

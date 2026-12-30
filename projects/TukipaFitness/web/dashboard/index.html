@@ -91,6 +91,9 @@
             <span class="pulse-dot"></span>
             <span>Calculando Turno en Vivo...</span>
           </div>
+          <div id="sheetsSyncBadge" class="sync-chip sync-local" title="Estado de sincronización con Google Sheets">
+            <span>📋 Modo Local</span>
+          </div>
           <button type="button" class="btn-header-link" id="btnLockDashboard" title="Bloquear acceso al Box Manager">
             <span>🔒 Bloquear</span>
           </button>
@@ -116,6 +119,10 @@
         <button type="button" class="tab-btn" data-tab="atletas">
           <span>👥 Membresías Activas</span>
           <span class="tab-badge" id="badgeAthletesCount">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="pos">
+          <span>🛒 Punto de Venta</span>
+          <span class="tab-badge" id="badgePosSalesCount">0</span>
         </button>
         <button type="button" class="tab-btn" data-tab="equipo">
           <span>🛠️ Bitácora Incidencias y Mantenimiento</span>
@@ -406,6 +413,168 @@
 
         <div class="gear-checklist" id="gearChecklistContainer">
           <!-- Inyectado por JS -->
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           PESTAÑA 5: PUNTO DE VENTA (POS) CON INVENTARIO BLOQUEADO PARA RECEPCIÓN
+           ====================================================================== -->
+      <section id="tab-pos" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title font-display">🛒 Punto de Venta (Recepción)</h3>
+            <p class="panel-subtitle">Registro rápido de sueros, snacks y merch. El stock se descuenta automáticamente en cada venta.</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn-secondary" id="btnRefreshPosInventory">
+              <span>🔄 Actualizar Inventario</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Aviso de Inventario Bloqueado (Solo Lectura para Recepción) -->
+        <div class="pos-lock-banner">
+          <div class="pos-lock-banner-left">
+            <span class="pos-lock-icon">🔒</span>
+            <div>
+              <strong>Inventario protegido (Solo Lectura)</strong>
+              <p>Recepción solo puede registrar ventas. Para agregar productos, cambiar precios o surtir stock, edita la pestaña <code>Inventario</code> directamente en Google Sheets.</p>
+            </div>
+          </div>
+          <span class="pos-lock-pill">Solo Dueños · Google Sheets</span>
+        </div>
+
+        <!-- Resumen de Corte de Caja POS (Hoy) -->
+        <div class="pos-summary-grid">
+          <div class="pos-summary-card">
+            <span class="pos-summary-label">Ventas Hoy (POS)</span>
+            <strong class="pos-summary-val" id="posKpiTodayTotal">$0</strong>
+            <span class="pos-summary-sub" id="posKpiTodayCount">0 tickets registrados</span>
+          </div>
+          <div class="pos-summary-card">
+            <span class="pos-summary-label">💵 Efectivo</span>
+            <strong class="pos-summary-val" id="posKpiCash">$0</strong>
+            <span class="pos-summary-sub">Caja recepción</span>
+          </div>
+          <div class="pos-summary-card">
+            <span class="pos-summary-label">💳 Tarjeta</span>
+            <strong class="pos-summary-val" id="posKpiCard">$0</strong>
+            <span class="pos-summary-sub">Terminal punto de venta</span>
+          </div>
+          <div class="pos-summary-card">
+            <span class="pos-summary-label">🏦 Transferencia</span>
+            <strong class="pos-summary-val" id="posKpiTransfer">$0</strong>
+            <span class="pos-summary-sub">SPEI verificado</span>
+          </div>
+        </div>
+
+        <!-- Layout Principal POS: Catálogo (Solo Lectura) + Carrito / Cobro -->
+        <div class="pos-main-grid">
+          <!-- Columna Izquierda: Catálogo Disponible -->
+          <div class="pos-catalog-panel">
+            <div class="pos-catalog-toolbar">
+              <div class="pos-cat-filters" id="posCategoryFilters">
+                <button type="button" class="pos-cat-btn active" data-pos-cat="all">Todos</button>
+                <button type="button" class="pos-cat-btn" data-pos-cat="Sueros">💧 Sueros</button>
+                <button type="button" class="pos-cat-btn" data-pos-cat="Snacks">⚡ Snacks</button>
+                <button type="button" class="pos-cat-btn" data-pos-cat="Merch">👕 Merch</button>
+              </div>
+              <input type="text" id="posSearchInput" class="form-input pos-search-input" placeholder="🔍 Buscar producto o SKU...">
+            </div>
+
+            <div class="pos-catalog-grid" id="posCatalogGrid">
+              <!-- Inyectado por JS -->
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Ticket / Registro de Venta -->
+          <div class="pos-cart-panel">
+            <div class="pos-cart-header">
+              <div>
+                <h4 class="font-display">Ticket de Venta</h4>
+                <span class="pos-cart-sub">Descuento automático de inventario</span>
+              </div>
+              <button type="button" class="btn-secondary btn-sm" id="btnClearPosCart">Limpiar</button>
+            </div>
+
+            <div class="pos-cart-items" id="posCartItems">
+              <div class="pos-cart-empty">Selecciona productos del catálogo para armar la venta.</div>
+            </div>
+
+            <div class="pos-cart-form">
+              <div class="form-group">
+                <label class="form-label" for="posBuyerType">Cliente</label>
+                <select id="posBuyerType" class="form-select">
+                  <option value="publico">Público General / Visitante</option>
+                  <option value="socio">Socio Activo del Box</option>
+                </select>
+              </div>
+
+              <div class="form-group hidden" id="posAthleteSelectWrap">
+                <label class="form-label" for="posAthleteSelect">Seleccionar Socio</label>
+                <select id="posAthleteSelect" class="form-select">
+                  <!-- Inyectado por JS -->
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="posPaymentMethod">Método de Pago</label>
+                <select id="posPaymentMethod" class="form-select">
+                  <option value="Efectivo">💵 Efectivo</option>
+                  <option value="Tarjeta">💳 Tarjeta (Terminal)</option>
+                  <option value="Transferencia">🏦 Transferencia SPEI</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="posCashGivenWrap">
+                <label class="form-label" for="posCashGiven">Efectivo Recibido ($ MXN · opcional)</label>
+                <input type="number" id="posCashGiven" class="form-input" min="0" step="1" placeholder="Ej. 100">
+                <div class="pos-change-row hidden" id="posChangeRow">
+                  <span>Cambio a entregar:</span>
+                  <strong id="posChangeAmount">$0.00</strong>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="posSaleNotes">Notas (opcional)</label>
+                <input type="text" id="posSaleNotes" class="form-input" placeholder="Ej. Sabor fresa-kiwi, talla M...">
+              </div>
+
+              <div class="pos-total-box">
+                <span>Total a Cobrar</span>
+                <strong id="posCartTotal">$0.00 MXN</strong>
+              </div>
+
+              <button type="button" class="btn-primary pos-submit-btn" id="btnRegisterPosSale" disabled>
+                <span>✓ Registrar Venta</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historial de Ventas Recientes -->
+        <div class="pos-history-card">
+          <div class="pos-history-header">
+            <h4 class="font-display">Historial de Ventas Recientes</h4>
+            <span class="pos-history-note">Registrado en pestaña Ventas (Google Sheets)</span>
+          </div>
+          <div class="table-responsive">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Folio</th>
+                  <th>Fecha / Hora</th>
+                  <th>Cliente</th>
+                  <th>Detalle</th>
+                  <th>Método</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="posSalesTableBody">
+                <!-- Inyectado por JS -->
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 

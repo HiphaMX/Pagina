@@ -12,6 +12,7 @@ from app.api.projects import oncologia_robotica as oncologia_robotica_project
 from app.api.projects import jairo_dominguez as jairo_dominguez_project
 from app.api.projects import epicentro as epicentro_project
 from app.api.projects import jessica_mendoza as jessica_mendoza_project
+from app.api.projects import tukipa as tukipa_project
 from app.api.dashboard import routes as dashboard_routes
 from app.api.dashboard import reconciliation_routes
 from app.api.dashboard import web_health_routes
@@ -329,6 +330,7 @@ app.include_router(oncologia_robotica_project.router, prefix="/api/oncologia-rob
 app.include_router(jairo_dominguez_project.router, prefix="/api/jairo-dominguez", tags=["jairo-dominguez"])
 app.include_router(jairo_dominguez_project.router, prefix="/api/projects/jairo-dominguez", tags=["jairo-dominguez"])
 app.include_router(epicentro_project.router, prefix="/api/epicentro", tags=["epicentro"])
+app.include_router(tukipa_project.router, prefix="/api/tukipa", tags=["tukipa"])
 
 
 @app.api_route("/natura/cultura/{slug}", methods=["GET", "HEAD"], response_class=HTMLResponse)

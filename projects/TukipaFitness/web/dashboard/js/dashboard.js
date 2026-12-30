@@ -11,7 +11,9 @@ const STORAGE_KEYS = {
   ATTENDANCE: 'tukipa_dash_attendance',
   ATTENDANCE_LOGS: 'tukipa_dash_attendance_logs',
   LAST_CLASS_ID: 'tukipa_dash_last_class_id',
-  GEAR: 'tukipa_dash_gear'
+  GEAR: 'tukipa_dash_gear',
+  INVENTORY: 'tukipa_dash_inventory',
+  SALES: 'tukipa_dash_sales'
 };
 
 const DASHBOARD_PASSWORD = 'Tuk1P4F1tN35S'; // Contraseña de acceso al Dashboard Tukipa Fitness
@@ -452,7 +454,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initTabs();
   initModals();
   initEventListeners();
+  initPosModule();
   renderAll();
+  initGoogleSheetsSync();
 
   // Monitor continuo de horario y auto-reinicio cada 30 segundos
   setInterval(() => {
@@ -2491,4 +2495,576 @@ function downloadFile(content, fileName, mimeType) {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+/* ==========================================================================
+   GOOGLE SHEETS SYNC + PUNTO DE VENTA (POS CON INVENTARIO BLOQUEADO)
+   ========================================================================== */
+const DEFAULT_SAMPLE_INVENTORY = [
+  { sku: 'SUE-01', name: 'Electrolit 625 ml (Sabor varios)', category: 'Sueros', price: 32, stock: 24 },
+  { sku: 'SUE-02', name: 'Agua Natural 1 L', category: 'Sueros', price: 20, stock: 30 },
+  { sku: 'SUE-03', name: 'Bebida Isotónica / Powerade', category: 'Sueros', price: 30, stock: 18 },
+  { sku: 'SNK-01', name: 'Barra de Proteína', category: 'Snacks', price: 45, stock: 20 },
+  { sku: 'SNK-02', name: 'Scoop Proteína / Shake', category: 'Snacks', price: 55, stock: 15 },
+  { sku: 'SNK-03', name: 'Pre-Entreno (Porción)', category: 'Snacks', price: 35, stock: 20 },
+  { sku: 'MRC-01', name: 'Playera Oficial Tukipa Fitness', category: 'Merch', price: 350, stock: 12 },
+  { sku: 'MRC-02', name: 'Termo / Shaker Tukipa', category: 'Merch', price: 220, stock: 10 },
+  { sku: 'MRC-03', name: 'Muñequeras / Calleras Tukipa', category: 'Merch', price: 280, stock: 8 }
+];
+
+const posState = {
+  sheetsConfigured: false,
+  syncTimer: null,
+  isHydrating: false,
+  category: 'all',
+  search: '',
+  cart: []
+};
+
+function setSheetsBadge(mode, text) {
+  const badge = document.getElementById('sheetsSyncBadge');
+  if (!badge) return;
+  badge.className = `sync-chip sync-${mode}`;
+  badge.innerHTML = `<span>${text}</span>`;
+}
+
+function getPosInventory() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.INVENTORY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) return parsed;
+    }
+  } catch (e) {}
+  return DEFAULT_SAMPLE_INVENTORY.map(p => ({ ...p }));
+}
+
+function getPosSales() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.SALES) || '[]');
+  } catch (e) {
+    return [];
+  }
+}
+
+async function initGoogleSheetsSync() {
+  if (window.location.protocol === 'file:') {
+    setSheetsBadge('local', '📋 Modo Local');
+    renderPosAll();
+    return;
+  }
+
+  // Interceptar renderAll para disparar sincronización con debounce cuando recepción hace cambios
+  if (typeof renderAll === 'function' && !window.__tukipaSheetsWrapped) {
+    window.__tukipaSheetsWrapped = true;
+    const origRenderAll = renderAll;
+    window.renderAll = function () {
+      origRenderAll();
+      renderPosAll();
+      if (posState.sheetsConfigured && !posState.isHydrating) {
+        scheduleSheetsSync();
+      }
+    };
+  }
+
+  await fetchStateFromGoogleSheets();
+}
+
+async function fetchStateFromGoogleSheets(silent = false) {
+  if (window.location.protocol === 'file:') return;
+  if (!silent) setSheetsBadge('saving', '⏳ Conectando Sheets...');
+  try {
+    const res = await fetch(`/api/tukipa/state?_t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { 'X-Tukipa-Auth': DASHBOARD_PASSWORD }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    if (!data.configured) {
+      posState.sheetsConfigured = false;
+      setSheetsBadge('local', '📋 Modo Local (pendiente URL Sheet)');
+      renderPosAll();
+      return;
+    }
+
+    posState.sheetsConfigured = true;
+    posState.isHydrating = true;
+
+    const sheetHasData =
+      (Array.isArray(data.athletes) && data.athletes.length > 0) ||
+      (Array.isArray(data.prospects) && data.prospects.length > 0) ||
+      (Array.isArray(data.gear) && data.gear.length > 0);
+
+    if (sheetHasData) {
+      if (Array.isArray(data.athletes)) localStorage.setItem(STORAGE_KEYS.ATHLETES, JSON.stringify(data.athletes));
+      if (Array.isArray(data.prospects)) localStorage.setItem(STORAGE_KEYS.PROSPECTS, JSON.stringify(data.prospects));
+      if (Array.isArray(data.attendance)) localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(data.attendance));
+      if (Array.isArray(data.attendanceLogs)) localStorage.setItem(STORAGE_KEYS.ATTENDANCE_LOGS, JSON.stringify(data.attendanceLogs));
+      if (Array.isArray(data.gear)) localStorage.setItem(STORAGE_KEYS.GEAR, JSON.stringify(data.gear));
+    }
+
+    if (Array.isArray(data.inventory)) {
+      localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(data.inventory));
+    }
+    if (Array.isArray(data.sales)) {
+      localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(data.sales));
+    }
+
+    if (typeof renderAll === 'function') renderAll();
+    renderPosAll();
+    posState.isHydrating = false;
+
+    // Si el Sheet es nuevo y estaba vacío en Socios/ClasesPrueba, respaldar estado local una vez
+    if (!sheetHasData) {
+      await pushOperationalStateToSheets();
+    }
+
+    setSheetsBadge('online', '☁️ Google Sheets Conectado');
+  } catch (err) {
+    posState.isHydrating = false;
+    setSheetsBadge('error', '⚠️ Sin conexión a Sheets');
+    renderPosAll();
+  }
+}
+
+function scheduleSheetsSync() {
+  if (!posState.sheetsConfigured) return;
+  if (posState.syncTimer) clearTimeout(posState.syncTimer);
+  posState.syncTimer = setTimeout(() => {
+    pushOperationalStateToSheets();
+  }, 800);
+}
+
+async function pushOperationalStateToSheets() {
+  if (!posState.sheetsConfigured || window.location.protocol === 'file:') return;
+  setSheetsBadge('saving', '⏳ Guardando en Sheets...');
+  try {
+    const payload = {
+      athletes: JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]'),
+      prospects: JSON.parse(localStorage.getItem(STORAGE_KEYS.PROSPECTS) || '[]'),
+      attendance: JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE) || '[]'),
+      attendanceLogs: JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE_LOGS) || '[]'),
+      gear: JSON.parse(localStorage.getItem(STORAGE_KEYS.GEAR) || '[]')
+    };
+    const res = await fetch('/api/tukipa/sync', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Tukipa-Auth': DASHBOARD_PASSWORD
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    setSheetsBadge('online', '☁️ Google Sheets Sincronizado');
+  } catch (err) {
+    setSheetsBadge('error', '⚠️ Error al sincronizar');
+  }
+}
+
+function initPosModule() {
+  // Asegurar catálogo inicial en modo local si no existe
+  if (!localStorage.getItem(STORAGE_KEYS.INVENTORY)) {
+    localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(DEFAULT_SAMPLE_INVENTORY));
+  }
+
+  const catWrap = document.getElementById('posCategoryFilters');
+  if (catWrap) {
+    catWrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pos-cat-btn');
+      if (!btn) return;
+      catWrap.querySelectorAll('.pos-cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      posState.category = btn.getAttribute('data-pos-cat') || 'all';
+      renderPosCatalog();
+    });
+  }
+
+  const searchInput = document.getElementById('posSearchInput');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      posState.search = (e.target.value || '').trim().toLowerCase();
+      renderPosCatalog();
+    });
+  }
+
+  const buyerType = document.getElementById('posBuyerType');
+  const athleteWrap = document.getElementById('posAthleteSelectWrap');
+  if (buyerType && athleteWrap) {
+    buyerType.addEventListener('change', () => {
+      if (buyerType.value === 'socio') {
+        populatePosAthletesSelect();
+        athleteWrap.classList.remove('hidden');
+      } else {
+        athleteWrap.classList.add('hidden');
+      }
+    });
+  }
+
+  const payMethod = document.getElementById('posPaymentMethod');
+  const cashWrap = document.getElementById('posCashGivenWrap');
+  if (payMethod && cashWrap) {
+    payMethod.addEventListener('change', () => {
+      if (payMethod.value === 'Efectivo') {
+        cashWrap.classList.remove('hidden');
+      } else {
+        cashWrap.classList.add('hidden');
+      }
+    });
+  }
+
+  const cashInput = document.getElementById('posCashGiven');
+  if (cashInput) {
+    cashInput.addEventListener('input', updatePosChangeDisplay);
+  }
+
+  const btnClear = document.getElementById('btnClearPosCart');
+  if (btnClear) {
+    btnClear.addEventListener('click', () => {
+      posState.cart = [];
+      renderPosCart();
+    });
+  }
+
+  const btnRefresh = document.getElementById('btnRefreshPosInventory');
+  if (btnRefresh) {
+    btnRefresh.addEventListener('click', async () => {
+      await fetchStateFromGoogleSheets(false);
+      if (typeof showToast === 'function') showToast('Inventario actualizado.');
+    });
+  }
+
+  const btnSubmit = document.getElementById('btnRegisterPosSale');
+  if (btnSubmit) {
+    btnSubmit.addEventListener('click', handleRegisterPosSale);
+  }
+
+  renderPosAll();
+}
+
+function populatePosAthletesSelect() {
+  const select = document.getElementById('posAthleteSelect');
+  if (!select) return;
+  const athletes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATHLETES) || '[]');
+  if (!athletes.length) {
+    select.innerHTML = '<option value="Socio">Sin socios registrados</option>';
+    return;
+  }
+  select.innerHTML = athletes
+    .map(a => `<option value="${escapeHtml(a.code ? `${a.code} · ${a.name}` : a.name)}">${escapeHtml(a.code ? `${a.code} · ${a.name}` : a.name)}</option>`)
+    .join('');
+}
+
+function renderPosAll() {
+  renderPosCatalog();
+  renderPosCart();
+  renderPosSalesSummaryAndHistory();
+}
+
+function renderPosCatalog() {
+  const grid = document.getElementById('posCatalogGrid');
+  if (!grid) return;
+  const inventory = getPosInventory();
+  const filtered = inventory.filter(p => {
+    const matchCat = posState.category === 'all' || (p.category || '').toLowerCase() === posState.category.toLowerCase();
+    const q = posState.search;
+    const matchSearch = !q || (p.name || '').toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q);
+    return matchCat && matchSearch;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="pos-cart-empty" style="grid-column: 1 / -1;">No hay productos que coincidan con tu búsqueda.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const stock = Number(p.stock || 0);
+    const inCart = posState.cart.find(c => c.sku === p.sku);
+    const remaining = Math.max(0, stock - (inCart ? inCart.qty : 0));
+    const stockClass = stock <= 0 ? 'empty' : stock <= 5 ? 'low' : '';
+    const stockLabel = stock <= 0 ? 'Agotado' : `Stock: ${stock}`;
+    return `
+      <div class="pos-product-card ${stock <= 0 ? 'out-of-stock' : ''}">
+        <div>
+          <div class="pos-prod-top">
+            <span class="pos-prod-cat">${escapeHtml(p.category || 'General')}</span>
+            <span class="pos-stock-badge ${stockClass}">${stockLabel}</span>
+          </div>
+          <div class="pos-prod-name">${escapeHtml(p.name)}</div>
+          <div class="pos-prod-sku">${escapeHtml(p.sku)}</div>
+        </div>
+        <div class="pos-prod-footer">
+          <span class="pos-prod-price">$${Number(p.price || 0).toLocaleString('es-MX')}</span>
+          <button type="button" class="pos-add-btn" data-add-sku="${escapeHtml(p.sku)}" ${remaining <= 0 ? 'disabled' : ''}>
+            ${remaining <= 0 ? 'Sin stock' : '+ Agregar'}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  grid.querySelectorAll('[data-add-sku]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      addProductToPosCart(btn.getAttribute('data-add-sku'));
+    });
+  });
+}
+
+function addProductToPosCart(sku) {
+  const inventory = getPosInventory();
+  const prod = inventory.find(p => p.sku === sku);
+  if (!prod || Number(prod.stock || 0) <= 0) return;
+
+  const existing = posState.cart.find(c => c.sku === sku);
+  if (existing) {
+    if (existing.qty >= Number(prod.stock)) {
+      if (typeof showToast === 'function') showToast(`Stock máximo disponible alcanzado para ${prod.name}.`);
+      return;
+    }
+    existing.qty += 1;
+  } else {
+    posState.cart.push({
+      sku: prod.sku,
+      name: prod.name,
+      category: prod.category,
+      price: Number(prod.price || 0),
+      qty: 1
+    });
+  }
+  renderPosCatalog();
+  renderPosCart();
+}
+
+function updatePosCartQty(sku, delta) {
+  const inventory = getPosInventory();
+  const prod = inventory.find(p => p.sku === sku);
+  const idx = posState.cart.findIndex(c => c.sku === sku);
+  if (idx === -1) return;
+
+  const nextQty = posState.cart[idx].qty + delta;
+  if (nextQty <= 0) {
+    posState.cart.splice(idx, 1);
+  } else if (prod && nextQty <= Number(prod.stock || 0)) {
+    posState.cart[idx].qty = nextQty;
+  }
+  renderPosCatalog();
+  renderPosCart();
+}
+
+function getPosCartTotal() {
+  return posState.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
+function renderPosCart() {
+  const wrap = document.getElementById('posCartItems');
+  const totalEl = document.getElementById('posCartTotal');
+  const submitBtn = document.getElementById('btnRegisterPosSale');
+  if (!wrap || !totalEl || !submitBtn) return;
+
+  const total = getPosCartTotal();
+  totalEl.textContent = `$${total.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`;
+  submitBtn.disabled = posState.cart.length === 0;
+  submitBtn.innerHTML = posState.cart.length
+    ? `<span>✓ Registrar Venta ($${total.toLocaleString('es-MX')})</span>`
+    : '<span>✓ Registrar Venta</span>';
+
+  if (!posState.cart.length) {
+    wrap.innerHTML = '<div class="pos-cart-empty">Selecciona productos del catálogo para armar la venta.</div>';
+    updatePosChangeDisplay();
+    return;
+  }
+
+  wrap.innerHTML = posState.cart.map(item => `
+    <div class="pos-cart-row">
+      <div class="pos-cart-row-info">
+        <strong>${escapeHtml(item.name)}</strong>
+        <span>$${item.price} c/u · Subtotal: $${(item.price * item.qty).toLocaleString('es-MX')}</span>
+      </div>
+      <div class="pos-qty-controls">
+        <button type="button" class="pos-qty-btn" data-qty-sku="${escapeHtml(item.sku)}" data-delta="-1">−</button>
+        <span class="pos-qty-val">${item.qty}</span>
+        <button type="button" class="pos-qty-btn" data-qty-sku="${escapeHtml(item.sku)}" data-delta="1">+</button>
+      </div>
+    </div>
+  `).join('');
+
+  wrap.querySelectorAll('.pos-qty-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      updatePosCartQty(btn.getAttribute('data-qty-sku'), parseInt(btn.getAttribute('data-delta'), 10));
+    });
+  });
+
+  updatePosChangeDisplay();
+}
+
+function updatePosChangeDisplay() {
+  const cashInput = document.getElementById('posCashGiven');
+  const row = document.getElementById('posChangeRow');
+  const amtEl = document.getElementById('posChangeAmount');
+  if (!cashInput || !row || !amtEl) return;
+
+  const given = parseFloat(cashInput.value);
+  const total = getPosCartTotal();
+  if (!isNaN(given) && given > 0 && total > 0) {
+    const diff = given - total;
+    row.classList.remove('hidden');
+    amtEl.textContent = diff >= 0
+      ? `$${diff.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`
+      : `Faltan $${Math.abs(diff).toLocaleString('es-MX', { minimumFractionDigits: 2 })}`;
+  } else {
+    row.classList.add('hidden');
+  }
+}
+
+async function handleRegisterPosSale() {
+  if (!posState.cart.length) return;
+  const submitBtn = document.getElementById('btnRegisterPosSale');
+  const buyerType = document.getElementById('posBuyerType')?.value || 'publico';
+  const buyerName = buyerType === 'socio'
+    ? (document.getElementById('posAthleteSelect')?.value || 'Socio Activo')
+    : 'Público General';
+  const paymentMethod = document.getElementById('posPaymentMethod')?.value || 'Efectivo';
+  const notes = document.getElementById('posSaleNotes')?.value.trim() || '';
+
+  const payload = {
+    items: posState.cart.map(c => ({ sku: c.sku, qty: c.qty })),
+    buyerType,
+    buyerName,
+    paymentMethod,
+    notes
+  };
+
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span>⏳ Registrando venta...</span>';
+  }
+
+  try {
+    if (posState.sheetsConfigured && window.location.protocol !== 'file:') {
+      const res = await fetch('/api/tukipa/sales', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tukipa-Auth': DASHBOARD_PASSWORD
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.detail || data.error || 'No se pudo registrar la venta.');
+      }
+      if (Array.isArray(data.inventory)) {
+        localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(data.inventory));
+      }
+      if (Array.isArray(data.sales)) {
+        localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(data.sales));
+      }
+    } else {
+      // Modo local mientras se carga URL de Google Sheets en Vercel
+      const inventory = getPosInventory();
+      let total = 0;
+      const soldItems = [];
+      for (const reqItem of posState.cart) {
+        const prod = inventory.find(p => p.sku === reqItem.sku);
+        if (!prod || prod.stock < reqItem.qty) {
+          throw new Error(`Stock insuficiente para ${reqItem.name}`);
+        }
+        prod.stock -= reqItem.qty;
+        const subtotal = prod.price * reqItem.qty;
+        total += subtotal;
+        soldItems.push({ ...reqItem, subtotal });
+      }
+      const sales = getPosSales();
+      const now = new Date();
+      sales.unshift({
+        folio: `POS-${String(now.getTime()).slice(-6)}`,
+        createdAt: now.toISOString(),
+        buyerName,
+        buyerType,
+        paymentMethod,
+        notes,
+        total,
+        items: soldItems
+      });
+      localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(inventory));
+      localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(sales));
+    }
+
+    posState.cart = [];
+    const cashInput = document.getElementById('posCashGiven');
+    const notesInput = document.getElementById('posSaleNotes');
+    if (cashInput) cashInput.value = '';
+    if (notesInput) notesInput.value = '';
+
+    renderPosAll();
+    if (typeof showToast === 'function') {
+      showToast('✅ Venta registrada y stock descontado correctamente.');
+    }
+  } catch (err) {
+    alert(err.message || 'Error al registrar la venta.');
+  } finally {
+    renderPosCart();
+  }
+}
+
+function renderPosSalesSummaryAndHistory() {
+  const sales = getPosSales();
+  const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
+
+  let todayTotal = 0;
+  let todayCount = 0;
+  let cashTotal = 0;
+  let cardTotal = 0;
+  let transferTotal = 0;
+
+  sales.forEach(s => {
+    const dt = s.createdAt ? new Date(s.createdAt) : null;
+    const saleDay = dt && !isNaN(dt.getTime())
+      ? dt.toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' })
+      : String(s.createdAt || '').slice(0, 10);
+    if (saleDay === todayStr) {
+      const amt = Number(s.total || 0);
+      todayTotal += amt;
+      todayCount += 1;
+      const pm = (s.paymentMethod || '').toLowerCase();
+      if (pm.includes('efectivo')) cashTotal += amt;
+      else if (pm.includes('tarjeta')) cardTotal += amt;
+      else transferTotal += amt;
+    }
+  });
+
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt('badgePosSalesCount', String(todayCount));
+  setTxt('posKpiTodayTotal', `$${todayTotal.toLocaleString('es-MX')}`);
+  setTxt('posKpiTodayCount', `${todayCount} ticket${todayCount === 1 ? '' : 's'} registrados`);
+  setTxt('posKpiCash', `$${cashTotal.toLocaleString('es-MX')}`);
+  setTxt('posKpiCard', `$${cardTotal.toLocaleString('es-MX')}`);
+  setTxt('posKpiTransfer', `$${transferTotal.toLocaleString('es-MX')}`);
+
+  const tbody = document.getElementById('posSalesTableBody');
+  if (!tbody) return;
+  if (!sales.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-dim); padding: 1.5rem;">Aún no hay ventas registradas en Punto de Venta.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = sales.slice(0, 30).map(s => {
+    const dt = s.createdAt ? new Date(s.createdAt) : null;
+    const timeLabel = dt && !isNaN(dt.getTime())
+      ? dt.toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' })
+      : escapeHtml(String(s.createdAt || ''));
+    const detail = Array.isArray(s.items) && s.items.length
+      ? s.items.map(it => `${it.qty}x ${it.name}`).join(' · ')
+      : (s.detail || 'Venta POS');
+    return `
+      <tr>
+        <td><strong style="font-family: 'JetBrains Mono', monospace; color: var(--turq-light);">${escapeHtml(s.folio || 'POS')}</strong></td>
+        <td>${timeLabel}</td>
+        <td>${escapeHtml(s.buyerName || 'Público General')}</td>
+        <td>${escapeHtml(detail)}${s.notes ? `<div style="font-size:0.72rem; color: var(--text-dim);">Nota: ${escapeHtml(s.notes)}</div>` : ''}</td>
+        <td><span class="status-badge status-confirmado">${escapeHtml(s.paymentMethod || 'Efectivo')}</span></td>
+        <td><strong style="color:#5eead4;">$${Number(s.total || 0).toLocaleString('es-MX')}</strong></td>
+      </tr>
+    `;
+  }).join('');
 }
