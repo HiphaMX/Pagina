@@ -16,10 +16,10 @@
  * 7. Copia la "URL de la aplicación web" (termina en /exec) y compártela con Hipha
  *    para cargarla en Vercel (TUKIPA_SHEETS_WEBAPP_URL).
  *
- * SEGURIDAD DE INVENTARIO (OPCIÓN 1):
- * - La pestaña "Inventario" SOLO la editan los dueños directamente en Google Sheets.
- * - Recepción únicamente puede leer productos y registrar ventas (register_sale),
- *   lo cual descuenta stock automáticamente y registra una fila en "Ventas".
+ * SEGURIDAD DE INVENTARIO Y PERSONAL (OPCIÓN 1):
+ * - Las pestañas "Inventario" y "Personal" SOLO las editan los dueños en Google Sheets.
+ * - Recepción únicamente puede leer productos/personal autorizado y registrar ventas
+ *   (register_sale), lo cual descuenta stock automáticamente y registra una fila en "Ventas".
  * ============================================================================
  */
 
@@ -31,6 +31,7 @@ const SHEET_NAMES = {
   ATTENDANCE: 'Asistencias',
   GEAR: 'Incidencias',
   INVENTORY: 'Inventario',
+  STAFF: 'Personal',
   SALES: 'Ventas',
   META: '_Sistema'
 };
@@ -78,6 +79,15 @@ function setupSheets() {
       ['MRC-03', 'Muñequeras / Calleras Tukipa', 'Merch', 280, 8, 'SI']
     ];
     invSheet.getRange(2, 1, sampleInventory.length, 6).setValues(sampleInventory);
+  }
+
+  const staffSheet = ensureSheet(ss, SHEET_NAMES.STAFF, [
+    'Nombre', 'Rol', 'Activo'
+  ]);
+  if (staffSheet.getLastRow() <= 1) {
+    staffSheet.getRange(2, 1, 1, 3).setValues([
+      ['Abel Medina Hernández', 'Dirección / Recepción', 'SI']
+    ]);
   }
 
   ensureSheet(ss, SHEET_NAMES.SALES, [
@@ -141,6 +151,7 @@ function doGet(e) {
     attendanceLogs: readMetaJson(ss, 'attendance_logs', []),
     gear: readJsonRows(ss, SHEET_NAMES.GEAR, 7),
     inventory: readInventory(ss),
+    staff: readStaff(ss),
     sales: readSales(ss)
   });
 }
@@ -335,6 +346,23 @@ function readInventory(ss) {
     });
   }
   return result;
+}
+
+function readStaff(ss) {
+  const sheet = ss.getSheetByName(SHEET_NAMES.STAFF);
+  if (!sheet || sheet.getLastRow() <= 1) {
+    return [{ name: 'Abel Medina Hernández', role: 'Dirección / Recepción' }];
+  }
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues();
+  const list = [];
+  for (let i = 0; i < rows.length; i++) {
+    const name = String(rows[i][0] || '').trim();
+    const role = String(rows[i][1] || 'Recepción').trim();
+    const active = String(rows[i][2] || 'SI').trim().toUpperCase();
+    if (!name || active === 'NO') continue;
+    list.push({ name: name, role: role });
+  }
+  return list.length ? list : [{ name: 'Abel Medina Hernández', role: 'Dirección / Recepción' }];
 }
 
 function readSales(ss) {

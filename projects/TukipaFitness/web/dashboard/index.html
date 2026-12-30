@@ -74,62 +74,65 @@
        ======================================================================== -->
   <div class="dash-layout">
     
-    <!-- Header Superior -->
-    <header class="dash-header">
-      <div class="dash-header-inner">
-        <a href="../index.html" class="dash-brand-wrap" title="Volver al sitio web principal de Tukipa Fitness">
-          <div class="dash-brand-badge font-tech">K&lt;</div>
-          <div>
-            <div class="dash-brand-title font-display">TUKIPA FITNESS</div>
-            <span class="dash-brand-subtitle">Panel Operativo & Box Manager</span>
-          </div>
-        </a>
-
-        <!-- Estado en Vivo y Enlace al Sitio -->
-        <div class="dash-header-actions">
-          <div id="headerLiveStatus" class="status-live-chip">
-            <span class="pulse-dot"></span>
-            <span>Calculando Turno en Vivo...</span>
-          </div>
-          <div id="sheetsSyncBadge" class="sync-chip sync-local" title="Estado de sincronización con Google Sheets">
-            <span>📋 Modo Local</span>
-          </div>
-          <button type="button" class="btn-header-link" id="btnLockDashboard" title="Bloquear acceso al Box Manager">
-            <span>🔒 Bloquear</span>
-          </button>
-          <a href="../index.html" class="btn-header-link" target="_blank" rel="noopener">
-            <span>Ver Sitio Web</span>
-            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+    <!-- Barra Superior + Pestañas Congeladas (Sticky Shell) -->
+    <div class="dash-sticky-shell">
+      <!-- Header Superior -->
+      <header class="dash-header">
+        <div class="dash-header-inner">
+          <a href="../index.html" class="dash-brand-wrap" title="Volver al sitio web principal de Tukipa Fitness">
+            <div class="dash-brand-badge font-tech">K&lt;</div>
+            <div>
+              <div class="dash-brand-title font-display">TUKIPA FITNESS</div>
+              <span class="dash-brand-subtitle">Panel Operativo & Box Manager</span>
+            </div>
           </a>
-        </div>
-      </div>
-    </header>
 
-    <!-- Barra de Pestañas de Navegación -->
-    <nav class="dash-nav-tabs-bar">
-      <div class="dash-nav-tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="asistencia">
-          <span>⚡ Asistencia</span>
-          <span class="tab-badge" id="badgeAttendanceCount">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="crm">
-          <span>🎯 Clases prueba</span>
-          <span class="tab-badge" id="badgeProspectsCount">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="atletas">
-          <span>👥 Membresías Activas</span>
-          <span class="tab-badge" id="badgeAthletesCount">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="pos">
-          <span>🛒 Punto de Venta</span>
-          <span class="tab-badge" id="badgePosSalesCount">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-tab="equipo">
-          <span>🛠️ Bitácora Incidencias y Mantenimiento</span>
-          <span class="tab-badge" id="badgeGearCount">0</span>
-        </button>
-      </div>
-    </nav>
+          <!-- Estado en Vivo y Enlace al Sitio -->
+          <div class="dash-header-actions">
+            <div id="headerLiveStatus" class="status-live-chip">
+              <span class="pulse-dot"></span>
+              <span>Calculando Turno en Vivo...</span>
+            </div>
+            <div id="sheetsSyncBadge" class="sync-chip sync-local" title="Estado de sincronización con Google Sheets">
+              <span>📋 Modo Local</span>
+            </div>
+            <button type="button" class="btn-header-link" id="btnLockDashboard" title="Bloquear acceso al Box Manager">
+              <span>🔒 Bloquear</span>
+            </button>
+            <a href="../index.html" class="btn-header-link" target="_blank" rel="noopener">
+              <span>Ver Sitio Web</span>
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Barra de Pestañas de Navegación (Congelada al hacer scroll) -->
+      <nav class="dash-nav-tabs-bar">
+        <div class="dash-nav-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="asistencia">
+            <span>⚡ Asistencia</span>
+            <span class="tab-badge" id="badgeAttendanceCount">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="crm">
+            <span>🎯 Clases prueba</span>
+            <span class="tab-badge" id="badgeProspectsCount">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="atletas">
+            <span>👥 Membresías</span>
+            <span class="tab-badge" id="badgeAthletesCount">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="pos">
+            <span>🛒 Punto de Venta</span>
+            <span class="tab-badge" id="badgePosSalesCount">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="equipo">
+            <span>🛠️ Incidencias y Equipo</span>
+            <span class="tab-badge" id="badgeGearCount">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
 
     <!-- Contenido Principal -->
     <main class="dash-content">
@@ -432,13 +435,13 @@
           </div>
         </div>
 
-        <!-- Aviso de Inventario Bloqueado (Solo Lectura para Recepción) -->
+        <!-- Aviso de Inventario y Personal Bloqueados (Solo Lectura para Recepción) -->
         <div class="pos-lock-banner">
           <div class="pos-lock-banner-left">
             <span class="pos-lock-icon">🔒</span>
             <div>
-              <strong>Inventario protegido (Solo Lectura)</strong>
-              <p>Recepción solo puede registrar ventas. Para agregar productos, cambiar precios o surtir stock, edita la pestaña <code>Inventario</code> directamente en Google Sheets.</p>
+              <strong>Inventario y Personal Autorizado protegidos (Solo Lectura)</strong>
+              <p>Recepción solo puede registrar ventas. Para agregar productos, precios, stock o personal autorizado, edita únicamente las pestañas <code>Inventario</code> y <code>Personal</code> en Google Sheets.</p>
             </div>
           </div>
           <span class="pos-lock-pill">Solo Dueños · Google Sheets</span>
@@ -498,8 +501,10 @@
 
             <div class="pos-cart-form">
               <div class="form-group">
-                <label class="form-label" for="posStaffName">Atendido por (Recepción) *</label>
-                <input type="text" id="posStaffName" class="form-input" required placeholder="Nombre de quien registra la venta">
+                <label class="form-label" for="posStaffName">Personal Autorizado (Recepción) *</label>
+                <select id="posStaffName" class="form-select" required>
+                  <option value="Abel Medina Hernández">Abel Medina Hernández</option>
+                </select>
               </div>
 
               <div class="form-group">

@@ -13,6 +13,7 @@ const STORAGE_KEYS = {
   LAST_CLASS_ID: 'tukipa_dash_last_class_id',
   GEAR: 'tukipa_dash_gear',
   INVENTORY: 'tukipa_dash_inventory',
+  STAFF: 'tukipa_dash_staff',
   SALES: 'tukipa_dash_sales'
 };
 
@@ -2509,6 +2510,10 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+const DEFAULT_AUTHORIZED_STAFF = [
+  { name: 'Abel Medina Hernández', role: 'Dirección / Recepción' }
+];
+
 const DEFAULT_SAMPLE_INVENTORY = [
   { sku: 'SUE-01', name: 'Electrolit 625 ml (Sabor varios)', category: 'Sueros', price: 32, stock: 24 },
   { sku: 'SUE-02', name: 'Agua Natural 1 L', category: 'Sueros', price: 20, stock: 30 },
@@ -2546,6 +2551,33 @@ function getPosInventory() {
     }
   } catch (e) {}
   return DEFAULT_SAMPLE_INVENTORY.map(p => ({ ...p }));
+}
+
+function getPosAuthorizedStaff() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.STAFF);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) return parsed;
+    }
+  } catch (e) {}
+  return DEFAULT_AUTHORIZED_STAFF.map(s => ({ ...s }));
+}
+
+function renderPosStaffSelect() {
+  const select = document.getElementById('posStaffName');
+  if (!select) return;
+  const staffList = getPosAuthorizedStaff();
+  const saved = localStorage.getItem('tukipa_pos_last_staff') || '';
+  select.innerHTML = staffList
+    .map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`)
+    .join('');
+  if (saved && staffList.some(s => s.name === saved)) {
+    select.value = saved;
+  } else if (staffList.length) {
+    select.value = staffList[0].name;
+    localStorage.setItem('tukipa_pos_last_staff', staffList[0].name);
+  }
 }
 
 function getPosSales() {
@@ -2615,6 +2647,9 @@ async function fetchStateFromGoogleSheets(silent = false) {
 
     if (Array.isArray(data.inventory)) {
       localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(data.inventory));
+    }
+    if (Array.isArray(data.staff) && data.staff.length) {
+      localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(data.staff));
     }
     if (Array.isArray(data.sales)) {
       localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(data.sales));
@@ -2697,14 +2732,22 @@ function initPosModule() {
     });
   }
 
-  const staffInput = document.getElementById('posStaffName');
-  if (staffInput) {
-    const savedStaff = localStorage.getItem('tukipa_pos_last_staff') || '';
-    if (savedStaff) staffInput.value = savedStaff;
-    staffInput.addEventListener('input', () => {
-      localStorage.setItem('tukipa_pos_last_staff', staffInput.value.trim());
+  const staffSelect = document.getElementById('posStaffName');
+  if (staffSelect) {
+    renderPosStaffSelect();
+    staffSelect.addEventListener('change', () => {
+      localStorage.setItem('tukipa_pos_last_staff', staffSelect.value);
     });
   }
+
+  // Al cambiar de pestaña con el header congelado, regresar suave al inicio si está scrolleado
+  document.querySelectorAll('.dash-nav-tabs .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (window.scrollY > 120) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  });
 
   const payMethod = document.getElementById('posPaymentMethod');
   const cashWrap = document.getElementById('posCashGivenWrap');
@@ -2764,6 +2807,7 @@ function populatePosAthletesSelect() {
 }
 
 function renderPosAll() {
+  renderPosStaffSelect();
   renderPosCatalog();
   renderPosCart();
   renderPosSalesSummaryAndHistory();
