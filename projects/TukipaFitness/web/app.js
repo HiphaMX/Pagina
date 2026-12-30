@@ -23,7 +23,7 @@ function initPanelBoxLinks() {
       } else if (window.location.pathname.startsWith('/tukipa')) {
         window.location.href = '/tukipa/dashboard/';
       } else {
-        window.location.href = 'dashboard/index.html';
+        window.location.href = '/dashboard/';
       }
     });
   });

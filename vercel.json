@@ -829,6 +829,89 @@
       "dest": "/projects/IEER/"
     },
     {
+      "src": "/(llms\\.txt|robots\\.txt|sitemap\\.xml)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "dest": "/projects/TukipaFitness/web/$1"
+    },
+    {
+      "src": "/dashboard",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "/dashboard/"
+      }
+    },
+    {
+      "src": "/dashboard/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "dest": "/projects/TukipaFitness/web/dashboard/"
+    },
+    {
+      "src": "/dashboard/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "dest": "/projects/TukipaFitness/web/dashboard/$1"
+    },
+    {
+      "src": "/assets/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "dest": "/projects/TukipaFitness/web/assets/$1"
+    },
+    {
+      "src": "/(reglamento|index)(\\.html|)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "dest": "/projects/TukipaFitness/web/$1.html"
+    },
+    {
+      "src": "/(style\\.css|app\\.js)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "dest": "/projects/TukipaFitness/web/$1"
+    },
+    {
+      "src": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(www\\.)?tukipafitness\\.com$"
+        }
+      ],
+      "dest": "/projects/TukipaFitness/web/"
+    },
+    {
       "src": "/amdi",
       "status": 308,
       "headers": { "Location": "/amdi/" }
